@@ -70,10 +70,7 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
     update({ profile, stage: "ready" });
   }
 
-  function offerChoice(latest: ProgressComparison) {
-    lastComparison = latest;
-    update({ comparison: latest, stage: "choice" });
-  }
+  const offerChoice = (latest: ProgressComparison) => { lastComparison = latest; update({ comparison: latest, stage: "choice" }); };
 
   // Commits a prepared account profile and makes it the active one.
   async function finishAccount(id: string, prepared: PreparedAccount, sequence: number) {
@@ -138,10 +135,8 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
 
   async function attempt(sequence: number, work: () => Promise<void>) {
     update({ stage: "loading" });
-    try { await work(); } catch (error) {
-      if (error instanceof AccountClosedError && lastEvent.uid) await deps.closeAccount(lastEvent.uid);
-      else fail(sequence, error);
-    }
+    try { await work(); }
+    catch (error) { if (error instanceof AccountClosedError && lastEvent.uid) await deps.closeAccount(lastEvent.uid); else fail(sequence, error); }
   }
   const run = (sequence: number) => void attempt(sequence, () => inspect(lastEvent.uid, lastEvent.initial, sequence));
 

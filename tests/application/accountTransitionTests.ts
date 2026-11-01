@@ -178,10 +178,10 @@ export async function runAccountTransitionTests() {
   }
   {
     // Upload merge: cloud progress from another device survives, local settings and favourites win.
-    const server = { ...clone(DEFAULT_USER_DATA), xp: 120, solvedQuestionIds: ["other-device"], favoriteWordIds: ["old-favourite"], soundEnabled: false };
-    const local = { ...clone(DEFAULT_USER_DATA), xp: 40, solvedQuestionIds: ["this-device"], favoriteWordIds: [], soundEnabled: true };
+    const server = { ...clone(DEFAULT_USER_DATA), xp: 120, solvedQuestionIds: ["other-device"], favoriteWordIds: ["old-favourite"], favoritesChangedAt: { "old-favourite": epoch - 1000 }, soundEnabled: false, settingsChangedAt: { soundEnabled: epoch - 1000 } };
+    const local = { ...clone(DEFAULT_USER_DATA), xp: 40, solvedQuestionIds: ["this-device"], favoriteWordIds: [], favoritesChangedAt: { "old-favourite": epoch }, soundEnabled: true, settingsChangedAt: { soundEnabled: epoch } };
     const stored = mergeForUpload(local, server, new Date(epoch));
     assert(stored.xp === 120 && stored.solvedQuestionIds.includes("other-device") && stored.solvedQuestionIds.includes("this-device"), "An upload keeps progress another device already uploaded");
-    assert(stored.favoriteWordIds.length === 0 && stored.soundEnabled === true, "An upload keeps this device's settings and unfavourited words");
+    assert(stored.favoriteWordIds.length === 0 && stored.soundEnabled === true, "An upload keeps this device's newer setting and unfavourited word");
   }
 }

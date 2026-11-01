@@ -1,3 +1,4 @@
+import { stampSettingChanges, toggleFavorite } from "../domain/sync/lastWriteWins";
 import { DAILY_QUEST_PRACTICE_ID } from "../domain/gamification/badges";
 import { LevelCode } from "../domain/models/content";
 import { ActiveSessionState, UserData } from "../domain/models/user";
@@ -32,7 +33,9 @@ function syncPracticeQuestTarget(quests: UserData["dailyQuests"], target: 5 | 10
   });
 }
 
-export function createProgressPreferenceActions(updateAndPersist: UpdateAndPersist, deps: Pick<ApplicationDependencies, "clock" | "notifications">, getUserData: () => UserData) {
+export function createProgressPreferenceActions(persist: UpdateAndPersist, deps: Pick<ApplicationDependencies, "clock" | "notifications">, getUserData: () => UserData) {
+  // Every setting changed here is stamped, so the latest change wins on other devices.
+  const updateAndPersist: UpdateAndPersist = updater => persist(previous => stampSettingChanges(previous, updater(previous), deps.clock.wallNow()));
   const setLocale = (locale: Locale) => {
     const enabled = getUserData().notificationsEnabled;
     updateAndPersist(previous => ({ ...previous, locale }));
@@ -99,13 +102,9 @@ export function createProgressPreferenceActions(updateAndPersist: UpdateAndPersi
   const setReduceMotion = (reduceMotion: boolean) => updateAndPersist(previous => ({ ...previous, reduceMotion }));
   const setAvatarId = (avatarId: string) => updateAndPersist(previous => ({ ...previous, avatarId }));
   const setDisplayName = (displayName: string) => updateAndPersist(previous => ({ ...previous, displayName }));
-  const toggleFavoriteWord = (wordId: string) => updateAndPersist((previous: UserData) => {
-    const favorite = previous.favoriteWordIds.includes(wordId);
-    const favoriteWordIds = favorite
-      ? previous.favoriteWordIds.filter(id => id !== wordId)
-      : [...previous.favoriteWordIds, wordId];
-    return { ...previous, favoriteWordIds };
-  });
+  const toggleFavoriteWord = (wordId: string) => updateAndPersist((previous: UserData) => ({
+    ...previous, ...toggleFavorite(previous, wordId, deps.clock.wallNow()),
+  }));
 
   return {
     setLocale, setLevel, markLevelCelebrated, markGardenExplainerSeen,

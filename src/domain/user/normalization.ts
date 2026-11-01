@@ -99,8 +99,8 @@ function stripSeededDemoProfile(data: RawUserData): RawUserData {
   };
 }
 
-/** Keeps only non-negative numeric counts; anything else is treated as absent. */
-function normalizeSourceCounts(value: unknown): Record<string, number> | undefined {
+/** Keeps only non-negative numbers (counts, timestamps); anything else is treated as absent. */
+function normalizeNumberMap(value: unknown): Record<string, number> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
   return Object.fromEntries(Object.entries(value).filter(([, count]) => typeof count === "number" && Number.isFinite(count) && count >= 0));
 }
@@ -153,7 +153,9 @@ function fillDefaults(parsed: RawUserData, now: () => number): UserData {
     practiceHistory: Array.isArray(parsed.practiceHistory) ? parsed.practiceHistory : [],
     questHistory: Array.isArray(parsed.questHistory) ? parsed.questHistory : [],
     activeSession: normalizeActiveSession(parsed.activeSession, now),
-    xpBySource: normalizeSourceCounts(parsed.xpBySource),
+    xpBySource: normalizeNumberMap(parsed.xpBySource),
+    favoritesChangedAt: normalizeNumberMap(parsed.favoritesChangedAt),
+    settingsChangedAt: normalizeNumberMap(parsed.settingsChangedAt),
     counterSource: typeof parsed.counterSource === "string" ? parsed.counterSource : undefined,
   };
 }

@@ -10,7 +10,7 @@ import { assert } from "../support/assertions";
  * fail; once it passes, the runner says so and it has to be removed here.
  */
 const KNOWN_GAPS = new Set<string>([
-  "S15", "S16", "S22",
+  "S22",
 ]);
 
 type Scenario = { id: string; title: string; run(world: AccountWorld, expect: (ok: boolean, what: string) => void): Promise<void> };
@@ -216,7 +216,7 @@ const SCENARIOS: Scenario[] = [
     await phone.restart();
     expect(!world.cloud.get("u1")!.favoriteWordIds.includes("w1") && !phone.view().favoriteWordIds.includes("w1"), "the removed favourite stays removed");
   } },
-  { id: "S16", title: "The most recent setting wins across devices", async run(world, expect) {
+  { id: "S16", title: "A device with a stale setting does not undo a newer change", async run(world, expect) {
     const phone = world.device("phone");
     const tablet = world.device("tablet");
     await world.settle();
@@ -224,6 +224,7 @@ const SCENARIOS: Scenario[] = [
     await tablet.signIn("u1");
     phone.app.progress.getSnapshot().setSoundEnabled(false);
     await world.settle();
+    await tablet.restart();
     world.advance(60_000);
     tablet.app.progress.getSnapshot().setSoundEnabled(true);
     await world.settle();

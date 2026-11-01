@@ -173,6 +173,10 @@ export interface UserData {
   avatarId: string;
   displayName: string;
   favoriteWordIds: string[];
+  /** When each word's favourite mark last changed (epoch ms); the latest change wins across devices. */
+  favoritesChangedAt?: Record<string, number>;
+  /** When each setting was last changed by the learner (epoch ms); the latest change wins across devices. */
+  settingsChangedAt?: Record<string, number>;
   solvedQuestionIds: string[];
   rewardedQuestionIds: string[];
   unlockedBadges: string[];

@@ -37,5 +37,7 @@ export function createProgressNotices(track: ConsecutiveFailureReporterOptions["
     noteCloudSyncOutcome,
     clearSaveFailureNotice: () => setSaveFailureNotice(null),
     clearCloudSyncFailureNotice: () => setCloudSyncFailureNotice(null),
+    /** The account this device had open was deleted elsewhere and has been signed out here. */
+    reportAccountClosed: () => setCloudSyncFailureNotice("accountClosed"),
   };
 }

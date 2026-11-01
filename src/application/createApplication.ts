@@ -21,7 +21,7 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
   const synchronization = createSynchronization(deps.local, deps.remote, deps.clock, deps.telemetry);
   const sessions = createSessionBuilder(catalogue, deps.random);
   const learning = createLearningCatalogue(catalogue, deps.random);
-  const progress = createProgressController(deps, catalogue);
+  const progress = createProgressController(deps, catalogue, uid => void closeDeletedAccount(uid));
   const profiles = deps.local.loadProfile && deps.local.saveProfile && deps.local.backupLegacyProfile
     ? createProfileCoordinator({ loadProfile: deps.local.loadProfile, saveProfile: deps.local.saveProfile, backupLegacyProfile: deps.local.backupLegacyProfile,
       readUnassignedLegacyProfile: deps.local.readUnassignedLegacyProfile, resolveLegacyProfile: deps.local.resolveLegacyProfile,
@@ -37,8 +37,20 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
       throw error;
     }
   };
+  // The account was deleted, maybe on another device: forget this device's copy
+  // and sign out. Right after a fresh sign-in this also finishes a deletion whose
+  // credential step had failed.
+  async function closeDeletedAccount(uid: string) {
+    if (account.current()?.uid !== uid) return;
+    progress.reportAccountClosed();
+    await progress.beginProfileTransition();
+    await deps.local.removeProfile?.(`account:${uid}`);
+    await deps.local.clearWritingAttempts?.(`account:${uid}`);
+    await deps.local.clearPending?.(uid);
+    try { await deps.account.deleteCredential(uid); } catch { await account.logout(); }
+  }
   const profileSwitch = profiles
-    ? createProfileSwitch({ account: deps.account, profiles, progress, signOut: signOutProfile, now: deps.clock.nowDate })
+    ? createProfileSwitch({ account: deps.account, profiles, progress, signOut: signOutProfile, closeAccount: closeDeletedAccount, now: deps.clock.nowDate })
     : null;
   const deleteAccountProfile = async () => {
     const current = account.current();

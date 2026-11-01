@@ -1,6 +1,6 @@
 import { classifyProfileFailure, ProfileFailure } from "../domain/sync/profileFailure";
 import { compareProfileProgress, GuestProgressChoice, hasLearningProgress, selectAccountProgress, shouldOfferGuestMerge } from "../domain/sync/profileTransition";
-import { RemoteStateUnknownError } from "../domain/sync/remoteSync";
+import { AccountClosedError, RemoteStateUnknownError } from "../domain/sync/remoteSync";
 import { UserData } from "../domain/models/user";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
 import { AccountGateway } from "./ports";
@@ -43,6 +43,8 @@ export interface ProfileSwitchDependencies {
   profiles: ProfileCoordinator;
   progress: { beginProfileTransition(): Promise<void>; activateProfile(profile: string, data: UserData): void };
   signOut(): Promise<void>;
+  /** Called when the account turns out to be deleted; signs it out. */
+  closeAccount(uid: string): Promise<void>;
   now(): Date;
 }
 
@@ -136,7 +138,10 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
 
   async function attempt(sequence: number, work: () => Promise<void>) {
     update({ stage: "loading" });
-    try { await work(); } catch (error) { fail(sequence, error); }
+    try { await work(); } catch (error) {
+      if (error instanceof AccountClosedError && lastEvent.uid) await deps.closeAccount(lastEvent.uid);
+      else fail(sequence, error);
+    }
   }
   const run = (sequence: number) => void attempt(sequence, () => inspect(lastEvent.uid, lastEvent.initial, sequence));
 

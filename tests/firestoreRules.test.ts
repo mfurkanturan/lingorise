@@ -152,6 +152,17 @@ async function main() {
       decision: "approved",
     }));
 
+    // A deleted account is marked first; after that no device may write its data again.
+    const carol = env.authenticatedContext("carol").firestore();
+    await assertSucceeds(setDoc(doc(carol, "users/carol"), { xp: 10 }));
+    await assertFails(setDoc(doc(bob, "deletedAccounts/carol"), { deletedAt: 1 }));
+    await assertSucceeds(setDoc(doc(carol, "deletedAccounts/carol"), { deletedAt: 1 }));
+    await assertFails(setDoc(doc(carol, "users/carol"), { xp: 20 }, { merge: true }));
+    await assertFails(setDoc(doc(carol, "users/carol/progress/main"), { xp: 20 }));
+    await assertFails(setDoc(doc(carol, "users/carol/items/q1"), { attempts: 1 }));
+    await assertSucceeds(deleteDoc(doc(carol, "users/carol")));
+    await assertFails(deleteDoc(doc(carol, "deletedAccounts/carol")));
+
     console.log("Firestore rules: PASS");
   } finally {
     await env?.cleanup();

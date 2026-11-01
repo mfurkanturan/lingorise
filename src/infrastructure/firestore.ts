@@ -82,7 +82,10 @@ export async function fetchUserDataResult(userId: string): Promise<RemoteUserDat
       // A cached snapshot can be stale or absent even though the server has
       // progress. Never authorize a profile merge from an offline cache.
       const snap = await getDocFromServer(doc(db, "users", userId));
-      if (!snap.exists()) return { status: "absent" as const };
+      if (!snap.exists()) {
+        const tombstone = await getDocFromServer(doc(db, "deletedAccounts", userId));
+        return tombstone.exists() ? { status: "deleted" as const } : { status: "absent" as const };
+      }
       return { status: "found" as const, data: fromServerDocument(snap.data()) };
     }, 2, 400);
   } catch (error) {
@@ -107,6 +110,11 @@ export async function fetchUserData(userId: string): Promise<UserData | null> {
 export async function deleteUserData(userId: string): Promise<void> {
   try {
     await withRetry(async () => {
+      // Mark the account deleted first: the rules then refuse every further
+      // write for it, so a device still signed in elsewhere cannot upload the
+      // data again while (or after) it is being removed.
+      await setDoc(doc(db, "deletedAccounts", userId), { deletedAt: serverTimestamp() });
+
       // Every word answered writes a doc under users/{uid}/items (roadmap
       // Birim 13.3 — the account-deletion audit). This subcollection was
       // never cleaned up here: "Hesabımı Kalıcı Olarak Sil" deleted the

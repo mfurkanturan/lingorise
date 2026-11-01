@@ -9,7 +9,7 @@ type Session = ReturnType<typeof useAppSession>;
 type UserProgress = ReturnType<typeof useUserProgress>;
 export type DeepLinkTarget = "home" | "practice" | "progress" | "profile";
 
-const NOTICE_COPY = { saveFailed: "noticeSaveFailed", saveQueueFailed: "noticeSaveQueueFailed", cloudSyncFailed: "noticeCloudSyncFailed" } as const;
+const NOTICE_COPY = { saveFailed: "noticeSaveFailed", saveQueueFailed: "noticeSaveQueueFailed", cloudSyncFailed: "noticeCloudSyncFailed", accountClosed: "noticeAccountClosed" } as const;
 
 /** Shows the save and cloud-sync failure notices as toasts, once each. */
 export function useFailureNoticeToasts(userProgress: UserProgress, copy: Copy) {

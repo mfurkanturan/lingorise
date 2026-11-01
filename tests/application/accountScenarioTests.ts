@@ -9,9 +9,7 @@ import { assert } from "../support/assertions";
  * KNOWN_GAPS lists scenarios the current code does not meet yet. A gap must
  * fail; once it passes, the runner says so and it has to be removed here.
  */
-const KNOWN_GAPS = new Set<string>([
-  "S22",
-]);
+const KNOWN_GAPS = new Set<string>([]);
 
 type Scenario = { id: string; title: string; run(world: AccountWorld, expect: (ok: boolean, what: string) => void): Promise<void> };
 
@@ -300,9 +298,12 @@ const SCENARIOS: Scenario[] = [
     await phone.deleteAccount();
     expect(phone.account === null && !phone.storage.has("account:u1"), "the device signs out and forgets the account copy");
     phone.answer(1);
+    phone.refuseCredentialDeletion = false;
+    await phone.signIn("u1");
+    expect(!world.credentials.has("u1") && phone.account === null, "signing in again finishes the deletion");
     await world.converge();
   } },
-  { id: "S22", title: "An account deleted on one device does not come back from another", async run(world) {
+  { id: "S22", title: "An account deleted on one device does not come back from another", async run(world, expect) {
     const phone = world.device("phone");
     const tablet = world.device("tablet");
     await world.settle();
@@ -312,6 +313,9 @@ const SCENARIOS: Scenario[] = [
     await world.settle();
     await phone.deleteAccount();
     if (tablet.isReady()) tablet.answer(1);
+    await world.settle();
+    expect(tablet.account === null && tablet.owner()?.startsWith("guest:") === true, "the other device is signed out and opens the guest");
+    expect(tablet.app.progress.getSnapshot().cloudSyncFailureNotice === "accountClosed", "the other device tells the learner why");
     await world.converge();
   } },
   { id: "S24", title: "XP written by an older app version never goes down", async run(world, expect) {

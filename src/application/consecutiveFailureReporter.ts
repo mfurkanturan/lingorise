@@ -1,5 +1,5 @@
 /** Which notice to show; the presentation layer words it in the learner's language. */
-export type ProgressNotice = "saveFailed" | "saveQueueFailed" | "cloudSyncFailed";
+export type ProgressNotice = "saveFailed" | "saveQueueFailed" | "cloudSyncFailed" | "accountClosed";
 
 export interface ConsecutiveFailureReporterOptions {
   eventName: "local_save_failed" | "cloud_sync_failed";

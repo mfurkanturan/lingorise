@@ -15,6 +15,8 @@ import { mergeUserData } from "./progressMerge";
 export type RemoteUserDataResult =
   | { status: "found"; data: UserData }
   | { status: "absent" }
+  /** The account was deleted (from this or another device); nothing may be written for it again. */
+  | { status: "deleted" }
   | { status: "failed"; error: unknown };
 
 /** Thrown when the remote document's existence/state genuinely could not be determined. */
@@ -23,6 +25,14 @@ export class RemoteStateUnknownError extends Error {
     super("Remote user data state is unknown (fetch failed)");
     this.name = "RemoteStateUnknownError";
     this.cause = cause;
+  }
+}
+
+/** The account was deleted, possibly on another device. */
+export class AccountClosedError extends Error {
+  constructor() {
+    super("This account has been deleted");
+    this.name = "AccountClosedError";
   }
 }
 
@@ -35,6 +45,9 @@ export type MergeDecision =
 export function decideMergeAction(remoteResult: RemoteUserDataResult, localData: UserData, today: Date = new Date()): MergeDecision {
   if (remoteResult.status === "failed") {
     return { action: "unknown-remote-state", error: remoteResult.error };
+  }
+  if (remoteResult.status === "deleted") {
+    return { action: "unknown-remote-state", error: new AccountClosedError() };
   }
   if (remoteResult.status === "absent") {
     return { action: "first-sync", data: localData };

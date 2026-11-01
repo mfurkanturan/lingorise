@@ -1,4 +1,5 @@
 import { UserData } from "../domain/models/user";
+import { classifyProfileFailure } from "../domain/sync/profileFailure";
 import { ApplicationDependencies } from "./ports";
 
 /**
@@ -8,9 +9,10 @@ import { ApplicationDependencies } from "./ports";
  * Only the newest snapshot per account is kept: each upload is the full
  * profile, so an older one waiting behind it would add nothing.
  */
-export function createCloudSync(deps: ApplicationDependencies, noteOutcome: (succeeded: boolean) => void) {
+export function createCloudSync(deps: ApplicationDependencies, noteOutcome: (succeeded: boolean) => void, onAccountClosed: (uid: string) => void) {
   let latest: { uid: string; data: UserData } | null = null;
   let running: Promise<void> | null = null;
+  const isDeleted = async (uid: string) => (await deps.remote.fetch(uid)).status === "deleted";
 
   async function drain() {
     while (latest) {
@@ -24,6 +26,11 @@ export function createCloudSync(deps: ApplicationDependencies, noteOutcome: (suc
         await deps.remote.saveProgress(uid, uploaded ?? data);
         noteOutcome(true);
       } catch (error) {
+        // A refused write may mean the account was deleted on another device.
+        if (classifyProfileFailure(error) === "permission" && await isDeleted(uid)) {
+          onAccountClosed(uid);
+          continue;
+        }
         console.warn("Lingterra: Firebase sync failed; local data is safe", error);
         noteOutcome(false);
       }

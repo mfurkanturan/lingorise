@@ -333,9 +333,10 @@ function deviceDependencies(world: AccountWorld, device: Device, alive: () => bo
   const remote: Remote = {
     async fetch(uid) {
       if (!device.online) return { status: "failed", error: failure("unavailable") };
-      try { own(uid); } catch (error) { return { status: "failed", error }; }
+      if (device.account?.uid !== uid) return { status: "failed", error: failure("permission-denied") };
       const stored = world.cloud.get(uid);
-      return stored ? { status: "found", data: normalizeUserData(clone(stored), () => world.now) } : { status: "absent" };
+      if (stored) return { status: "found", data: normalizeUserData(clone(stored), () => world.now) };
+      return world.tombstones.has(uid) ? { status: "deleted" } : { status: "absent" };
     },
     async saveProfile(uid, data) {
       await device.reachable(alive);
@@ -350,7 +351,8 @@ function deviceDependencies(world: AccountWorld, device: Device, alive: () => bo
     async saveLearningItem(uid) { await device.reachable(alive); own(uid); },
     async delete(uid) {
       if (!device.online) throw failure("unavailable");
-      own(uid);
+      if (device.account?.uid !== uid) throw failure("permission-denied");
+      world.tombstones.add(uid);
       world.cloud.delete(uid);
     },
   };
@@ -398,6 +400,7 @@ function deviceDependencies(world: AccountWorld, device: Device, alive: () => bo
       async lastSignInAt() { return device.signedInAt; },
       async deleteCredential(uid) {
         if (!device.online) throw failure("auth/network-request-failed");
+        if (!world.credentials.has(uid)) throw failure("auth/user-not-found");
         if (world.now - device.signedInAt > 5 * 60 * 1000 || device.refuseCredentialDeletion) throw failure("auth/requires-recent-login");
         world.credentials.delete(uid);
         device.account = null;

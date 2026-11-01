@@ -1,6 +1,6 @@
 import { UserData } from "../models/user";
 import { mergeUserData } from "./progressMerge";
-import { RemoteUserDataResult, RemoteStateUnknownError } from "./remoteSync";
+import { AccountClosedError, RemoteUserDataResult, RemoteStateUnknownError } from "./remoteSync";
 
 export type GuestProgressChoice = "merge" | "account";
 
@@ -45,6 +45,7 @@ export function selectAccountProgress(
   now: Date,
 ): UserData {
   if (remote.status === "failed") throw new RemoteStateUnknownError(remote.error);
+  if (remote.status === "deleted") throw new AccountClosedError();
   const account = remote.status === "found"
     ? accountCache ? mergeUserData(accountCache, remote.data, now) : remote.data
     : accountCache ?? empty;

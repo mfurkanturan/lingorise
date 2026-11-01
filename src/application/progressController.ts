@@ -29,7 +29,7 @@ async function fetchRemoteUserData(deps: ApplicationDependencies, uid: string) {
   return result.status === "found" ? result.data : null;
 }
 
-export function createProgressController(deps: ApplicationDependencies, catalogue: QuestionCatalogue) {
+export function createProgressController(deps: ApplicationDependencies, catalogue: QuestionCatalogue, onAccountClosed: (uid: string) => void = () => {}) {
   const loadUserData = deps.local.load;
   const saveUserData = deps.local.save;
   const track = deps.telemetry.track;
@@ -57,7 +57,7 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   let badgeUnlockQueue: string[] = [];
   let knownBadges = DEFAULT_USER_DATA.unlockedBadges;
   const notices = createProgressNotices(track, emit);
-  const cloud = createCloudSync(deps, notices.noteCloudSyncOutcome);
+  const cloud = createCloudSync(deps, notices.noteCloudSyncOutcome, onAccountClosed);
 
   const profiles = createProfileGate(deps, {
     getUserData: () => userData,
@@ -140,6 +140,7 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
     getManagedProfile: profiles.getManagedProfile,
     getWritableProfile: profiles.getWritableProfile,
     clearManagedProfile: profiles.clear,
+    reportAccountClosed: notices.reportAccountClosed,
     replaceManagedProfile,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },

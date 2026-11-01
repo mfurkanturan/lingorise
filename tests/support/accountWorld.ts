@@ -109,6 +109,17 @@ export class AccountWorld {
   async converge() {
     for (const device of this.devices) device.goOnline();
     await this.settle();
+    // A copy kept on a device after signing out reaches the cloud the next time
+    // its owner signs in there; assume every owner eventually does.
+    for (const device of this.devices) {
+      for (const profile of [...device.storage.keys()]) {
+        const uid = profile.startsWith("account:") ? profile.slice("account:".length) : null;
+        if (!uid || this.deletedAccounts.has(uid) || device.account?.uid === uid || !this.credentials.has(uid)) continue;
+        if (device.account) await device.signOut();
+        await device.signIn(uid);
+        if (device.stage() === "choice") await device.choose("account");
+      }
+    }
     for (const device of this.devices) if (device.account) await device.restart();
     await this.settle();
     for (const device of this.devices) if (device.account && device.isReady()) device.touch();
@@ -204,16 +215,22 @@ export class Device {
   async signIn(uid: string) {
     if (!this.world.credentials.has(uid)) throw new Error(`no account ${uid}`);
     const guest = this.guestOwner();
+    const known = this.knownAccountWords(uid);
     await this.app.account.login(uid, "secret");
     await this.world.settle();
-    this.recordImportIfAny(guest, uid);
+    this.recordImportIfAny(guest, uid, known);
+  }
+
+  /** What the app can know about an account when signing in: the cloud copy and this device's copy. */
+  private knownAccountWords(uid: string) {
+    return new Set([...(this.world.cloud.get(uid)?.solvedQuestionIds ?? []), ...(this.storage.get(`account:${uid}`)?.solvedQuestionIds ?? [])]);
   }
 
   async register(uid: string) {
     const guest = this.guestOwner();
     await this.app.account.register(uid, "secret", uid);
     await this.world.settle();
-    this.recordImportIfAny(guest, uid);
+    this.recordImportIfAny(guest, uid, new Set());
   }
 
   async choose(choice: "merge" | "account") {
@@ -228,7 +245,7 @@ export class Device {
     const guest = this.guestOwner();
     this.app.profileSwitch!.retry();
     await this.world.settle();
-    if (this.account) this.recordImportIfAny(guest, this.account.uid);
+    if (this.account) this.recordImportIfAny(guest, this.account.uid, this.knownAccountWords(this.account.uid));
   }
 
   async signOut() {
@@ -259,15 +276,16 @@ export class Device {
 
   /**
    * When a sign-in opened the account without asking, the specification says
-   * the guest's progress went with it if the account had none of its own.
+   * the guest's progress went with it if the account had none of its own
+   * that the app could know about (`known`: the cloud and this device's copy).
    */
-  private recordImportIfAny(guest: string, uid: string) {
+  private recordImportIfAny(guest: string, uid: string, known: Set<string>) {
     if (!this.isReady() || this.owner() !== `account:${uid}`) return;
     const guestWords = this.world.words(guest);
     if (!guestWords.size) return;
     const account = this.world.words(`account:${uid}`);
     if ([...guestWords].every(word => account.has(word))) return;
-    if (account.size === 0) return this.completeImport(guest, uid);
+    if (known.size === 0) return this.completeImport(guest, uid);
     this.world.violate(`${this.name}: signed in to ${uid} with guest progress waiting, without asking`);
   }
 

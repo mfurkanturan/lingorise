@@ -10,7 +10,7 @@ import { assert } from "../support/assertions";
  * fail; once it passes, the runner says so and it has to be removed here.
  */
 const KNOWN_GAPS = new Set<string>([
-  "S3", "S10", "S11", "S15", "S16", "S22", "RANDOM",
+  "S15", "S16", "S22",
 ]);
 
 type Scenario = { id: string; title: string; run(world: AccountWorld, expect: (ok: boolean, what: string) => void): Promise<void> };
@@ -371,7 +371,8 @@ async function randomRun(seed: number, steps: number): Promise<string[]> {
   }
   for (const device of devices) if (device.stage() === "choice") await device.choose("merge");
   if (!world.violations.length) await world.converge();
-  return world.violations.length ? [`seed ${seed}: ${world.violations[0]}`, `  after: ${log.slice(-8).join(" | ")}`] : [];
+  const shown = process.env.ACCOUNT_SEED ? log : log.slice(-8);
+  return world.violations.length ? [`seed ${seed}: ${world.violations[0]}`, `  after: ${shown.join(" | ")}`] : [];
 }
 
 export async function runAccountScenarioTests() {
@@ -387,13 +388,15 @@ export async function runAccountScenarioTests() {
     reportScenario(scenario.id, scenario.title, failed);
   }
   const failures: string[] = [];
-  for (let seed = 1; seed <= 30 && !failures.length; seed++) failures.push(...await randomRun(seed, 120));
-  reportScenario("RANDOM", "Random two-device runs keep every invariant (30 seeds × 120 steps)", failures);
+  // ACCOUNT_SEED=<n> replays one seed with its full step log.
+  const seeds = process.env.ACCOUNT_SEED ? [Number(process.env.ACCOUNT_SEED)] : Array.from({ length: 50 }, (_, i) => i + 1);
+  for (const seed of seeds) { if (failures.length) break; failures.push(...await randomRun(seed, 200)); }
+  reportScenario("RANDOM", "Random two-device runs keep every invariant (50 seeds × 200 steps)", failures);
 }
 
 function reportScenario(id: string, title: string, failed: string[]) {
   if (KNOWN_GAPS.has(id)) {
-    if (failed.length) console.log(`  ⏳ GAP ${id}: ${title} — ${failed[0]}`);
+    if (failed.length) console.log(`  ⏳ GAP ${id}: ${title} — ${failed.join("\n")}`);
     assert(failed.length > 0, `${id} is a known gap (remove it from KNOWN_GAPS once it passes)`);
     return;
   }

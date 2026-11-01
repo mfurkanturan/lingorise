@@ -137,7 +137,7 @@ export async function runAccountTransitionTests() {
     await until(() => app.profileSwitch!.getState().stage !== "loading");
     assert(app.profileSwitch!.getState().stage === "ready", "A new account opens without the merge question");
     assert(state.profiles.get("account:u1")?.solvedQuestionIds.includes("q1") === true, "The new account carries the guest's progress");
-    assert(state.profiles.get("guest")?.solvedQuestionIds.includes("q1") === true, "The guest copy stays on the device");
+    assert(state.profiles.get("guest")?.solvedQuestionIds.length === 0, "The guest starts over once its progress is in the account");
   }
   {
     // An account with progress of its own still asks.

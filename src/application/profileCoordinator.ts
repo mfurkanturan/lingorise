@@ -62,6 +62,10 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
       ensureIdentity(prepared.uid, currentUid);
       await remote.saveProgress(prepared.uid, prepared.data);
       ensureIdentity(prepared.uid, currentUid);
+      // The account now holds the guest's progress; the guest starts over, so
+      // signing out shows a fresh guest and nothing is offered twice. Before
+      // the pending record is cleared, so an interrupted commit repeats it.
+      if (prepared.choice === "merge") await storage.saveProfile("guest", DEFAULT_USER_DATA);
       await storage.clearPending?.(prepared.uid);
       ensureIdentity(prepared.uid, currentUid);
       return prepared.data;

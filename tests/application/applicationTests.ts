@@ -109,7 +109,7 @@ export async function runApplicationTests() {
     app.progress.activateProfile("account:b", await app.profiles!.commitAccount(b, () => signedIn?.uid ?? null));
     const wordsB = app.progress.getSnapshot().userData.solvedQuestionIds;
     assert(wordsB.includes("guest-word") && wordsB.includes("account-b-word") && !wordsB.includes("account-a-word"), "Second account merges only its own and explicitly selected guest progress");
-    assert(cloud.get("a")!.solvedQuestionIds.join() === "account-a-word" && local.get("guest")!.solvedQuestionIds.join() === "guest-word", "Other account and guest remain unchanged through both transitions");
+    assert(cloud.get("a")!.solvedQuestionIds.join() === "account-a-word" && local.get("guest")!.solvedQuestionIds.length === 0, "The other account stays unchanged and the guest starts over once merged");
   }
   {
     const { app, deps } = fixture();

@@ -13,3 +13,4 @@ import "../cases/migration-schema-versioning";
 import "../cases/isolated-migration-steps";
 import "../cases/server-date-anomaly-detection";
 import "../cases/canonical-progress-merge-field-merge-regression-matrix";
+import "../cases/source-counters";

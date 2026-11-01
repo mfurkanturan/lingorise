@@ -34,6 +34,8 @@ export class AccountWorld {
   readonly events = new Map<string, Map<number, EarnedEvent>>();
   readonly devices: Device[] = [];
   readonly violations: string[] = [];
+  /** A shared deterministic sequence, so no two profile copies draw the same counter source. */
+  randomDraws = 1;
   private nextEvent = 1;
   private nextQuestion = 0;
   private readonly questions = allQuestions.filter(question => question.level === "A1");
@@ -322,7 +324,7 @@ function deviceDependencies(world: AccountWorld, device: Device, alive: () => bo
       own(uid);
       const existing = world.cloud.get(uid);
       const merged = existing ? mergeForUpload(data, normalizeUserData(clone(existing), () => world.now), new Date(world.now)) : data;
-      const stored = { ...clone(merged), activeSession: null, lastCompletedWord: undefined };
+      const stored = { ...clone(merged), activeSession: null, lastCompletedWord: undefined, counterSource: undefined };
       world.cloud.set(uid, stored);
       return clone(stored);
     },
@@ -390,7 +392,7 @@ function deviceDependencies(world: AccountWorld, device: Device, alive: () => bo
       todayISO: () => new Date(world.now).toISOString().slice(0, 10),
       sleep: () => pause(),
     },
-    random: { next: () => 0.5 },
+    random: { next: () => (world.randomDraws = (world.randomDraws * 9301 + 49297) % 233280) / 233280 },
     telemetry: { track() {}, async clear() {} },
     notifications: { async scheduleDailyReminder() { return true; }, async cancelDailyReminder() {} },
     backup: { async export() { return true; } },

@@ -60,10 +60,15 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     }
   }
 
+  // Each copy of a profile counts its own XP under a source of its own (see sourceCounters).
+  const newCounterSource = (profile: string) =>
+    `${profile === "guest" ? "guest" : "device"}:${deps.clock.now().toString(36)}${Math.floor(deps.random.next() * 2 ** 48).toString(36)}`;
+
   function activate(profile: string, data: UserData) {
     activeProfile = profile;
     inTransition = false;
-    host.load(rolloverToToday(data, deps.clock.nowDate()).data);
+    const counted = data.counterSource ? data : { ...data, counterSource: newCounterSource(profile) };
+    host.load(rolloverToToday(counted, deps.clock.nowDate()).data);
   }
 
   async function clear(): Promise<{ success: boolean; data: UserData }> {

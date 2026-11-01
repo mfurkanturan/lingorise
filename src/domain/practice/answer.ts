@@ -2,6 +2,7 @@ import { evaluateBadges, updateDailyQuests } from "../gamification/badges";
 import { recordLearningOutcome } from "../learning/mastery";
 import { MeaningMatchQuestion } from "../models/content";
 import { UserData } from "../models/user";
+import { addToHistoryEntry, addXp, LEGACY_SOURCE } from "../sync/sourceCounters";
 import { isItemDue } from "../review/spacedRepetition";
 
 
@@ -91,7 +92,9 @@ export function applyPracticeAnswer(
   // Keep the persisted transition and the UI/session summary on the same
   // single XP calculation path.
   const xpEarned = calculatePracticeAnswerXp(previous, question, picked, xpReward, sessionMode, now);
-  const nextXp = previous.xp + xpEarned;
+  // Counted under this profile copy's own source so other copies' XP is never overwritten.
+  const source = previous.counterSource ?? LEGACY_SOURCE;
+  const nextXp = addXp(previous, source, xpEarned);
 
 
   // The recall record is the single source of truth for both progress and
@@ -104,21 +107,12 @@ export function applyPracticeAnswer(
   const previousHistory = previous.practiceHistory || [];
   const hasTodayEntry = previousHistory.some((entry) => entry.date === today);
   const history = hasTodayEntry
-    ? previousHistory.map((entry) =>
-      entry.date === today
-        ? {
-          ...entry,
-          answers: entry.answers + 1,
-          correct: entry.correct + (isCorrect ? 1 : 0),
-          xp: entry.xp + xpEarned,
-        }
-        : entry
-    )
-    : [...previousHistory, { date: today, answers: 1, correct: isCorrect ? 1 : 0, xp: xpEarned }];
+    ? previousHistory.map((entry) => entry.date === today ? addToHistoryEntry(entry, source, isCorrect, xpEarned) : entry)
+    : [...previousHistory, addToHistoryEntry({ date: today, answers: 0, correct: 0, xp: 0 }, source, isCorrect, xpEarned)];
 
   const intermediateState: UserData = {
     ...previous,
-    xp: nextXp,
+    ...nextXp,
     solvedQuestionIds: nextSolved,
     rewardedQuestionIds: nextRewarded,
     dailyReviewXpIds: nextReviewXpIds,

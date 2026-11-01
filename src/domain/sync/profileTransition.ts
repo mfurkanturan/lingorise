@@ -4,12 +4,12 @@ import { RemoteUserDataResult, RemoteStateUnknownError } from "./remoteSync";
 
 export type GuestProgressChoice = "merge" | "account";
 
-export function compareProfileProgress(guest: UserData, account: UserData) {
+export function compareProfileProgress(guest: UserData, account: UserData, now = new Date()) {
   const guestWords = new Set(guest.solvedQuestionIds);
   const accountWords = new Set(account.solvedQuestionIds);
   return { guestWords: guestWords.size, accountWords: accountWords.size,
     additionalWords: [...guestWords].filter(id => !accountWords.has(id)).length,
-    guestXp: guest.xp, accountXp: account.xp, mergedXp: Math.max(guest.xp, account.xp) };
+    guestXp: guest.xp, accountXp: account.xp, mergedXp: mergeUserData(guest, account, now).xp };
 }
 
 /** Whether a profile holds any learning progress worth keeping. */
@@ -50,6 +50,6 @@ export function selectAccountProgress(
     : accountCache ?? empty;
   // A practice in progress belongs to its profile, never the guest being imported.
   return choice === "merge"
-    ? { ...mergeUserData(guest, account, now), activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord }
-    : { ...account, activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord };
+    ? { ...mergeUserData(guest, account, now), activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord, counterSource: accountCache?.counterSource }
+    : { ...account, activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord, counterSource: accountCache?.counterSource };
 }

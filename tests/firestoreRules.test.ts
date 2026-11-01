@@ -40,6 +40,8 @@ async function main() {
     await assertFails(setDoc(doc(alice, "users/alice"), { passedLevelExams: "A1" }, { merge: true }));
     await assertFails(setDoc(doc(alice, "users/alice/progress/main"), { xp: -100 }, { merge: true }));
     await assertSucceeds(setDoc(doc(alice, "users/alice"), { xp: 50, level: "A2", passedLevelExams: ["A1"] }, { merge: true }));
+    await assertFails(setDoc(doc(alice, "users/alice"), { xpBySource: "legacy" }, { merge: true }));
+    await assertSucceeds(setDoc(doc(alice, "users/alice"), { xp: 60, xpBySource: { legacy: 50, "device:a1": 10 } }, { merge: true }));
 
     // S1 — EDITORIAL REVIEWER & REVIEW RULES TESTS
     // 1. Unauthenticated / non-reviewer users cannot read or write reviews

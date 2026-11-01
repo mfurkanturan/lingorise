@@ -160,7 +160,7 @@ export async function syncUserData(userId: string, data: UserData): Promise<User
       const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now)) : data;
       // An in-progress practice belongs to this device and profile. Do not
       // write it into the account document during ordinary synchronization.
-      const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, ...accountData } = stored;
+      const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, counterSource: _counterSource, ...accountData } = stored;
       // Every word gets stamped with the server's clock, not this device's,
       // so the next merge can resolve a tie without trusting either device's
       // idea of what time it is.

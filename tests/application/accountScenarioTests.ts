@@ -10,7 +10,7 @@ import { assert } from "../support/assertions";
  * fail; once it passes, the runner says so and it has to be removed here.
  */
 const KNOWN_GAPS = new Set<string>([
-  "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10", "S11", "S13", "S14", "S15", "S16", "S18", "S22", "RANDOM",
+  "S3", "S10", "S11", "S15", "S16", "S22", "RANDOM",
 ]);
 
 type Scenario = { id: string; title: string; run(world: AccountWorld, expect: (ok: boolean, what: string) => void): Promise<void> };

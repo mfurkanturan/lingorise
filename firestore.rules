@@ -20,6 +20,7 @@ service cloud.firestore {
 
     function isValidUserDoc(data) {
       return (!('xp' in data) || isNonNegativeNumber(data.xp))
+        && (!('xpBySource' in data) || data.xpBySource is map)
         && (!('streak' in data) || isNonNegativeNumber(data.streak))
         && (!('level' in data) || isValidLevelCode(data.level))
         && (!('passedLevelExams' in data) || data.passedLevelExams is list)

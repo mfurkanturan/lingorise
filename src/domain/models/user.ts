@@ -50,6 +50,8 @@ export interface PracticeHistoryEntry {
   answers: number;
   correct: number;
   xp: number;
+  /** The same counts split by where they were earned; the totals above are their sums (see sourceCounters). */
+  bySource?: Record<string, { answers: number; correct: number; xp: number }>;
 }
 
 export interface QuestHistoryEntry {
@@ -141,6 +143,13 @@ export interface ProductionAttempt {
 export interface UserData {
   onboardingCompleted?: boolean;
   xp: number;
+  /** `xp` split by where it was earned; `xp` is their sum (see sourceCounters). */
+  xpBySource?: Record<string, number>;
+  /**
+   * Which source this copy of the profile counts its own XP under: one per
+   * guest and one per account copy on an install. Never leaves the device.
+   */
+  counterSource?: string;
   level: LevelCode;
   /**
    * Epoch ms of the last deliberate `level` change on this device (manual

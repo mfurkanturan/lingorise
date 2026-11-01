@@ -5,6 +5,7 @@ import {
   mergeProductionAttempts, mergeQuestHistory, mergeTopicAssessments, normalizedStreak,
   pickLevelByRecency, unionValues,
 } from "./progressMergeFields";
+import { mergeXp } from "./sourceCounters";
 export { mergeTopicAssessments } from "./progressMergeFields";
 
 /**
@@ -25,6 +26,7 @@ export type FieldStrategy =
   | "MERGE_QUEST_HISTORY"
   | "MERGE_PRACTICE_HISTORY"
   | "MERGE_PRODUCTION_ATTEMPTS"
+  | "SOURCE_COUNTER"
   | "OR_TRUE_BOOLEAN"
   | "LATEST_TIMESTAMP_NUMBER"
   | "DEVICE_LOCAL"
@@ -80,7 +82,9 @@ export type FieldStrategy =
  */
 export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   onboardingCompleted: "OR_TRUE_BOOLEAN",
-  xp: "MONOTONIC_MAX_NUMBER",
+  xp: "SOURCE_COUNTER",
+  xpBySource: "SOURCE_COUNTER",
+  counterSource: "DEVICE_LOCAL",
   level: "MOST_RECENTLY_SET_LEVEL",
   levelSetAt: "LATEST_TIMESTAMP_NUMBER",
   locale: "REMOTE_AUTHORITATIVE",
@@ -125,7 +129,7 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
 export function mergeUserData(local: UserData, remote: UserData, today: Date = new Date()): UserData {
   return {
     ...remote, // REMOTE_AUTHORITATIVE baseline for account-setting fields
-    xp: Math.max(local.xp || 0, remote.xp || 0),
+    ...mergeXp(local, remote),
     streak: Math.max(
       normalizedStreak(local.streak || 0, local.lastActiveDate, today),
       normalizedStreak(remote.streak || 0, remote.lastActiveDate, today)
@@ -163,6 +167,7 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     lastSyncSuccessAt: Math.max(local.lastSyncSuccessAt || 0, remote.lastSyncSuccessAt || 0) || undefined,
     activeSession: local.activeSession ?? null,
     lastCompletedWord: local.lastCompletedWord,
+    counterSource: local.counterSource,
   };
 }
 

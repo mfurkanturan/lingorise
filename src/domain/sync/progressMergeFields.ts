@@ -1,6 +1,7 @@
 import { updateDailyStreak } from "../gamification/streak";
 import { LevelCode } from "../models/content";
 import { DailyQuest, PracticeHistoryEntry, ProductionAttempt, QuestHistoryEntry, TopicAssessmentProgress } from "../models/user";
+import { mergeHistoryEntries } from "./sourceCounters";
 
 const LEVEL_ORDER: LevelCode[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
 
@@ -151,17 +152,7 @@ export function mergePracticeHistory(local: PracticeHistoryEntry[] = [], remote:
   for (const entry of remote) byDate.set(entry.date, entry);
   for (const entry of local) {
     const existing = byDate.get(entry.date);
-    byDate.set(
-      entry.date,
-      existing
-        ? {
-          date: entry.date,
-          answers: Math.max(existing.answers, entry.answers),
-          correct: Math.max(existing.correct, entry.correct),
-          xp: Math.max(existing.xp, entry.xp),
-        }
-        : entry
-    );
+    byDate.set(entry.date, existing ? mergeHistoryEntries(entry, existing) : entry);
   }
   return Array.from(byDate.values());
 }

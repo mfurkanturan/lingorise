@@ -37,10 +37,7 @@ export function createCloudSync(deps: ApplicationDependencies, noteOutcome: (suc
     },
     /** Waits for the current upload, but at most `timeoutMs` (it never finishes while offline). */
     async settle(timeoutMs: number) {
-      if (!running) return;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      await Promise.race([running, new Promise<void>(resolve => { timer = setTimeout(resolve, timeoutMs); })]);
-      clearTimeout(timer);
+      if (running) await Promise.race([running, deps.clock.sleep(timeoutMs)]);
     },
   };
 }

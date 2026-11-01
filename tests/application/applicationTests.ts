@@ -50,7 +50,7 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
       async deleteCredential() { state.calls.push("account.delete"); if (state.failDelete) throw new Error("recent-login-required"); state.signedIn = false; },
     },
     catalogue: { async load(level) { return { questions: allQuestions.filter(q => q.level === level), version: "2.3.0", source: "bundled" }; } },
-    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch },
+    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)) },
     random: { next: () => 0.5 },
     telemetry: { track(name, params) { state.events.push({ name, params }); }, async clear() { } },
     notifications: {

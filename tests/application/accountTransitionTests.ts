@@ -55,7 +55,7 @@ function world() {
       },
     },
     catalogue: { async load(level: string) { return { questions: allQuestions.filter(q => q.level === level), version: "test", source: "bundled" }; } },
-    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => "2026-10-05", wallNow: () => epoch },
+    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => "2026-10-05", wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)) },
     random: { next: () => 0.5 },
     telemetry: { track() {}, async clear() {} },
     notifications: { async scheduleDailyReminder() { return true; }, async cancelDailyReminder() {} },

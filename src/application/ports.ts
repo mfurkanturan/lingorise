@@ -63,6 +63,8 @@ export interface Clock {
   nowDate(): Date;
   /** Real wall clock used by existing profile/assessment timestamps. */
   wallNow(): number;
+  /** Resolves after `ms` milliseconds. */
+  sleep(ms: number): Promise<void>;
 }
 export interface RandomSource { next(): number }
 export interface TelemetryPort {

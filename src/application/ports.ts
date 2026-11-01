@@ -20,8 +20,8 @@ export interface AccountGateway {
   sendVerificationEmail(): Promise<void>;
   updateDisplayName(userId: string, name: string): Promise<void>;
   deleteCredential(userId: string): Promise<void>;
-  enableGuestMode(): Promise<void>;
-  disableGuestMode(): Promise<void>;
+  /** When this account last proved its credentials (epoch ms), or null when unknown. */
+  lastSignInAt(userId: string): Promise<number | null>;
 }
 export interface LocalProgressRepository {
   load(): Promise<UserData>;
@@ -42,7 +42,8 @@ export interface LocalProgressRepository {
 }
 export interface RemoteProgressRepository {
   fetch(userId: string): Promise<RemoteUserDataResult>;
-  saveProfile(userId: string, data: UserData): Promise<void>;
+  /** Resolves with what was stored when the upload merged in newer server progress. */
+  saveProfile(userId: string, data: UserData): Promise<UserData | void>;
   saveProgress(userId: string, data: UserData): Promise<void>;
   saveLearningItem(userId: string, question: MeaningMatchQuestion, data: UserData, correct: boolean): Promise<void>;
   delete(userId: string): Promise<void>;

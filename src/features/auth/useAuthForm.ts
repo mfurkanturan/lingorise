@@ -7,7 +7,7 @@ import { AuthErrorField, AuthMode, errorFieldForCode, validateAuthForm } from ".
 
 /** Form state and submission for sign-up, sign-in and password reset. */
 export function useAuthForm(copy: Copy, locale: Locale, initialMode: AuthMode, onSuccess?: () => void) {
-  const { login, register, resetPassword, enableGuestMode } = useApplication().account;
+  const { login, register, resetPassword } = useApplication().account;
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -52,6 +52,6 @@ export function useAuthForm(copy: Copy, locale: Locale, initialMode: AuthMode, o
   return {
     mode, setMode, name, setName, email, setEmail, password, setPassword, showPassword, setShowPassword,
     busy, error, setError, errorField, setErrorField, success, resetSent, setResetSent,
-    submitLabel, submit, enableGuestMode,
+    submitLabel, submit,
   };
 }

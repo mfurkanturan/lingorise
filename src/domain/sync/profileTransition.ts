@@ -12,13 +12,17 @@ export function compareProfileProgress(guest: UserData, account: UserData) {
     guestXp: guest.xp, accountXp: account.xp, mergedXp: Math.max(guest.xp, account.xp) };
 }
 
+/** Whether a profile holds any learning progress worth keeping. */
+export function hasLearningProgress(data: UserData): boolean {
+  return Boolean(data.xp > 0 || data.solvedQuestionIds.length ||
+    data.rewardedQuestionIds.length || data.favoriteWordIds.length || data.unlockedBadges.length ||
+    data.passedLevelExams.length || Object.keys(data.learningProgress).length ||
+    Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length);
+}
+
 /** Only skip the prompt on restoring an already established account session. */
 export function shouldOfferGuestMerge(guest: UserData, restoringSession: boolean, accountCached: boolean, account?: UserData, now = new Date()): boolean {
-  const hasProgress = Boolean(guest.xp > 0 || guest.solvedQuestionIds.length ||
-    guest.rewardedQuestionIds.length || guest.favoriteWordIds.length || guest.unlockedBadges.length ||
-    guest.passedLevelExams.length || Object.keys(guest.learningProgress).length ||
-    Object.keys(guest.topicAssessments).length || guest.practiceHistory.length || guest.productionAttempts.length);
-  if (!hasProgress || (restoringSession && accountCached)) return false;
+  if (!hasLearningProgress(guest) || (restoringSession && accountCached)) return false;
   if (!account) return true;
   const fields: Array<keyof UserData> = ["xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds", "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory", "questHistory", "productionAttempts", "dailyQuests"];
   const canonical = (value: unknown): unknown => {

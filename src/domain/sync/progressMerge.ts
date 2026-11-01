@@ -165,3 +165,12 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     lastCompletedWord: local.lastCompletedWord,
   };
 }
+
+/**
+ * What an upload stores: the cloud's progress from other devices merged in,
+ * with this device's settings and favourites, which the learner may just have
+ * changed here (a union would bring back a word they just unfavourited).
+ */
+export function mergeForUpload(local: UserData, server: UserData, today: Date = new Date()): UserData {
+  return { ...mergeUserData(server, local, today), favoriteWordIds: local.favoriteWordIds };
+}

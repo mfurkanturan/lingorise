@@ -10,6 +10,8 @@ export interface ProfileGateHost {
   load(data: UserData): void;
   emit(): void;
   notices: ReturnType<typeof createProgressNotices>;
+  /** Gives a running cloud upload a short chance to finish before the profile changes. */
+  settleCloud(): Promise<void>;
 }
 
 /**
@@ -35,7 +37,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     }).catch(error => {
       queuedWriteError = error;
       host.notices.noteSaveOutcome(false);
-      host.notices.setSaveFailureNotice("İlerlemen henüz kaydedilemedi. Bağlantını ve cihaz alanını kontrol edip tekrar dene.");
+      host.notices.setSaveFailureNotice("saveQueueFailed");
     });
   };
 
@@ -45,18 +47,14 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     host.emit();
     await pendingWrites;
     await deps.local.flushWritingAttempts?.();
+    await host.settleCloud();
     if (queuedWriteError) {
       // Save the newest in-memory snapshot, including changes queued after the
       // failed write. Never report a completed transition while it is unsaved.
+      // The cloud copy catches up from this local copy on the account's next sign-in.
       const owner = activeProfile;
       if (!owner || !deps.local.saveProfile) throw queuedWriteError;
-      const userData = host.getUserData();
-      await deps.local.saveProfile(owner, userData);
-      if (owner.startsWith("account:")) {
-        const uid = owner.slice("account:".length);
-        if (deps.account.current()?.uid !== uid) throw new Error("Cannot sync a previous account while another account is active");
-        await Promise.all([deps.remote.saveProfile(uid, userData), deps.remote.saveProgress(uid, userData)]);
-      }
+      await deps.local.saveProfile(owner, host.getUserData());
       queuedWriteError = null;
       host.notices.clearSaveFailureNotice();
     }

@@ -33,9 +33,8 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
   const session = useAppSession(userData, userProgress.setActiveSession);
   const [levelSwitcherOpen, setLevelSwitcherOpen] = useState(false);
 
-  useFailureNoticeToasts(userProgress);
-
   const copy = copyByLocale[userData.locale];
+  useFailureNoticeToasts(userProgress, copy);
   const homeViewModel = useHomeViewModel(userData, copy, userData.locale);
 
   const promotion = evaluatePromotion(

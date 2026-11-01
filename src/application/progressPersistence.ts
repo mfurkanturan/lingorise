@@ -1,4 +1,5 @@
 import { UserData } from "../domain/models/user";
+import { createCloudSync } from "./cloudSync";
 import { ApplicationDependencies } from "./ports";
 import { createProgressNotices } from "./progressNotices";
 import { createProfileGate } from "./progressProfiles";
@@ -6,12 +7,13 @@ import { createProfileGate } from "./progressProfiles";
 /**
  * Applies a progress update in memory and persists it: through the managed
  * profile's write queue when profiles are managed, otherwise straight to local
- * storage with a best-effort cloud sync for a signed-in user.
+ * storage. A signed-in account's copy is then uploaded in the background.
  */
 export function createProgressPersistence(
   deps: ApplicationDependencies,
   profiles: ReturnType<typeof createProfileGate>,
   notices: ReturnType<typeof createProgressNotices>,
+  cloud: ReturnType<typeof createCloudSync>,
   state: { get(): UserData; set(next: UserData): void },
 ) {
   return (updater: (previous: UserData) => UserData) => {
@@ -28,24 +30,14 @@ export function createProgressPersistence(
       profiles.enqueueWrite(async () => {
         await deps.local.saveProfile!(owner, next);
         notices.noteSaveOutcome(true);
-        if (uid) {
-          await Promise.all([deps.remote.saveProfile(uid, next), deps.remote.saveProgress(uid, next)]);
-          notices.noteCloudSyncOutcome(true);
-        }
+        if (uid) cloud.schedule(uid, next);
       });
       state.set(next);
       return;
     }
     deps.local.save(next).then(notices.noteSaveOutcome);
     const user = deps.account.current();
-    if (user) {
-      Promise.all([deps.remote.saveProfile(user.uid, next), deps.remote.saveProgress(user.uid, next)])
-        .then(() => notices.noteCloudSyncOutcome(true))
-        .catch(error => {
-          console.warn("Lingterra: Firebase sync failed; local data is safe", error);
-          notices.noteCloudSyncOutcome(false);
-        });
-    }
+    if (user) cloud.schedule(user.uid, next);
     state.set(next);
   };
 }

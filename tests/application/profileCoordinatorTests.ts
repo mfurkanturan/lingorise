@@ -49,7 +49,7 @@ export async function runProfileCoordinatorTests() {
   assert(failed && writes.length === before && !profiles.has("account:b"), "Failed remote read leaves both profiles untouched");
   uid = "a";
   const restarted = createProfileCoordinator(store, remote, () => new Date("2026-11-02T12:00:00Z"));
-  assert(await restarted.hasAccountCache("a"), "Account cache remains identifiable after coordinator restart");
+  assert(await restarted.loadAccountCache("a") !== null, "Account cache remains identifiable after coordinator restart");
   const restored = await restarted.prepareAccount("a", "account", () => uid);
   assert(restored.data.solvedQuestionIds.includes("guest") && profiles.get("guest") === guest, "Restart restores explicitly merged account while retaining the guest copy");
   const switchingRemote: RemoteProgressRepository = { ...remote, async fetch() { uid = "b"; return { status: "found", data: account }; } };

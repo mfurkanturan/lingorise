@@ -1,3 +1,4 @@
+import { runAccountTransitionTests } from "./application/accountTransitionTests";
 import { runApplicationTests } from "./application/applicationTests";
 import { assert, results } from "./support/assertions";
 import { runLocalWritingTests } from "./application/localWritingTests";
@@ -9,6 +10,7 @@ async function main() {
   await runLocalWritingTests();
   await runProfileCoordinatorTests();
   await runProfileStorageTests();
+  await runAccountTransitionTests();
   const loaded = Object.keys(require.cache);
   assert(!loaded.some(file => /[\\/]src[\\/]infrastructure[\\/]|[\\/]node_modules[\\/](firebase|@firebase|@react-native-async-storage)[\\/]/.test(file)), "Domain/application tests execute without loading Firebase or AsyncStorage SDKs");
   const { passedCount, failedCount } = results();

@@ -1,8 +1,11 @@
+/** Which notice to show; the presentation layer words it in the learner's language. */
+export type ProgressNotice = "saveFailed" | "saveQueueFailed" | "cloudSyncFailed";
+
 export interface ConsecutiveFailureReporterOptions {
   eventName: "local_save_failed" | "cloud_sync_failed";
-  notice: string;
+  notice: ProgressNotice;
   track: (eventName: "local_save_failed" | "cloud_sync_failed", parameters: { consecutiveFailures: number }) => void;
-  reportNotice: (message: string) => void;
+  reportNotice: (notice: ProgressNotice) => void;
   threshold?: number;
 }
 

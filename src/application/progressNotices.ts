@@ -1,4 +1,4 @@
-import { ConsecutiveFailureReporterOptions, createConsecutiveFailureReporter } from "./consecutiveFailureReporter";
+import { ConsecutiveFailureReporterOptions, createConsecutiveFailureReporter, ProgressNotice } from "./consecutiveFailureReporter";
 
 /**
  * The learner-visible save and cloud-sync failure notices. Each one is only
@@ -6,15 +6,15 @@ import { ConsecutiveFailureReporterOptions, createConsecutiveFailureReporter } f
  * a transient AsyncStorage or network hiccup and should not alarm anyone.
  */
 export function createProgressNotices(track: ConsecutiveFailureReporterOptions["track"], onChange: () => void) {
-  let saveFailureNotice: string | null = null;
-  let cloudSyncFailureNotice: string | null = null;
+  let saveFailureNotice: ProgressNotice | null = null;
+  let cloudSyncFailureNotice: ProgressNotice | null = null;
 
-  const setSaveFailureNotice = (value: string | null) => { saveFailureNotice = value; onChange(); };
-  const setCloudSyncFailureNotice = (value: string | null) => { cloudSyncFailureNotice = value; onChange(); };
+  const setSaveFailureNotice = (value: ProgressNotice | null) => { saveFailureNotice = value; onChange(); };
+  const setCloudSyncFailureNotice = (value: ProgressNotice | null) => { cloudSyncFailureNotice = value; onChange(); };
 
   const noteSaveOutcome = createConsecutiveFailureReporter({
     eventName: "local_save_failed",
-    notice: "İlerlemen kaydedilemiyor. Lütfen cihazında yeterli depolama alanı olduğundan emin ol.",
+    notice: "saveFailed",
     track,
     reportNotice: setSaveFailureNotice,
   });
@@ -24,7 +24,7 @@ export function createProgressNotices(track: ConsecutiveFailureReporterOptions["
   // reached the cloud.
   const noteCloudSyncOutcome = createConsecutiveFailureReporter({
     eventName: "cloud_sync_failed",
-    notice: "İlerlemen buluta yüklenemiyor. İnternet bağlantını kontrol et; yerel ilerlemen güvende.",
+    notice: "cloudSyncFailed",
     track,
     reportNotice: setCloudSyncFailureNotice,
   });

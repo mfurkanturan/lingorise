@@ -5,6 +5,7 @@ import { PracticeSessionMode } from "../domain/practice/answer";
 import { AnswerQualityMeta } from "../domain/review/qualitySignal";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
 import { createAnswerTransition } from "./answerTransition";
+import { createCloudSync } from "./cloudSync";
 import { QuestionCatalogue } from "./catalogue";
 import { ApplicationDependencies } from "./ports";
 import { createProgressLearningActions } from "./progressLearningActions";
@@ -32,7 +33,6 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   const loadUserData = deps.local.load;
   const saveUserData = deps.local.save;
   const track = deps.telemetry.track;
-  const syncLearningItemProgress = deps.remote.saveLearningItem;
   const listeners = new Set<() => void>();
   function emit() { snapshot = buildSnapshot(); listeners.forEach(listener => listener()); }
   function collectBadges() {
@@ -57,6 +57,7 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   let badgeUnlockQueue: string[] = [];
   let knownBadges = DEFAULT_USER_DATA.unlockedBadges;
   const notices = createProgressNotices(track, emit);
+  const cloud = createCloudSync(deps, notices.noteCloudSyncOutcome);
 
   const profiles = createProfileGate(deps, {
     getUserData: () => userData,
@@ -69,13 +70,11 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
     },
     emit,
     notices,
+    settleCloud: () => cloud.settle(4000),
   });
   const canWriteProfile = profiles.canWrite;
 
-  /** Lets a caller outside the controller sync paths (e.g. AppBootstrap's sign-in merge) report a cloud-sync failure through the same user-visible channel. */
-  const reportCloudSyncFailure = () => notices.noteCloudSyncOutcome(false);
-
-  const updateAndPersist = createProgressPersistence(deps, profiles, notices, { get: () => userData, set: setUserData });
+  const updateAndPersist = createProgressPersistence(deps, profiles, notices, cloud, { get: () => userData, set: setUserData });
   async function replaceManagedProfile(data: UserData): Promise<boolean> {
     if (!profiles.isManaged() || !canWriteProfile()) return false;
     updateAndPersist(() => data);
@@ -100,9 +99,9 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
     const transition = answerTransition(userData, question, picked, xpReward, sessionMode, quality);
     transition.events.forEach(event => track(event.name, event.params));
     const user = deps.account.current();
-    if (user && !profiles.isManaged()) void syncLearningItemProgress(user.uid, question, transition.data, transition.isCorrect);
     updateAndPersist(() => transition.data);
-    if (user && profiles.isManaged()) profiles.enqueueWrite(() => syncLearningItemProgress(user.uid, question, transition.data, transition.isCorrect));
+    // Never queued behind local saves: like any Firestore write it waits while offline.
+    if (user) void deps.remote.saveLearningItem(user.uid, question, transition.data, transition.isCorrect).catch(() => {});
   };
 
   const dismissBadgeUnlock = () => { badgeUnlockQueue = badgeUnlockQueue.slice(1); emit(); };
@@ -117,7 +116,6 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
       userData,
       refresh: refreshActiveProfile,
       reloadLocalOnly: reloadActiveProfile,
-      reportCloudSyncFailure,
       ...learningActions,
       ...preferenceActions,
       recordAnswer,

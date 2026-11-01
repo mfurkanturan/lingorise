@@ -28,7 +28,7 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
   return {
     readUnassignedLegacyProfile: () => storage.readUnassignedLegacyProfile?.() ?? Promise.resolve(null),
     resolveLegacyProfile: (importAsGuest: boolean) => storage.resolveLegacyProfile?.(importAsGuest) ?? Promise.resolve(),
-    hasAccountCache: async (uid: string) => (await storage.loadProfile(accountKey(uid))) !== null,
+    loadAccountCache: (uid: string) => storage.loadProfile(accountKey(uid)),
     async resumePending(uid: string, currentUid: () => string | null) {
       ensureIdentity(uid, currentUid);
       const pending = await storage.loadPending?.(uid);

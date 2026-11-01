@@ -46,10 +46,16 @@ export function createDependencies(): ApplicationDependencies {
       register: async (email, password, name) => remember(await account.register(email, password, name)),
       login: async (email, password) => remember(await account.login(email, password)),
       logout: account.logout, resetPassword: account.resetPassword,
-      sendVerificationEmail: account.sendVerificationEmail, enableGuestMode: account.enableGuestMode, disableGuestMode: account.disableGuestMode,
+      sendVerificationEmail: account.sendVerificationEmail,
       async updateDisplayName(uid, name) {
         const user = knownUsers.get(uid);
         if (user) await updateProfile(user, { displayName: name });
+      },
+      async lastSignInAt(uid) {
+        const user = knownUsers.get(uid);
+        if (!user) return null;
+        const signedInAt = Date.parse((await user.getIdTokenResult()).authTime);
+        return Number.isNaN(signedInAt) ? null : signedInAt;
       },
       async deleteCredential(uid) {
         const user = knownUsers.get(uid);

@@ -9,22 +9,24 @@ type Session = ReturnType<typeof useAppSession>;
 type UserProgress = ReturnType<typeof useUserProgress>;
 export type DeepLinkTarget = "home" | "practice" | "progress" | "profile";
 
+const NOTICE_COPY = { saveFailed: "noticeSaveFailed", saveQueueFailed: "noticeSaveQueueFailed", cloudSyncFailed: "noticeCloudSyncFailed" } as const;
+
 /** Shows the save and cloud-sync failure notices as toasts, once each. */
-export function useFailureNoticeToasts(userProgress: UserProgress) {
+export function useFailureNoticeToasts(userProgress: UserProgress, copy: Copy) {
   const { showToast } = useToast();
   const { saveFailureNotice, clearSaveFailureNotice, cloudSyncFailureNotice, clearCloudSyncFailureNotice } = userProgress;
 
   useEffect(() => {
     if (!saveFailureNotice) return;
-    showToast({ message: saveFailureNotice, type: "attention", durationMs: 5000 });
+    showToast({ message: copy.profile[NOTICE_COPY[saveFailureNotice]], type: "attention", durationMs: 5000 });
     clearSaveFailureNotice();
-  }, [saveFailureNotice, showToast, clearSaveFailureNotice]);
+  }, [saveFailureNotice, showToast, clearSaveFailureNotice, copy]);
 
   useEffect(() => {
     if (!cloudSyncFailureNotice) return;
-    showToast({ message: cloudSyncFailureNotice, type: "attention", durationMs: 5000 });
+    showToast({ message: copy.profile[NOTICE_COPY[cloudSyncFailureNotice]], type: "attention", durationMs: 5000 });
     clearCloudSyncFailureNotice();
-  }, [cloudSyncFailureNotice, showToast, clearCloudSyncFailureNotice]);
+  }, [cloudSyncFailureNotice, showToast, clearCloudSyncFailureNotice, copy]);
 }
 
 /**

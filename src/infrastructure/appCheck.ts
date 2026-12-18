@@ -28,9 +28,9 @@ export function initAppCheck(): void {
     // Loaded lazily on purpose: a top-level import evaluates the native module
     // as soon as this file loads, which throws in Expo Go before the guard above
     // can return.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- native module, device builds only
     const { getApp } = require("@react-native-firebase/app") as typeof import("@react-native-firebase/app");
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- native module, device builds only
     const nativeAppCheck = require("@react-native-firebase/app-check") as typeof import("@react-native-firebase/app-check");
 
     const rnfbProvider = new nativeAppCheck.ReactNativeFirebaseAppCheckProvider();

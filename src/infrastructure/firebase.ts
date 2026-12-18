@@ -34,7 +34,7 @@ const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 let authInstance: Auth;
 try {
   if (Platform.OS !== "web") {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- RN persistence is only in the RN build
     const { getReactNativePersistence } = require("firebase/auth");
     if (getReactNativePersistence) {
       authInstance = initializeAuth(app, {

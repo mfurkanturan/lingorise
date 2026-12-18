@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Animated, Image, StyleSheet, View } from "react-native";
 import { C, radius } from "../../../theme/colors";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles image assets through require()
 const sprigImage = require("../../../../assets/sprig-mascot-idle-transparent.png");
 
 interface Props {

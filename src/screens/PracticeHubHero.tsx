@@ -6,9 +6,9 @@ import { Copy } from "../i18n/en";
 import { LevelCode } from "../domain/models/content";
 import { formatTemplate } from "../utils/formatters";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles image assets through require()
 const branchImage = require("../../assets/practice-branch.png");
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles image assets through require()
 const cardLeavesImage = require("../../assets/practice-card-leaves.png");
 
 export function BranchSilhouette({ card = false }: { card?: boolean }) {

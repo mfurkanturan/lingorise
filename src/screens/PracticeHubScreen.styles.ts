@@ -121,6 +121,8 @@ export const S = StyleSheet.create({
   settingRowDivider: { borderTopWidth: 1, borderTopColor: C.line },
   settingHead: { flexDirection: "row", alignItems: "center", gap: 12 },
   settingIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  settingIconAttention: { backgroundColor: C.attentionSoft },
+  settingIconSuccess: { backgroundColor: C.successSoft },
   settingCopy: { flex: 1, minWidth: 0, gap: 2 },
   settingTitle: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.card },
   settingHint: { color: C.muted, fontFamily: fonts.body, fontSize: 13 },

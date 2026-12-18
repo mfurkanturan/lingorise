@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { C, radius } from "../../../theme/colors";
 import { UpdateDialog } from "../../../components/UpdateDialog";
+import type { Locale } from "../../../i18n/en";
 import { advanceDevClock, getDevClockOffsetDays, resetDevClock, todayISO } from "../../../utils/clock";
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
       against the (now shifted) clock — without this, advancing the clock
       changes nothing visible until the next natural reload. */
   onRefresh?: () => void;
-  locale?: string;
+  locale?: Locale;
   reduceMotion?: boolean;
 }
 

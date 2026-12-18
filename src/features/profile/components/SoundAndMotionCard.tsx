@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View, Pressable, Text, Switch } from "react-native";
+import { View, Pressable, StyleSheet, Text, Switch } from "react-native";
 import { Copy } from "../../../i18n/en";
 import { C } from "../../../theme/colors";
 import { SettingsRow } from "./SettingsRow";
@@ -50,12 +50,12 @@ export function SoundAndMotionCard({
         <SettingsRow icon="time-outline" tint={C.attentionSoft}
           title={copy.profile.reminderTime + " · " + String(reminderHour).padStart(2, "0") + ":00"}
           onPress={() => setSelectingHour(open => !open)} />
-        {selectingHour && <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+        {selectingHour && <View style={S.hourGrid}>
           {Array.from({ length: 24 }, (_, hour) => (
             <Pressable key={hour} accessibilityRole="button" accessibilityState={{ selected: hour === reminderHour }}
-              style={{ padding: 12, backgroundColor: hour === reminderHour ? C.attentionSoft : C.surface }}
+              style={[S.hour, hour === reminderHour && S.hourSelected]}
               onPress={() => { onReminderHourChange?.(hour); setSelectingHour(false); }}>
-              <Text style={{ color: C.ink }}>{String(hour).padStart(2, "0")}:00</Text>
+              <Text style={S.hourText}>{String(hour).padStart(2, "0")}:00</Text>
             </Pressable>
           ))}
         </View>}
@@ -91,3 +91,10 @@ export function SoundAndMotionCard({
     </>
   );
 }
+
+const S = StyleSheet.create({
+  hourGrid: { flexDirection: "row", flexWrap: "wrap" },
+  hour: { padding: 12, backgroundColor: C.surface },
+  hourSelected: { backgroundColor: C.attentionSoft },
+  hourText: { color: C.ink },
+});

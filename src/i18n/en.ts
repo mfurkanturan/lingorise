@@ -20,6 +20,10 @@ export const en = {
     errorBoundarySubtitle: "Your garden is safe. You can restart to continue.",
     errorBoundaryRestart: "Restart Application",
     loadingText: "Preparing your garden...",
+    updateTitle: "An update is available",
+    updateMessage: "A new version of Lingterra is available. Update to enjoy the latest improvements.",
+    updateOpenStore: "Open Google Play",
+    updateLater: "Not now",
   },
 } as const;
 

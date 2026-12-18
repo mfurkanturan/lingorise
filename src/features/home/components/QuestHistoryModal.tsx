@@ -24,10 +24,12 @@ function groupByDate(entries: QuestHistoryEntry[]): { date: string; count: numbe
     .sort((a, b) => (a.date < b.date ? 1 : -1));
 }
 
+const DATE_LOCALE: Record<Locale, string> = { tr: "tr-TR", en: "en-US" };
+
 function formatDate(date: string, locale: Locale): string {
   const parsed = new Date(`${date}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return date;
-  return parsed.toLocaleDateString(locale === "tr" ? "tr-TR" : "en-US", {
+  return parsed.toLocaleDateString(DATE_LOCALE[locale], {
     day: "numeric",
     month: "long",
   });

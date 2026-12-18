@@ -26,7 +26,7 @@ export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessi
     <View style={S.settingsCard}>
       <View style={S.settingRow}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, { backgroundColor: C.attentionSoft }]}>
+          <View style={[S.settingIcon, S.settingIconAttention]}>
             <Ionicons name="time-outline" size={22} color={C.primary} />
           </View>
           <View style={S.settingCopy}>
@@ -52,7 +52,7 @@ export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessi
 
       <View style={[S.settingRow, S.settingRowDivider]}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, { backgroundColor: C.successSoft }]}>
+          <View style={[S.settingIcon, S.settingIconSuccess]}>
             <Ionicons name="swap-horizontal" size={22} color={C.primary} />
           </View>
           <View style={S.settingCopy}>

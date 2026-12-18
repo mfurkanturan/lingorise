@@ -20,7 +20,7 @@ export function PracticeMascot({ correct, isMotionReduced, leafAnim, mascotBounc
           S.mascotCard,
           correct ? S.mascotCardCorrect : S.mascotCardWrong,
           !isMotionReduced && correct && { transform: [{ translateY: mascotBounce }] },
-          !isMotionReduced && !correct && { transform: [{ rotate: "-3deg" }] },
+          !isMotionReduced && !correct && S.mascotTilt,
         ]}
       >
         <Image source={sprigImage} style={S.feedbackMascot} resizeMode="contain" />
@@ -53,6 +53,7 @@ export function PracticeMascot({ correct, isMotionReduced, leafAnim, mascotBounc
 }
 
 const S = StyleSheet.create({
+  mascotTilt: { transform: [{ rotate: "-3deg" }] },
   mascotSection: { alignItems: "center", justifyContent: "center" },
   mascotCard: { width: 40, height: 44, borderRadius: radius.sm, alignItems: "center", justifyContent: "center", position: "relative", borderWidth: 1 },
   mascotCardCorrect: { backgroundColor: C.successSoft, borderColor: C.successBorder },

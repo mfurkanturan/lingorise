@@ -124,13 +124,6 @@
     "src/components/LevelCard.tsx": {
       "max-len:2": 2
     },
-    "src/components/SkeletonLoader.tsx": {
-      "no-restricted-syntax:2": 2
-    },
-    "src/components/UpdateDialog.tsx": {
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 4
-    },
     "src/domain/editorial/catalogueValidation.ts": {
       "complexity:2": 1,
       "max-len:2": 1
@@ -271,9 +264,6 @@
     "src/features/home/components/LevelSwitcherModal.tsx": {
       "max-len:2": 1
     },
-    "src/features/home/components/QuestHistoryModal.tsx": {
-      "no-restricted-syntax:2": 1
-    },
     "src/features/home/components/WordDetailModal.tsx": {
       "max-len:2": 4
     },
@@ -299,9 +289,6 @@
     },
     "src/features/practice/components/PracticeHeader.tsx": {
       "max-len:2": 1
-    },
-    "src/features/practice/components/PracticeMascot.tsx": {
-      "no-restricted-syntax:2": 1
     },
     "src/features/practice/components/ProductionForm.tsx": {
       "max-len:2": 4
@@ -338,9 +325,6 @@
     },
     "src/features/profile/components/EditableAccountName.tsx": {
       "max-len:2": 1
-    },
-    "src/features/profile/components/SoundAndMotionCard.tsx": {
-      "no-restricted-syntax:2": 3
     },
     "src/features/profile/components/useAccountManagementActions.ts": {
       "max-len:2": 1
@@ -398,8 +382,7 @@
       "max-len:2": 1
     },
     "src/screens/PracticeHubSettings.tsx": {
-      "max-len:2": 2,
-      "no-restricted-syntax:2": 2
+      "max-len:2": 2
     },
     "src/screens/PracticeScreen.tsx": {
       "complexity:2": 1,

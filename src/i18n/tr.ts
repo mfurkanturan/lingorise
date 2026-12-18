@@ -19,6 +19,10 @@ export const tr = {
     errorBoundarySubtitle: "Bahçen güvende. Yeniden başlatarak devam edebilirsin.",
     errorBoundaryRestart: "Uygulamayı Yeniden Başlat",
     loadingText: "Bahçen hazırlanıyor...",
+    updateTitle: "Yeni güncelleme var",
+    updateMessage: "Lingterra’nın yeni sürümü hazır. Yenilikleri görmek için uygulamayı güncelleyebilirsin.",
+    updateOpenStore: "Google Play’e git",
+    updateLater: "Daha sonra",
   },
 } as const;
 

@@ -80,7 +80,7 @@ Kurallar `docs/quality/rules.md` içinde; commit/push hook'ları ve CI bunları 
 
 ## 🚀 Başlarken
 
-Node.js 20+ ve bir Android emülatörü ya da cihaz gerekir. Uygulama native Firebase modülleri kullandığı için Expo Go ile değil, development build ile çalışır.
+Node.js 24+ ve bir Android emülatörü ya da cihaz gerekir. Uygulama native Firebase modülleri kullandığı için Expo Go ile değil, development build ile çalışır.
 
 ```bash
 npm install

@@ -211,9 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/onboarding/components/GoalStep.tsx": {
-      "max-lines-per-function:2": 1
-    },
     "src/features/practice/components/BadgeUnlockCelebration.tsx": {
       "max-len:2": 1
     },

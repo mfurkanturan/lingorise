@@ -15,10 +15,17 @@ let failed = false;
 try { selectAccountProgress(guest, null, { status: "failed", error: new Error("offline") }, "merge", DEFAULT_USER_DATA, now); }
 catch (error) { failed = error instanceof RemoteStateUnknownError; }
 assert(failed, "Unknown cloud state prevents selection");
-assert(shouldOfferGuestMerge(guest, false, true, undefined, new Date()), "A fresh login offers the guest choice even when this account has a cache");
-assert(!shouldOfferGuestMerge(guest, true, true, undefined, new Date()), "Restoring the same cached account does not repeat the guest choice");
-assert(shouldOfferGuestMerge({ ...DEFAULT_USER_DATA, favoriteWordIds: ["favorite"] }, false, false, undefined, new Date()), "Favorites alone count as guest progress");
-assert(!shouldOfferGuestMerge(DEFAULT_USER_DATA, false, false, undefined, new Date()), "A completely empty guest profile needs no merge prompt");
+assert(shouldOfferGuestMerge(guest, false, true, undefined, now), "A fresh login offers the guest choice even when this account has a cache");
+assert(!shouldOfferGuestMerge(guest, true, true, undefined, now), "Restoring the same cached account does not repeat the guest choice");
+assert(shouldOfferGuestMerge({ ...DEFAULT_USER_DATA, favoriteWordIds: ["favorite"] }, false, false, undefined, now), "Favorites alone count as guest progress");
+const skillOnlyGuest = { ...DEFAULT_USER_DATA, lastSkillPracticeDate: "2026-11-01" };
+assert(shouldOfferGuestMerge(skillOnlyGuest, false, false, undefined, now), "Skill-only guest practice counts as guest progress");
+assert(shouldOfferGuestMerge(skillOnlyGuest, false, true, cloud, now), "Newer skill-only guest practice is offered to an account");
+assert(selectAccountProgress(skillOnlyGuest, null, { status: "found", data: cloud }, "merge", DEFAULT_USER_DATA, now)
+  .lastSkillPracticeDate === "2026-11-01", "Merging keeps the guest's skill practice day");
+assert(!shouldOfferGuestMerge(skillOnlyGuest, false, true, { ...cloud, lastSkillPracticeDate: "2026-11-02" }, now),
+  "An older skill practice day does not change an account that practised later");
+assert(!shouldOfferGuestMerge(DEFAULT_USER_DATA, false, false, undefined, now), "A completely empty guest profile needs no merge prompt");
 assert(!shouldOfferGuestMerge({ ...DEFAULT_USER_DATA, onboardingCompleted: true }, false, false, cloud, now), "Completing onboarding alone does not trigger a merge prompt");
 assert(!shouldOfferGuestMerge({ ...cloud }, false, true, cloud, now), "Previously merged identical progress does not trigger another prompt");
 assert(!shouldOfferGuestMerge({ ...DEFAULT_USER_DATA, xp: 5 }, false, true, cloud, now), "Lower guest XP alone does not change a more advanced account");

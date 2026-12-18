@@ -79,8 +79,7 @@
       "max-len:2": 1
     },
     "src/application/profileSwitch.ts": {
-      "max-len:2": 2,
-      "max-lines-per-function:2": 1
+      "max-len:2": 1
     },
     "src/application/progressController.ts": {
       "max-len:2": 4,

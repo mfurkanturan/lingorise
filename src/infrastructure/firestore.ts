@@ -81,11 +81,13 @@ export async function fetchUserDataResult(userId: string): Promise<RemoteUserDat
     return await withRetry(async () => {
       // A cached snapshot can be stale or absent even though the server has
       // progress. Never authorize a profile merge from an offline cache.
-      const snap = await getDocFromServer(doc(db, "users", userId));
-      if (!snap.exists()) {
-        const tombstone = await getDocFromServer(doc(db, "deletedAccounts", userId));
-        return tombstone.exists() ? { status: "deleted" as const } : { status: "absent" as const };
-      }
+      // The deletion marker is written first, so an interrupted deletion leaves
+      // a user document behind it: the marker decides, whatever else remains.
+      const [snap, tombstone] = await Promise.all([
+        getDocFromServer(doc(db, "users", userId)), getDocFromServer(doc(db, "deletedAccounts", userId)),
+      ]);
+      if (tombstone.exists()) return { status: "deleted" as const };
+      if (!snap.exists()) return { status: "absent" as const };
       return { status: "found" as const, data: fromServerDocument(snap.data()) };
     }, 2, 400);
   } catch (error) {

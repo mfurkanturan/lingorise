@@ -37,8 +37,8 @@ export function SessionSummaryCard({
       : copy.game.examFailedTitle
     : checkpointResult
       ? checkpointResult.passed
-        ? "Konu Kontrolünü Geçtin! 🎉"
-        : "Konu Kontrolünü Tekrarla"
+        ? copy.game.checkpointPassedTitle
+        : copy.game.checkpointFailedTitle
       : copy.game.sessionSummaryTitle;
 
   const subtitle = examResult
@@ -50,8 +50,8 @@ export function SessionSummaryCard({
       )
     : checkpointResult
       ? checkpointResult.passed
-        ? "Sıradaki konu artık açıldı."
-        : `Sonraki konu için en az ${checkpointResult.passCount} doğru gerekiyor.`
+        ? copy.game.checkpointPassedSubtitle
+        : copy.game.checkpointFailedSubtitle.replace("{pass}", String(checkpointResult.passCount))
       : copy.game.sessionSummarySubtitle;
 
   return (

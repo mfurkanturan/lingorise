@@ -4,6 +4,7 @@ import { PrimaryButton } from "../../../components/PrimaryButton";
 import { MeaningMatchQuestion } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
 import { C, radius, spacing } from "../../../theme/colors";
+import { formatTemplate } from "../../../utils/formatters";
 import { ReactNode } from "react";
 
 interface Props {
@@ -33,7 +34,9 @@ function FeedbackHeader({ copy, isCorrect, xpEarned, correctAnswer }: HeaderProp
           {isCorrect ? (copy.game.correctTitle) : (copy.game.wrongTitle)}
         </Text>
         <Text style={S.sub}>
-          {isCorrect ? `+${xpEarned} XP kazanıldı · Harika ilerliyorsun!` : `${copy.game.revealedAnswer} "${correctAnswer}"`}
+          {isCorrect
+            ? formatTemplate(copy.game.feedbackXpEarned, { xp: xpEarned })
+            : `${copy.game.revealedAnswer} "${correctAnswer}"`}
         </Text>
       </View>
     </View>
@@ -52,7 +55,7 @@ function LearningNotes({ copy, question, isCorrect }: Pick<Props, "copy" | "ques
         </View>
       )}
       {question.contextNote && !isCorrect && <Text style={S.contextNote}>💡 {question.contextNote}</Text>}
-      {question.collocation && <Text style={S.collocation}>Kalıp: {question.collocation}</Text>}
+      {question.collocation && <Text style={S.collocation}>{copy.game.collocationLabel} {question.collocation}</Text>}
     </View>
   );
 }

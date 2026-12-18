@@ -158,6 +158,7 @@ export const homeEn = {
   topicHealthEmotions: "Health & Emotions",
   topicCoreVerbs: "Core Verbs",
   topicDescriptions: "Descriptions",
+  heroDuration: "5 min",
 } as const;
 
 export const homeTr = {
@@ -320,5 +321,6 @@ export const homeTr = {
   topicHealthEmotions: "Sağlık & Duygular",
   topicCoreVerbs: "Temel Fiiller",
   topicDescriptions: "Tanımlamalar",
+  heroDuration: "5 dk",
 } as const;
 

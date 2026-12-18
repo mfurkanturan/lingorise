@@ -51,7 +51,7 @@ export function createGardenHeroCopy(input: GardenHeroCopyInput): GardenHeroCopy
       ? home.heroCompletedEarned.replace("{xp}", String(dailyXpEarned))
       : `${level} · ${unitLabel.toUpperCase()}`,
     title: isCompleted ? home.heroCompletedTitle : home.heroNotStarted,
-    subtitle: `${countLabel} · +${reward} XP · 5 dk`,
+    subtitle: `${countLabel} · +${reward} XP · ${home.heroDuration}`,
     ctaLabel,
   };
 }

@@ -414,15 +414,15 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     // Layer 1 alone (merging the RAW, un-rolled-over local state directly) already prevents resurrection —
     // `mergeUserData` normalizes both sides internally, so a stale local streak can never survive past a
     // correctly-decayed remote one even without any caller-side pre-processing.
-    const mergedRawLocal = mergeUserData(staleRawLocal, freshRemote, new Date());
+    const mergedRawLocal = mergeUserData(staleRawLocal, freshRemote, today);
     assert(
       mergedRawLocal.streak <= 2,
       "cold start after a multi-day gap on this device: mergeUserData's own internal streak normalization prevents the stale streak from resurrecting past the correctly-decayed remote value, even with no caller-side pre-processing (DATA-QA-006, fixed at the merge-function root cause)"
     );
 
     // Layer 2, exercised together with layer 1 (the actual production AppBootstrap sequence).
-    const { data: rolledLocal } = rolloverToToday(staleRawLocal, new Date());
-    const mergedWithBothLayers = mergeUserData(rolledLocal, freshRemote, new Date());
+    const { data: rolledLocal } = rolloverToToday(staleRawLocal, today);
+    const mergedWithBothLayers = mergeUserData(rolledLocal, freshRemote, today);
     assert(
       mergedWithBothLayers.streak <= 2,
       "the full production sequence (rollover-before-merge, then the merge's own normalization) still prevents resurrection"
@@ -430,7 +430,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
 
     // Legitimate same-day reopen must not be treated as a gap.
     const localAlreadyToday = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 5, lastActiveDate: todayISO });
-    const sameDayRollover = rolloverToToday(localAlreadyToday, new Date());
+    const sameDayRollover = rolloverToToday(localAlreadyToday, today);
     assert(sameDayRollover.isNewDay === false, "rolloverToToday is a no-op when the device was already opened today");
     assert(sameDayRollover.data.streak === 5, "rolloverToToday preserves today's streak unchanged when no day boundary was crossed");
 
@@ -438,8 +438,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     // side (not just local) is exactly the case a local-only rollover could not have fixed by itself —
     // this is what layer 1 (normalizing REMOTE too, inside mergeUserData) specifically closes.
     const bothStaleRemote = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 8, lastActiveDate: fiveDaysAgo });
-    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal, new Date());
-    const mergedBothStale = mergeUserData(rolledLocalBothStale, bothStaleRemote, new Date());
+    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal, today);
+    const mergedBothStale = mergeUserData(rolledLocalBothStale, bothStaleRemote, today);
     assert(
       mergedBothStale.streak === 1,
       "when the fetched remote document is itself the stale side, mergeUserData's own normalization still resets it correctly instead of letting its frozen-high streak survive the max comparison"

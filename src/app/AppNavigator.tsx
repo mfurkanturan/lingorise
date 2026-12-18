@@ -2,16 +2,33 @@ import { useEffect, useState } from "react";
 import { GlobalAppLayout } from "../components/GlobalAppLayout";
 import { GlobalTopBarProps } from "../components/GlobalTopBar";
 import { useApplication } from "../context/ApplicationContext";
-import { copyByLocale } from "../i18n/en";
+import { Copy, copyByLocale } from "../i18n/en";
 import { HomeTab } from "../features/home/home.types";
 import { useHomeViewModel } from "../features/home/hooks/useHomeViewModel";
 import { useAppSession } from "../state/useAppSession";
 import { useUserProgress } from "../state/useUserProgress";
+import { UserData } from "../domain/models/user";
 import { LevelPromotionModal } from "../features/home/components/LevelPromotionModal";
 import { LevelSwitcherModal } from "../features/home/components/LevelSwitcherModal";
 import { getMainRoute } from "./getMainRoute";
 import { SessionRoute } from "./SessionRoute";
 import { DeepLinkTarget, useDeepLinkNavigation, useFailureNoticeToasts, useSafeSessionStarts } from "./navigatorHooks";
+
+// Records a level-completion exam's result exactly once per attempt. The
+// exam is the sole way a level is marked complete now (roadmap
+// 18-srs-flow-hardening.md "sınav" redesign) — no per-word mastery
+// percentage feeds this any more.
+function useSessionResultRecording(session: ReturnType<typeof useAppSession>, level: UserData["level"]) {
+  const application = useApplication();
+  const [recordSessionResult] = useState(application.createResultRecorder);
+  const { sessionMode, isSessionCompleted, sessionQuestions, sessionAnswers } = session;
+  useEffect(() => {
+    recordSessionResult({
+      mode: sessionMode, completed: isSessionCompleted,
+      level, questions: sessionQuestions, answers: sessionAnswers
+    });
+  }, [recordSessionResult, sessionMode, isSessionCompleted, sessionQuestions, sessionAnswers, level]);
+}
 
 interface Props {
   userProgress: ReturnType<typeof useUserProgress>;
@@ -25,11 +42,10 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
   const { allQuestions } = application.catalogue;
   const { getQuestionsByLevel } = application.catalogue;
   const { isLevelReady } = application.catalogue;
-  const { evaluatePromotion } = application.learning;
   const { isExamAvailable } = application.learning;
   const { getTopicProgressSummaries, getNextCurriculumLesson, getPendingTopicCheckpoint } = application.learning;
 
-  const { userData, recordAnswer, bookmarkQuestion, setLocale, setLevel, markLevelCelebrated, markGardenExplainerSeen } = userProgress;
+  const { userData, setLocale, setLevel, markGardenExplainerSeen } = userProgress;
   const session = useAppSession(userData, userProgress.setActiveSession);
   const [levelSwitcherOpen, setLevelSwitcherOpen] = useState(false);
 
@@ -37,30 +53,12 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
   useFailureNoticeToasts(userProgress, copy);
   const homeViewModel = useHomeViewModel(userData, copy, userData.locale);
 
-  const promotion = evaluatePromotion(
-    userData.level,
-    userData.passedLevelExams || [],
-    userData.celebratedLevels || []
-  );
-
   const { startPracticeSafe, startExamSafe } = useSafeSessionStarts(session, copy, userData.level);
-
-  // Records a level-completion exam's result exactly once per attempt. The
-  // exam is the sole way a level is marked complete now (roadmap
-  // 18-srs-flow-hardening.md "sınav" redesign) — no per-word mastery
-  // percentage feeds this any more.
-  const [recordSessionResult] = useState(application.createResultRecorder);
-  useEffect(() => {
-    recordSessionResult({
-      mode: session.sessionMode, completed: session.isSessionCompleted,
-      level: userData.level, questions: session.sessionQuestions, answers: session.sessionAnswers
-    });
-  }, [recordSessionResult, session.sessionMode, session.isSessionCompleted, session.sessionQuestions, session.sessionAnswers, userData.level]);
-
+  useSessionResultRecording(session, userData.level);
   useDeepLinkNavigation(session, deepLinkTarget, onDeepLinkConsumed);
 
   if (session.screen === "onboarding" || (session.screen === "practice" && session.currentQuestion)) {
-    return <SessionRoute application={application} session={session} userData={userData} userProgress={userProgress} copy={copy} recordAnswer={recordAnswer} bookmarkQuestion={bookmarkQuestion} onAccountPress={onAccountPress} />;
+    return <SessionRoute session={session} userProgress={userProgress} copy={copy} onAccountPress={onAccountPress} />;
   }
 
   const topBarProps: GlobalTopBarProps = {
@@ -98,6 +96,33 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
         {content}
       </GlobalAppLayout>
 
+      <LevelModals
+        userProgress={userProgress}
+        copy={copy}
+        levelSwitcherOpen={levelSwitcherOpen}
+        onCloseLevelSwitcher={() => setLevelSwitcherOpen(false)}
+      />
+    </>
+  );
+}
+
+interface LevelModalsProps {
+  userProgress: ReturnType<typeof useUserProgress>;
+  copy: Copy;
+  levelSwitcherOpen: boolean;
+  onCloseLevelSwitcher: () => void;
+}
+
+function LevelModals({ userProgress, copy, levelSwitcherOpen, onCloseLevelSwitcher }: LevelModalsProps) {
+  const { evaluatePromotion } = useApplication().learning;
+  const { userData, setLevel, markLevelCelebrated } = userProgress;
+  const promotion = evaluatePromotion(
+    userData.level,
+    userData.passedLevelExams || [],
+    userData.celebratedLevels || []
+  );
+  return (
+    <>
       <LevelSwitcherModal
         copy={copy}
         visible={levelSwitcherOpen}
@@ -105,7 +130,7 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
         solvedQuestionIds={userData.solvedQuestionIds}
         passedLevelExams={userData.passedLevelExams || []}
         onSelect={setLevel}
-        onClose={() => setLevelSwitcherOpen(false)}
+        onClose={onCloseLevelSwitcher}
         reduceMotion={userData.reduceMotion}
       />
 

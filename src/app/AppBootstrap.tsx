@@ -31,24 +31,33 @@ export function AppBootstrap() {
   return <ApplicationContext.Provider value={application}><ApplicationRoot /></ApplicationContext.Provider>;
 }
 
-function ApplicationRoot() {
+type DeepLinkTarget = "home" | "practice" | "progress" | "profile";
+
+const APP_FONTS = {
+  Fraunces_600SemiBold, Fraunces_700Bold,
+  Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold,
+};
+
+function useDailyReminderSync(
+  userProgress: ReturnType<typeof useUserProgress>,
+  profileSwitch: ReturnType<typeof useProfileSwitch>,
+) {
   const application = useApplication();
-  const [showAuth, setShowAuth] = useState(false);
-  const [deepLinkTarget, setDeepLinkTarget] = useState<"home" | "practice" | "progress" | "profile" | null>(null);
-  const [catalogueReady, setCatalogueReady] = useState(false);
-  const [updateAvailable, setUpdateAvailable] = useState(false);
-  const userProgress = useUserProgress(false);
-  const profileSwitch = useProfileSwitch();
   const { notificationsEnabled, reminderHour, locale } = userProgress.userData;
   const lastPracticeDate = latestPracticeDate(userProgress.userData);
+  const { stage, profile } = profileSwitch;
   useEffect(() => {
-    if (profileSwitch.stage !== "ready") return;
+    if (stage !== "ready") return;
     if (notificationsEnabled) {
       void application.reminders.scheduleDailyReminder(locale, false, reminderHour, lastPracticeDate);
     } else {
       void application.reminders.cancelDailyReminder();
     }
-  }, [application, profileSwitch.stage, profileSwitch.profile, notificationsEnabled, reminderHour, locale, lastPracticeDate]);
+  }, [application, stage, profile, notificationsEnabled, reminderHour, locale, lastPracticeDate]);
+}
+
+function useUpdateAvailability() {
+  const [updateAvailable, setUpdateAvailable] = useState(false);
   useEffect(() => {
     if (Platform.OS !== "android" || !NativeModules.LingterraUpdateCheck) return;
     let active = true;
@@ -57,16 +66,11 @@ function ApplicationRoot() {
       .catch(() => {});
     return () => { active = false; };
   }, []);
-  // A failed font load falls back to the system face rather than blocking the app.
-  const [fontsLoaded, fontError] = useFonts({ Fraunces_600SemiBold, Fraunces_700Bold, Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
+  return { updateAvailable, dismissUpdate: () => setUpdateAvailable(false) };
+}
 
-  useEffect(() => {
-    if (!userProgress.isHydrated) return;
-    setCatalogueReady(false);
-    application.loadCatalogue(userProgress.userData.level)
-      .finally(() => setCatalogueReady(true));
-  }, [application, userProgress.isHydrated, userProgress.userData.level]);
-
+function useDeepLinkTarget() {
+  const [deepLinkTarget, setDeepLinkTarget] = useState<DeepLinkTarget | null>(null);
   useEffect(() => {
     const applyUrl = (url: string | null | undefined) => {
       if (!url) return;
@@ -77,6 +81,31 @@ function ApplicationRoot() {
     const subscription = Linking.addEventListener("url", ({ url }) => applyUrl(url));
     return () => subscription.remove();
   }, []);
+  return { deepLinkTarget, clearDeepLinkTarget: () => setDeepLinkTarget(null) };
+}
+
+function useCatalogueReady(userProgress: ReturnType<typeof useUserProgress>) {
+  const application = useApplication();
+  const [catalogueReady, setCatalogueReady] = useState(false);
+  useEffect(() => {
+    if (!userProgress.isHydrated) return;
+    setCatalogueReady(false);
+    application.loadCatalogue(userProgress.userData.level)
+      .finally(() => setCatalogueReady(true));
+  }, [application, userProgress.isHydrated, userProgress.userData.level]);
+  return catalogueReady;
+}
+
+function ApplicationRoot() {
+  const [showAuth, setShowAuth] = useState(false);
+  const userProgress = useUserProgress(false);
+  const profileSwitch = useProfileSwitch();
+  useDailyReminderSync(userProgress, profileSwitch);
+  const { updateAvailable, dismissUpdate } = useUpdateAvailability();
+  const { deepLinkTarget, clearDeepLinkTarget } = useDeepLinkTarget();
+  const catalogueReady = useCatalogueReady(userProgress);
+  // A failed font load falls back to the system face rather than blocking the app.
+  const [fontsLoaded, fontError] = useFonts(APP_FONTS);
 
   const copy = copyByLocale[userProgress.userData.locale];
   if (profileSwitch.stage !== "ready") {
@@ -103,6 +132,9 @@ function ApplicationRoot() {
     return <LoadingScreen text={copy.profile.gardenPreparing} />;
   }
 
+  const { onboardingCompleted, activeSession } = userProgress.userData;
+  const showUpdate = updateAvailable && Boolean(onboardingCompleted) && !activeSession;
+
   return (
     <ErrorBoundary>
       <ToastProvider>
@@ -111,12 +143,12 @@ function ApplicationRoot() {
           userProgress={userProgress}
           onAccountPress={() => setShowAuth(true)}
           deepLinkTarget={deepLinkTarget}
-          onDeepLinkConsumed={() => setDeepLinkTarget(null)}
+          onDeepLinkConsumed={clearDeepLinkTarget}
         />
         <UpdateDialog
-          visible={updateAvailable && Boolean(userProgress.userData.onboardingCompleted) && !userProgress.userData.activeSession}
+          visible={showUpdate}
           locale={userProgress.userData.locale}
-          onClose={() => setUpdateAvailable(false)}
+          onClose={dismissUpdate}
           reduceMotion={userProgress.userData.reduceMotion}
         />
       </ToastProvider>

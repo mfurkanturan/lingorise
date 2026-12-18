@@ -4,35 +4,6 @@
     "scripts/generateBaselineManifest.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
     },
-    "src/app/AppBootstrap.tsx": {
-      "max-len:2": 3,
-      "max-lines-per-function:2": 1
-    },
-    "src/app/AppNavigator.tsx": {
-      "max-len:2": 3,
-      "max-lines-per-function:2": 1
-    },
-    "src/app/ProfileSwitchDialog.tsx": {
-      "max-len:2": 1
-    },
-    "src/app/SessionRoute.tsx": {
-      "max-len:2": 3
-    },
-    "src/app/navigatorHooks.ts": {
-      "max-len:2": 1
-    },
-    "src/app/routes/HomeRoute.tsx": {
-      "max-len:2": 1
-    },
-    "src/app/routes/PracticeHubRoute.tsx": {
-      "max-len:2": 2
-    },
-    "src/app/routes/ProfileRoute.tsx": {
-      "max-len:2": 1
-    },
-    "src/app/routes/ProgressRoute.tsx": {
-      "max-len:2": 1
-    },
     "src/application/account.ts": {
       "max-len:2": 2
     },

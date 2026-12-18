@@ -2,7 +2,9 @@ import { useProgressViewModel } from "../../features/progress/hooks/useProgressV
 import { ProgressScreen } from "../../screens/ProgressScreen";
 import { MainRouteDependencies } from "../mainRoute.types";
 
-export function ProgressRoute({ userData, copy, homeViewModel, startPracticeSafe, session, handleTabPress }: MainRouteDependencies) {
+export function ProgressRoute({
+  userData, copy, homeViewModel, startPracticeSafe, session, handleTabPress,
+}: MainRouteDependencies) {
   const { levelProgressList, topicBreakdown, seenWordCount, levelWordCount } = useProgressViewModel(userData);
 
   return (

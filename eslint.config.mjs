@@ -11,11 +11,21 @@ const PRESENTATION = [
 ];
 
 const STYLE_PROP = "JSXAttribute[name.name=/^(style|contentContainerStyle)$/]";
-const STATIC_VALUE = ":matches(Property[value.type='Literal'], "
-  + "Property[value.type='TemplateLiteral'][value.expressions.length=0], "
-  + "Property[value.type='UnaryExpression'][value.argument.type='Literal'], "
-  + "Property[value.type='MemberExpression'][value.object.name='C'])";
-const TEXT_BRANCH = ":matches([consequent.type='Literal'], [consequent.type='TemplateLiteral'])";
+// A fixed value at `path`: a literal, a template without ${}, a negative
+// number or a named colour token (C.x, not data-driven C[key]).
+const fixedAt = (path) => [
+  `[${path}.type='Literal']`,
+  `[${path}.type='TemplateLiteral'][${path}.expressions.length=0]`,
+  `[${path}.type='UnaryExpression'][${path}.argument.type='Literal']`,
+  `[${path}.type='MemberExpression'][${path}.computed=false][${path}.object.name='C']`,
+].join(", ");
+const STATIC_VALUE = `Property:matches(${fixedAt("value")}, `
+  + `[value.type='ConditionalExpression']:matches(${fixedAt("value.consequent")})`
+  + `:matches(${fixedAt("value.alternate")}))`;
+// A plain string: a quoted literal or a template without ${}.
+const textAt = (path) => `:matches([${path}.type='Literal'][${path}.raw=/^["']/], `
+  + `[${path}.type='TemplateLiteral'][${path}.expressions.length=0])`;
+const TEXT_BRANCH = `${textAt("consequent")}${textAt("alternate")}`;
 
 export default tseslint.config(
   {
@@ -79,7 +89,7 @@ export default tseslint.config(
         // Only fixed values belong in StyleSheet.create. Animated values,
         // computed sizes and data-driven colours are dynamic by nature.
         {
-          selector: `${STYLE_PROP} ObjectExpression:has(> ${STATIC_VALUE})`,
+          selector: `${STYLE_PROP} ObjectExpression:not(CallExpression > ObjectExpression):has(> ${STATIC_VALUE})`,
           message: "Inline style with a fixed value: move it into a StyleSheet.create block.",
         },
         // Picking between two hard-coded strings is copy that belongs in

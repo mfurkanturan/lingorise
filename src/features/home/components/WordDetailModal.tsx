@@ -31,7 +31,9 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
       <View style={S.overlay}>
         <View style={S.card}>
           <View style={S.topRow}>
-            <View style={S.badge}><Text style={S.badgeTxt}>{wordData.level} · {getTopicLabel(copy, wordData.topic)}</Text></View>
+            <View style={S.badge}>
+              <Text style={S.badgeTxt}>{wordData.level} · {getTopicLabel(copy, wordData.topic)}</Text>
+            </View>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={copy.home.wordDetailClose}
@@ -71,7 +73,10 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
           )}
 
           <View style={S.actions}>
-            <PrimaryButton label={copy.home.wordDetailPracticeBtn} onPress={() => { onClose(); onPracticeWord(wordData); }} />
+            <PrimaryButton
+              label={copy.home.wordDetailPracticeBtn}
+              onPress={() => { onClose(); onPracticeWord(wordData); }}
+            />
           </View>
         </View>
       </View>
@@ -92,10 +97,15 @@ const S = StyleSheet.create({
   phonetic: { color: C.muted, fontSize: 13, fontStyle: "italic" },
   audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" },
   audioBtnPre: { opacity: 0.7, transform: [{ scale: 0.95 }] },
-  meaningBox: { backgroundColor: C.canvas, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.line, gap: 2 },
+  meaningBox: {
+    backgroundColor: C.canvas, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.line, gap: 2,
+  },
   meaningTitle: { color: C.muted, fontSize: 11, fontWeight: "700" },
   meaningTxt: { color: C.primary, fontSize: 16, fontWeight: "800" },
-  exampleBox: { backgroundColor: C.rewardSoft, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.rewardBorder, gap: 2 },
+  exampleBox: {
+    backgroundColor: C.rewardSoft, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.rewardBorder,
+    gap: 2,
+  },
   exampleTitle: { color: C.rewardText, fontSize: 11, fontWeight: "800" },
   exampleEn: { color: C.muted, fontSize: 12, fontStyle: "italic" },
   exampleTr: { color: C.ink, fontSize: 13.5, fontWeight: "700" },

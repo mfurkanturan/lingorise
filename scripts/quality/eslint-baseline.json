@@ -211,19 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/home/components/GardenHeroCard.tsx": {
-      "complexity:2": 1,
-      "max-lines-per-function:2": 1
-    },
-    "src/features/home/components/LevelPromotionModal.tsx": {
-      "max-lines-per-function:2": 1
-    },
-    "src/features/home/components/LevelSwitcherModal.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/home/components/WordDetailModal.tsx": {
-      "max-len:2": 4
-    },
     "src/features/home/home.types.ts": {
       "max-len:2": 1
     },

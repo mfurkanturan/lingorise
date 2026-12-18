@@ -1,68 +1,76 @@
 import { allQuestions } from "../support/bundledCatalogue";
-import { MeaningMatchQuestion } from "../../src/domain/models/content";
+import { EditorialReviewRole, MeaningMatchQuestion } from "../../src/domain/models/content";
+import { EditorialReviewerProfile, EditorialReviewSubmission } from "../../src/domain/models/editorialReview";
+import {
+  validateReviewerEligibility,
+  validateRubricEvaluation,
+  isAccountableHumanReviewerId,
+  applyEditorialReviewRecord,
+  buildEditorialReviewQueue,
+  EDITORIAL_RUBRIC_VERSION,
+  reviewerHasPermission,
+  reviewerHasRole,
+  canSubmitEditorialReview,
+} from "../../src/content/editorialReviewWorkflow";
 import { assert } from "../support/assertions";
 
 // 61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan S1):
 console.log("\n61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan S1):");
 {
-  const {
-    validateReviewerEligibility,
-    validateRubricEvaluation,
-    isAccountableHumanReviewerId,
-    applyEditorialReviewRecord,
-    buildEditorialReviewQueue,
-    EDITORIAL_RUBRIC_VERSION,
-  } = require("../../src/content/editorialReviewWorkflow");
+  // Eligibility reads only the role, level and permission fields; name and date are filler.
+  type EligibilityFields = Omit<EditorialReviewerProfile, "displayName" | "createdAt">;
+  const reviewerProfile = (fields: EligibilityFields): EditorialReviewerProfile =>
+    ({ displayName: "", createdAt: "", ...fields });
 
   // A. Reviewer Eligibility & Permission Validation
-  const inactiveReviewer = {
+  const inactiveReviewer = reviewerProfile({
     uid: "u1",
     role: "EDITORIAL_REVIEWER",
     active: false,
     reviewerRoles: ["english_usage_editor"],
     permissions: ["review.read", "review.write"],
     assignedLevels: ["A1"],
-  };
+  });
   assert(!validateReviewerEligibility(inactiveReviewer, "A1", "english_usage_editor").valid, "Inactive reviewer is rejected");
 
-  const unassignedLevelReviewer = {
+  const unassignedLevelReviewer = reviewerProfile({
     uid: "u2",
     role: "EDITORIAL_REVIEWER",
     active: true,
     reviewerRoles: ["english_usage_editor"],
     permissions: ["review.read", "review.write"],
     assignedLevels: ["A1"],
-  };
+  });
   assert(!validateReviewerEligibility(unassignedLevelReviewer, "B1", "english_usage_editor").valid, "Reviewer cannot review unassigned level");
 
-  const unassignedRoleReviewer = {
+  const unassignedRoleReviewer = reviewerProfile({
     uid: "u3",
     role: "EDITORIAL_REVIEWER",
     active: true,
     reviewerRoles: ["english_usage_editor"],
     permissions: ["review.read", "review.write"],
     assignedLevels: ["A1"],
-  };
+  });
   assert(!validateReviewerEligibility(unassignedRoleReviewer, "A1", "turkish_translation_editor").valid, "Reviewer cannot act in unassigned role");
 
-  const unauthorizedFinalDecider = {
+  const unauthorizedFinalDecider = reviewerProfile({
     uid: "u4",
     role: "EDITORIAL_REVIEWER",
     active: true,
     reviewerRoles: ["final_decider"],
     permissions: ["review.read", "review.write"],
     assignedLevels: ["A1"],
-  };
+  });
   assert(!validateReviewerEligibility(unauthorizedFinalDecider, "A1", "final_decider").valid, "Final decider role without review.final_decide permission is rejected");
 
-  const authorizedFinalDecider = {
+  const authorizedFinalDecider = reviewerProfile({
     uid: "u5",
     role: "EDITORIAL_REVIEWER",
     active: true,
     reviewerRoles: ["final_decider"],
     permissions: ["review.read", "review.write", "review.final_decide"],
     assignedLevels: ["A1"],
-  };
+  });
   assert(validateReviewerEligibility(authorizedFinalDecider, "A1", "final_decider").valid, "Authorized final decider with permission is valid");
 
   // B. 12 Mandatory Rubric Items Validation
@@ -128,7 +136,7 @@ console.log("\n61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan 
   assert(queueWithRevision[0].state === "revision_required", "Queue correctly marks item as revision_required");
 
   let reviewed = sampleQuestion;
-  const roles = [
+  const roles: EditorialReviewRole[] = [
     "english_usage_editor",
     "turkish_translation_editor",
     "cefr_curriculum_expert",
@@ -151,13 +159,7 @@ console.log("\n61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan 
   assert(buildEditorialReviewQueue([reviewed])[0].state === "approved", "Queue correctly transitions to approved state");
 
   // E. Client Service & Review Submission Permission Checks
-  const {
-    reviewerHasPermission,
-    reviewerHasRole,
-    canSubmitEditorialReview,
-  } = require("../../src/content/editorialReviewWorkflow");
-
-  const validProfile = {
+  const validProfile: EditorialReviewerProfile = {
     uid: "prof_1",
     displayName: "Prof. Ahmet Yilmaz",
     role: "EDITORIAL_REVIEWER",
@@ -174,7 +176,7 @@ console.log("\n61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan 
   assert(reviewerHasRole(validProfile, "english_usage_editor", "A1"), "Reviewer has english_usage_editor role on A1");
   assert(!reviewerHasRole(validProfile, "cefr_curriculum_expert", "A1"), "Reviewer does not have unassigned cefr_curriculum_expert role");
 
-  const validSubmission = {
+  const validSubmission: EditorialReviewSubmission = {
     questionId: "a1-mm-01",
     level: "A1",
     reviewId: "rev-s1",
@@ -186,10 +188,10 @@ console.log("\n61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan 
   };
   assert(canSubmitEditorialReview(validProfile, validSubmission).allowed, "Valid submission is allowed by client guard");
 
-  const invalidLevelSub = { ...validSubmission, level: "C1" };
+  const invalidLevelSub: EditorialReviewSubmission = { ...validSubmission, level: "C1" };
   assert(!canSubmitEditorialReview(validProfile, invalidLevelSub).allowed, "Submission for unassigned level is rejected by client guard");
 
-  const invalidRoleSub = { ...validSubmission, reviewerRole: "final_decider" };
+  const invalidRoleSub: EditorialReviewSubmission = { ...validSubmission, reviewerRole: "final_decider" };
   assert(!canSubmitEditorialReview(validProfile, invalidRoleSub).allowed, "Submission for unauthorized final_decider role is rejected by client guard");
 
   // F. Step-by-Step Approval Integrity: 1, 2, or 3 roles do not approve or publish the item

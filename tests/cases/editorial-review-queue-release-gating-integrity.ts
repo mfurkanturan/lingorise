@@ -1,11 +1,11 @@
+import { allQuestions } from "../../src/content/questions/index";
+import { buildEditorialReviewQueue, hasVerifiableHumanApproval } from "../../src/content/editorialReviewWorkflow";
+import { generateBaselineManifest } from "../../scripts/generateBaselineManifest";
 import { assert } from "../support/assertions";
 
 // 70. Editorial Review Queue & Release Gating Integrity (Sprint Plan S10 & S11):
 console.log("\n70. Editorial Review Queue & Release Gating Integrity (Sprint Plan S10 & S11):");
 {
-  const { allQuestions } = require("../../src/content/questions/index");
-  const { buildEditorialReviewQueue, hasVerifiableHumanApproval } = require("../../src/content/editorialReviewWorkflow");
-  const { generateBaselineManifest } = require("../../scripts/generateBaselineManifest");
 
   // A. Complete catalogue inventory
   assert(allQuestions.length === 1105, "Total questions across all levels is exactly 1,105 (actual: " + allQuestions.length + ")");

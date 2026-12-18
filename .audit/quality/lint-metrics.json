@@ -1,9 +1,9 @@
 {
   "baselineVersion": 1,
-  "filesScanned": 337,
-  "cleanFiles": 261,
-  "cleanFileRate": 77.45,
-  "errors": 238,
-  "warnings": 16,
+  "filesScanned": 374,
+  "cleanFiles": 342,
+  "cleanFileRate": 91.44,
+  "errors": 177,
+  "warnings": 8,
   "regressions": []
 }

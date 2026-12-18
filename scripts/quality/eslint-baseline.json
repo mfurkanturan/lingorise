@@ -211,32 +211,11 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/practice/components/BadgeUnlockCelebration.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/practice/components/FeedbackCard.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/features/practice/components/PracticeHeader.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/practice/components/ProductionForm.tsx": {
-      "max-len:2": 4
-    },
-    "src/features/practice/components/WordPrompt.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 4,
-      "max-lines-per-function:2": 1
-    },
     "src/features/practice/hooks/usePracticeFeedback.ts": {
       "max-lines-per-function:2": 1
     },
     "src/features/practice/hooks/useSpeech.ts": {
       "max-lines-per-function:2": 1
-    },
-    "src/features/practice/practice.styles.ts": {
-      "max-len:2": 1
     },
     "src/features/profile/components/AccountManagementCard.styles.ts": {
       "max-lines:2": 1

@@ -13,7 +13,8 @@ interface Props {
 
 export function PracticeHeader({ copy, index, totalQuestions, isExamMode, onBack }: Props) {
   const isSingle = totalQuestions <= 1;
-  const progressPercent = Math.min(Math.max(Math.round((totalQuestions > 0 ? (index + 1) / totalQuestions : 1) * 100), 0), 100);
+  const progressRatio = totalQuestions > 0 ? (index + 1) / totalQuestions : 1;
+  const progressPercent = Math.min(Math.max(Math.round(progressRatio * 100), 0), 100);
 
   return (
     <View style={S.topNav}>

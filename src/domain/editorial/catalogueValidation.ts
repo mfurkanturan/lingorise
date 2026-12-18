@@ -6,6 +6,20 @@ export interface CatalogueValidationResult {
   invalidQuestions: string[];
 }
 
+function hasLearningMetadata(question: MeaningMatchQuestion): boolean {
+  return Boolean(
+    question.partOfSpeech && question.exampleSentence && question.exampleTranslation &&
+    question.contextNote && question.pronunciation && question.hint
+  );
+}
+
+function isStructurallyValid(question: MeaningMatchQuestion): boolean {
+  const answer = question.meaning || question.answer;
+  const word = question.word || question.prompt;
+  const options = question.options || [answer, ...question.wrongOptions];
+  return Boolean(word && answer) && options.includes(answer) && options.length >= 2 && hasLearningMetadata(question);
+}
+
 /** Validates the minimum structural guarantees required by the bundled question dataset. */
 export function validateQuestionCatalogue(questions: MeaningMatchQuestion[]): CatalogueValidationResult {
   const seenIds = new Set<string>();
@@ -16,14 +30,7 @@ export function validateQuestionCatalogue(questions: MeaningMatchQuestion[]): Ca
     if (seenIds.has(question.id)) duplicateIds.push(question.id);
     seenIds.add(question.id);
 
-    const answer = question.meaning || question.answer;
-    const word = question.word || question.prompt;
-    const options = question.options || [answer, ...question.wrongOptions];
-    const hasLearningMetadata = Boolean(
-      question.partOfSpeech && question.exampleSentence && question.exampleTranslation && question.contextNote && question.pronunciation && question.hint
-    );
-
-    if (!word || !answer || !options.includes(answer) || options.length < 2 || !hasLearningMetadata) {
+    if (!isStructurallyValid(question)) {
       invalidQuestions.push(question.id);
     }
   }

@@ -124,19 +124,6 @@
     "src/components/LevelCard.tsx": {
       "max-len:2": 2
     },
-    "src/domain/editorial/catalogueValidation.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/delivery.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/editorial/ipa.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/editorial/publication.ts": {
-      "complexity:2": 1
-    },
     "src/domain/editorial/reviewerPolicy.ts": {
       "max-len:2": 1
     },

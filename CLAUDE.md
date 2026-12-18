@@ -6,11 +6,13 @@
 - A1-C2 seviye akışı, gamification (XP/streak/badge) ve level exam sistemi.
 
 ## Architecture
-- `domain/` saf iş mantığıdır; React Native veya UI'a bağımlı olmamalıdır.
-- `screens/` yalnızca ekran kompozisyonundan sorumludur.
-- `features/` ekran/özellik bazlı alt modülleri (components/hooks/types) barındırır.
-- `services/` Firebase, storage ve dış dünya erişimini soyutlar.
-- Ekranlar veya features doğrudan Firebase/Firestore çağrısı yapmaz; `services/` üzerinden geçer.
+Katman sınırlarını `scripts/checkArchitecture.ts` zorlar (`npm run check:architecture`).
+- `src/domain/` saf iş mantığıdır; React Native, Firebase veya UI'a bağımlı olmamalıdır.
+- `src/application/` kullanım senaryolarını ve state akışını yönetir; dış dünyaya `application/ports.ts` portları üzerinden erişir.
+- `src/infrastructure/` Firebase, AsyncStorage, bildirim, konuşma gibi SDK'ları sarar ve portları uygular.
+- `src/app/` uygulamayı birleştirir (bootstrap, navigator, rotalar); bağımlılıkları `infrastructure/createDependencies.ts` kurar.
+- `src/screens/` yalnızca ekran kompozisyonundan sorumludur; `src/features/` ekran/özellik bazlı alt modülleri (components/hooks) barındırır; ortak parçalar `src/components/` altındadır.
+- Ekranlar, features ve components Firebase/AsyncStorage/Expo veri SDK'larını doğrudan import etmez; `application/` üzerinden geçer. Bir feature başka bir feature'ı import etmez.
 - Mevcut mimari anlaşılmadan büyük refactor yapılmaz.
 
 ## Source of Truth
@@ -23,6 +25,9 @@
 ```bash
 npm run typecheck            # tsc --noEmit
 npm test                     # tests/testSuite.ts
+npm run test:application     # tests/applicationRunner.ts (hesap/senkron akışları)
+npm run lint:check           # ESLint + baseline ratchet
+npm run check:architecture   # katman sınırları
 npm run test:rules           # Firestore emulator + firestoreRules.test.ts
 npm run test:e2e:smoke       # maestro test .maestro/smoke.yaml
 npm run android               # expo run:android
@@ -53,6 +58,8 @@ Kod değişikliğinden sonra minimum:
 ```bash
 npm run typecheck
 npm test
+npm run test:application
+npm run lint:check
 ```
 Değişiklik Firestore rules'ı etkiliyorsa `npm run test:rules`, kullanıcı akışını etkiliyorsa `npm run test:e2e:smoke` de çalıştırılmalıdır.
 

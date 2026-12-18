@@ -85,7 +85,10 @@ export interface LearningItemProgress {
   attempts: number;
   correctCount: number;
   wrongCount: number;
-  /** Consecutive wrong answers. Mirrors `repetitions` (consecutive correct) but counts the opposite streak — resets to 0 on any correct answer. */
+  /**
+   * Consecutive wrong answers. Mirrors `repetitions` (consecutive correct)
+   * but counts the opposite streak — resets to 0 on any correct answer.
+   */
   consecutiveWrongCount?: number;
   /** Consecutive correct recalls. A wrong answer sends this back to zero. */
   repetitions: number;

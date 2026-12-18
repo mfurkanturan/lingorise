@@ -6,7 +6,12 @@ import { CatalogueAuditContext } from "../types";
 
 
 import { FindingReporter } from "../types";
-export function validatePhonetic(question: MeaningMatchQuestion, flagFinding: FindingReporter, context?: CatalogueAuditContext, informational: string[] = []) {
+export function validatePhonetic(
+  question: MeaningMatchQuestion,
+  flagFinding: FindingReporter,
+  context?: CatalogueAuditContext,
+  informational: string[] = [],
+) {
   // 18. phonetic (IPA)
   const phonetic = (question.phonetic || "").trim();
   if (!phonetic) {

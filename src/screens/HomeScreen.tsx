@@ -14,6 +14,31 @@ import { WordCollectionStrip } from "../features/home/components/WordCollectionS
 import type { SkillMode } from "../domain/models/lessons";
 import { SkillLesson } from "../features/home/components/SkillLesson";
 
+type DailyCardProps = Pick<HomeScreenProps, "copy" | "viewModel" | "onQuestPress" | "onTabPress">;
+
+function HomeDailyCard({ copy, viewModel, onQuestPress, onTabPress }: DailyCardProps) {
+  return (
+    <GardenHeroCard
+      copy={copy}
+      level={viewModel.level}
+      streak={viewModel.streak}
+      unitNumber={viewModel.unitNumber}
+      unitCount={viewModel.unitCount}
+      practiceState={viewModel.practiceState}
+      practiceCompletedCount={viewModel.practiceCompletedCount}
+      practiceTargetCount={viewModel.practiceTargetCount}
+      dailyXpEarned={viewModel.dailyXpEarned}
+      dailyXpTarget={viewModel.dailyXpTarget}
+      isDailyCompleted={viewModel.isDailyCompleted}
+      isLevelFullyLearned={viewModel.isLevelFullyLearned}
+      onPress={onQuestPress}
+      onViewProgress={() => onTabPress("progress")}
+      onPracticeAgain={onQuestPress}
+      onGoToPracticeHub={() => onTabPress("practice")}
+    />
+  );
+}
+
 export function HomeScreen({
   copy,
   locale,
@@ -31,24 +56,7 @@ export function HomeScreen({
   const isNewLearner = viewModel.masteredWords === 0 && viewModel.xp === 0;
 
   const dailyCard = (
-    <GardenHeroCard
-          copy={copy}
-          level={viewModel.level}
-          streak={viewModel.streak}
-          unitNumber={viewModel.unitNumber}
-          unitCount={viewModel.unitCount}
-          practiceState={viewModel.practiceState}
-          practiceCompletedCount={viewModel.practiceCompletedCount}
-          practiceTargetCount={viewModel.practiceTargetCount}
-          dailyXpEarned={viewModel.dailyXpEarned}
-          dailyXpTarget={viewModel.dailyXpTarget}
-          isDailyCompleted={viewModel.isDailyCompleted}
-          isLevelFullyLearned={viewModel.isLevelFullyLearned}
-          onPress={onQuestPress}
-          onViewProgress={() => onTabPress("progress")}
-          onPracticeAgain={onQuestPress}
-          onGoToPracticeHub={() => onTabPress("practice")}
-        />
+    <HomeDailyCard copy={copy} viewModel={viewModel} onQuestPress={onQuestPress} onTabPress={onTabPress} />
   );
   return (
     <View style={S.shell}>

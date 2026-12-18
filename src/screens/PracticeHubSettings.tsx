@@ -21,7 +21,9 @@ interface Props {
  * Session length and direction. Secondary to the hero card above it (CD-002:
  * config used to lead the screen, ahead of the motivating hero).
  */
-export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessionSizeChange, reverseMode, onReverseModeChange }: Props) {
+export function PracticeHubSettings({
+  copy, practiceSessionSize, onPracticeSessionSizeChange, reverseMode, onReverseModeChange,
+}: Props) {
   return (
     <View style={S.settingsCard}>
       <View style={S.settingRow}>
@@ -31,7 +33,9 @@ export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessi
           </View>
           <View style={S.settingCopy}>
             <Text style={S.settingTitle}>{copy.game.hubSessionLength}</Text>
-            <Text style={S.settingHint}>{formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}</Text>
+            <Text style={S.settingHint}>
+              {formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}
+            </Text>
           </View>
         </View>
         <View style={S.segment}>

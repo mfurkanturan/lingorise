@@ -1,7 +1,10 @@
 import { HomeScreen } from "../../screens/HomeScreen";
 import { MainRouteDependencies } from "../mainRoute.types";
 
-export function HomeRoute({ userData, copy, homeViewModel, allQuestions, getPendingTopicCheckpoint, startPracticeSafe, session, handleTabPress, userProgress, setLevelSwitcherOpen, markGardenExplainerSeen }: MainRouteDependencies) {
+export function HomeRoute({
+  userData, copy, homeViewModel, allQuestions, getPendingTopicCheckpoint, startPracticeSafe,
+  session, handleTabPress, userProgress, setLevelSwitcherOpen, markGardenExplainerSeen,
+}: MainRouteDependencies) {
   const pendingCheckpoint = getPendingTopicCheckpoint(
     userData.level,
     userData.solvedQuestionIds,

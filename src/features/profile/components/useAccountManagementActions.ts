@@ -10,7 +10,9 @@ export interface AccountManagementActionsProps {
   copy: Copy; displayName: string; avatarId: string; onDisplayNameChange?: (name: string) => void;
   onLoggedOut?: () => void;
 }
-export function useAccountManagementActions({ copy, displayName, avatarId, onDisplayNameChange, onLoggedOut }: AccountManagementActionsProps) {
+export function useAccountManagementActions({
+  copy, displayName, avatarId, onDisplayNameChange, onLoggedOut,
+}: AccountManagementActionsProps) {
   const application = useApplication();
   const deleteAccount = application.deleteAccountProfile;
   const { resetPassword } = application.account;

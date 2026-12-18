@@ -52,18 +52,25 @@ export function deriveStatus(item: LearningItemProgress): LearningStatus {
   return "learning";
 }
 
-/**
- * Folds one answer into a word's record. A wrong answer resets the recall
- * streak, so mastery can fall as well as rise — that is the whole point of
- * measuring recall instead of counting taps.
- */
-export function recordLearningOutcome(
+export type LearningOutcomeRecorder = (
   previous: LearningItemProgress | undefined,
   isCorrect: boolean,
   todayDate: string,
   answeredAt: number,
-  random: () => number = Math.random
-): LearningItemProgress {
+) => LearningItemProgress;
+
+/**
+ * Folds one answer into a word's record. A wrong answer resets the recall
+ * streak, so mastery can fall as well as rise — that is the whole point of
+ * measuring recall instead of counting taps. The random source only jitters
+ * the next review time; callers that need determinism inject their own.
+ */
+export const createLearningOutcomeRecorder = (random: () => number): LearningOutcomeRecorder => (
+  previous,
+  isCorrect,
+  todayDate,
+  answeredAt,
+) => {
   const base = previous || createLearningItem();
 
   const isNewCorrectDay = isCorrect && base.lastCorrectDate !== todayDate;
@@ -94,7 +101,9 @@ export function recordLearningOutcome(
   };
 
   return { ...next, status: deriveStatus(next) };
-}
+};
+
+export const recordLearningOutcome: LearningOutcomeRecorder = createLearningOutcomeRecorder(Math.random);
 
 export interface MasterySummary {
   mastered: number;

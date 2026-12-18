@@ -31,7 +31,10 @@ interface Props {
   /** Whether the current level's completion exam has already been passed. */
   isExamPassed: boolean;
   onStartExam: () => void;
-  /** True once every word in the level is learned — the daily-practice CTA has nothing left to build a session from (CORE-004). */
+  /**
+   * True once every word in the level is learned — the daily-practice CTA has
+   * nothing left to build a session from (CORE-004).
+   */
   isLevelFullyLearned: boolean;
 }
 

@@ -46,14 +46,14 @@ export function createSessionBuilder(catalogue: QuestionCatalogue, random: Rando
     const knownIds = Array.from(
       new Set([...(userData.solvedQuestionIds || []), ...(userData.rewardedQuestionIds || [])])
     );
-    const nextLesson = getNextCurriculumLesson(
-      userData.level,
-      levelQuestions,
-      knownIds,
-      userData.learningProgress,
-      userData.locale,
-      userData.topicAssessments
-    );
+    const nextLesson = getNextCurriculumLesson({
+      level: userData.level,
+      questions: levelQuestions,
+      solvedIds: knownIds,
+      learningProgress: userData.learningProgress,
+      locale: userData.locale,
+      topicAssessments: userData.topicAssessments,
+    });
 
     const orderedCandidates: MeaningMatchQuestion[] = [];
     const seenIds = new Set<string>();

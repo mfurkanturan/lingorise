@@ -6,7 +6,10 @@ import { C } from "../../../theme/colors";
 import { S } from "./AccountManagementCard.styles";
 import { formatTemplate } from "../../../utils/formatters";
 
-/** The name display/inline-edit row — identical interaction in both the guest and signed-in card states (roadmap 18-srs-flow-hardening.md ARCH-003). */
+/**
+ * The name display/inline-edit row — identical interaction in both the guest
+ * and signed-in card states (roadmap 18-srs-flow-hardening.md ARCH-003).
+ */
 export function EditableAccountName({
   copy,
   name,

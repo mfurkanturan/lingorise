@@ -1,7 +1,6 @@
 import { ReactElement } from "react";
-import { Application } from "../application/createApplication";
+import { useApplication } from "../context/ApplicationContext";
 import { MeaningMatchQuestion } from "../domain/models/content";
-import { UserData } from "../domain/models/user";
 import { shouldOfferWriting } from "../domain/learning/writing";
 import { Copy } from "../i18n/en";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
@@ -11,17 +10,15 @@ import { useUserProgress } from "../state/useUserProgress";
 import { BadgeUnlockCelebration } from "../features/practice/components/BadgeUnlockCelebration";
 
 interface Props {
-  application: Application;
   session: ReturnType<typeof useAppSession>;
-  userData: UserData;
   userProgress: ReturnType<typeof useUserProgress>;
   copy: Copy;
-  recordAnswer: ReturnType<typeof useUserProgress>["recordAnswer"];
-  bookmarkQuestion: ReturnType<typeof useUserProgress>["bookmarkQuestion"];
   onAccountPress?: () => void;
 }
 
-export function SessionRoute({ application, session, userData, userProgress, copy, recordAnswer, bookmarkQuestion, onAccountPress }: Props): ReactElement | null {
+export function SessionRoute({ session, userProgress, copy, onAccountPress }: Props): ReactElement | null {
+  const application = useApplication();
+  const { userData, recordAnswer, bookmarkQuestion } = userProgress;
   if (session.screen === "onboarding") {
     return (
       <OnboardingScreen
@@ -63,11 +60,16 @@ export function SessionRoute({ application, session, userData, userProgress, cop
         onPick={session.setPicked}
         onCheck={(xpReward, quality) => {
           const pickedAnswer = session.picked || "";
-          const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, session.sessionMode);
-          session.recordSessionStep(pickedAnswer === correctAnswer, actualXpEarned);
-          recordAnswer(question, pickedAnswer, xpReward, session.sessionMode, quality);
+          const isCorrect = pickedAnswer === correctAnswer;
+          const { sessionMode } = session;
+          const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, sessionMode);
+          session.recordSessionStep(isCorrect, actualXpEarned);
+          recordAnswer(question, pickedAnswer, xpReward, sessionMode, quality);
           const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : question.word;
-          if (shouldOfferWriting(application.writing.getTask(question.id), { id: question.id, level: question.level, word: englishWord }, session.sessionMode, pickedAnswer === correctAnswer, Boolean(session.writingOffer))) {
+          const writingTask = application.writing.getTask(question.id);
+          const writingQuestion = { id: question.id, level: question.level, word: englishWord };
+          const writingAnswer = { mode: sessionMode, isCorrect, alreadyOffered: Boolean(session.writingOffer) };
+          if (shouldOfferWriting(writingTask, writingQuestion, writingAnswer)) {
             session.setWritingOffer({ questionId: question.id, status: "offered" });
           }
           session.setSubmitted(true);

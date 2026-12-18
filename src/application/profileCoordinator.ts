@@ -1,6 +1,7 @@
 import { UserData } from "../domain/models/user";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
 import { GuestProgressChoice, selectAccountProgress } from "../domain/sync/profileTransition";
+import { mergeUserData } from "../domain/sync/progressMerge";
 import { RemoteProgressRepository } from "./ports";
 
 /** Profile storage methods reject on failure; callers must not continue a transition after an error. */
@@ -27,18 +28,27 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
   }
   return {
     readUnassignedLegacyProfile: () => storage.readUnassignedLegacyProfile?.() ?? Promise.resolve(null),
-    resolveLegacyProfile: (importAsGuest: boolean) => storage.resolveLegacyProfile?.(importAsGuest) ?? Promise.resolve(),
+    resolveLegacyProfile: (importAsGuest: boolean) =>
+      storage.resolveLegacyProfile?.(importAsGuest) ?? Promise.resolve(),
     loadAccountCache: (uid: string) => storage.loadProfile(accountKey(uid)),
     async resumePending(uid: string, currentUid: () => string | null) {
       ensureIdentity(uid, currentUid);
       const pending = await storage.loadPending?.(uid);
       ensureIdentity(uid, currentUid);
       if (!pending) return null;
-      const cloud = await remote.fetch(uid);
+      const [cloud, guest, cache] = await Promise.all([
+        remote.fetch(uid), storage.loadProfile("guest"), storage.loadProfile(accountKey(uid)),
+      ]);
       ensureIdentity(uid, currentUid);
-      // Merge the recorded account snapshot with fresh server data so progress
-      // made on another device since the interruption is not overwritten.
-      const data = selectAccountProgress(DEFAULT_USER_DATA, pending.data, cloud, "account", DEFAULT_USER_DATA, now());
+      // Merge the recorded snapshot with fresh server data, the account's copy on
+      // this device and, for an import, the guest as it is now: the learner may
+      // have practised as a guest or offline since the interruption, and the
+      // commit below clears the guest. Merging is repeat-safe.
+      const local = cache ? mergeUserData(pending.data, cache, now()) : pending.data;
+      const importing = pending.choice === "merge" ? guest ?? DEFAULT_USER_DATA : DEFAULT_USER_DATA;
+      const data = selectAccountProgress(
+        importing, { cache: local, remote: cloud, empty: DEFAULT_USER_DATA }, pending.choice, now(),
+      );
       return { uid, data, choice: pending.choice };
     },
     async prepareAccount(uid: string, choice: GuestProgressChoice, currentUid: () => string | null) {
@@ -49,10 +59,14 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
         storage.loadProfile("guest"), storage.loadProfile(accountKey(uid)), remote.fetch(uid),
       ]);
       ensureIdentity(uid, currentUid);
-      const data = selectAccountProgress(guest ?? DEFAULT_USER_DATA, cache, cloud, choice, DEFAULT_USER_DATA, now());
+      const data = selectAccountProgress(
+        guest ?? DEFAULT_USER_DATA, { cache, remote: cloud, empty: DEFAULT_USER_DATA }, choice, now(),
+      );
       return { uid, data, choice };
     },
-    async commitAccount(prepared: { uid: string; data: UserData; choice: GuestProgressChoice }, currentUid: () => string | null) {
+    async commitAccount(
+      prepared: { uid: string; data: UserData; choice: GuestProgressChoice }, currentUid: () => string | null,
+    ) {
       ensureIdentity(prepared.uid, currentUid);
       await storage.savePending?.(prepared);
       ensureIdentity(prepared.uid, currentUid);

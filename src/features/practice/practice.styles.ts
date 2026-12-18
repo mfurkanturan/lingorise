@@ -7,7 +7,9 @@ export const S = StyleSheet.create({
   content: { padding: spacing.xl, gap: 16, paddingBottom: 28 },
   summaryContent: { padding: spacing.xl, justifyContent: "center", minHeight: "85%" },
   ctaBox: { marginTop: 4 },
-  productionBox: { backgroundColor: C.surface, borderRadius: 12, borderWidth: 1, borderColor: C.line, padding: spacing.lg, gap: 10 },
+  productionBox: {
+    backgroundColor: C.surface, borderRadius: 12, borderWidth: 1, borderColor: C.line, padding: spacing.lg, gap: 10,
+  },
   productionHeading: { flexDirection: "row", alignItems: "center", gap: 10 },
   productionIcon: { width: 36, height: 36, borderRadius: 18, backgroundColor: C.successSoft, alignItems: "center", justifyContent: "center" },
   productionTitle: { color: C.ink, fontFamily: fonts.display, fontSize: 20 },

@@ -98,9 +98,9 @@ export function createAnswerTransition(catalogue: QuestionCatalogue, clock: Cloc
   ) => {
     const events: TelemetryEvent[] = [];
     const track: Track = (name, params) => { events.push({ name, params } as TelemetryEvent); };
-    const next = applyPracticeAnswer(
-      prev, question, picked, xpReward, sessionMode, clock.now(), clock.todayISO(), random.next,
-    );
+    const next = applyPracticeAnswer(prev, { question, picked, xpReward, sessionMode }, {
+      now: clock.now(), today: clock.todayISO(), random: random.next,
+    });
     const correctAnswer = question.meaning || question.answer;
     const isCorrect = picked === correctAnswer;
     const context: AnsweredContext = { prev, next, question, track };

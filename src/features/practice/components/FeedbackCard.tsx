@@ -19,38 +19,53 @@ interface Props {
   children?: ReactNode;
 }
 
-export function FeedbackCard({ copy, question, isCorrect, correctAnswer, xpEarned, isLastQuestion = false, onNext, onRetry, nextDisabled = false, children }: Props) {
+type HeaderProps = Pick<Props, "copy" | "isCorrect" | "xpEarned" | "correctAnswer">;
+
+function FeedbackHeader({ copy, isCorrect, xpEarned, correctAnswer }: HeaderProps) {
+  const iconColor = isCorrect ? C.successText : C.attentionText;
+  return (
+    <View style={S.top}>
+      <View style={[S.iconWrap, isCorrect ? S.iconCor : S.iconWro]}>
+        <Ionicons name={isCorrect ? "checkmark-circle" : "close-circle"} size={24} color={iconColor} />
+      </View>
+      <View style={S.copy}>
+        <Text style={[S.title, isCorrect ? S.titleCor : S.titleWro]}>
+          {isCorrect ? (copy.game.correctTitle) : (copy.game.wrongTitle)}
+        </Text>
+        <Text style={S.sub}>
+          {isCorrect ? `+${xpEarned} XP kazanıldı · Harika ilerliyorsun!` : `${copy.game.revealedAnswer} "${correctAnswer}"`}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+function LearningNotes({ copy, question, isCorrect }: Pick<Props, "copy" | "question" | "isCorrect">) {
+  if (!question.exampleSentence && !question.contextNote && !question.collocation) return null;
+  return (
+    <View style={S.learningBox}>
+      {question.exampleSentence && (
+        <View style={S.sentenceWrap}>
+          <Text style={S.exampleTitle}>{copy.game.exampleSentence}</Text>
+          <Text style={S.exampleEn}>{question.exampleSentence}</Text>
+          {question.exampleTranslation && <Text style={S.exampleTr}>{question.exampleTranslation}</Text>}
+        </View>
+      )}
+      {question.contextNote && !isCorrect && <Text style={S.contextNote}>💡 {question.contextNote}</Text>}
+      {question.collocation && <Text style={S.collocation}>Kalıp: {question.collocation}</Text>}
+    </View>
+  );
+}
+
+export function FeedbackCard(props: Props) {
+  const { copy, question, isCorrect, correctAnswer, xpEarned, onNext, onRetry, children } = props;
+  const { isLastQuestion = false, nextDisabled = false } = props;
   const nextLabel = isLastQuestion ? (copy.game.finishSession) : (copy.game.nextQuestion);
 
   return (
     <View style={[S.card, isCorrect ? S.cardCor : S.cardWro]}>
-      <View style={S.top}>
-        <View style={[S.iconWrap, isCorrect ? S.iconCor : S.iconWro]}>
-          <Ionicons name={isCorrect ? "checkmark-circle" : "close-circle"} size={24} color={isCorrect ? C.successText : C.attentionText} />
-        </View>
-        <View style={S.copy}>
-          <Text style={[S.title, isCorrect ? S.titleCor : S.titleWro]}>
-            {isCorrect ? (copy.game.correctTitle) : (copy.game.wrongTitle)}
-          </Text>
-          <Text style={S.sub}>
-            {isCorrect ? `+${xpEarned} XP kazanıldı · Harika ilerliyorsun!` : `${copy.game.revealedAnswer} "${correctAnswer}"`}
-          </Text>
-        </View>
-      </View>
-
-      {(question.exampleSentence || question.contextNote || question.collocation) && (
-        <View style={S.learningBox}>
-          {question.exampleSentence && (
-            <View style={S.sentenceWrap}>
-              <Text style={S.exampleTitle}>{copy.game.exampleSentence}</Text>
-              <Text style={S.exampleEn}>{question.exampleSentence}</Text>
-              {question.exampleTranslation && <Text style={S.exampleTr}>{question.exampleTranslation}</Text>}
-            </View>
-          )}
-          {question.contextNote && !isCorrect && <Text style={S.contextNote}>💡 {question.contextNote}</Text>}
-          {question.collocation && <Text style={S.collocation}>Kalıp: {question.collocation}</Text>}
-        </View>
-      )}
+      <FeedbackHeader copy={copy} isCorrect={isCorrect} xpEarned={xpEarned} correctAnswer={correctAnswer} />
+      <LearningNotes copy={copy} question={question} isCorrect={isCorrect} />
 
       {children}
 

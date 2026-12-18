@@ -7,21 +7,51 @@ export { CURRENT_SCHEMA_VERSION, DEFAULT_USER_DATA } from "./userDefaults";
 export { isLegacyQuestSet, migrateV1ToV2, migrateV2ToV3 } from "./migrations";
 export type { RawUserData } from "./migrationTypes";
 
+const isFiniteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
+
+type SessionAnswer = ActiveSessionState["answers"][number];
+
+function normalizeSessionAnswers(answers: unknown): SessionAnswer[] {
+  if (!Array.isArray(answers)) return [];
+  return (answers as Partial<SessionAnswer>[])
+    .filter((answer) => answer && typeof answer.questionId === "string")
+    .map((answer) => ({
+      questionId: answer.questionId as string,
+      isCorrect: Boolean(answer.isCorrect),
+      xpEarned: isFiniteNumber(answer.xpEarned) ? Math.max(0, answer.xpEarned) : 0,
+    }));
+}
+
+function normalizeWritingOffer(
+  offer: ActiveSessionState["writingOffer"],
+  questionIds: string[],
+): ActiveSessionState["writingOffer"] {
+  const isKnown = offer && questionIds.includes(offer.questionId) && ["offered", "open", "done"].includes(offer.status);
+  return isKnown ? offer : undefined;
+}
+
+function normalizeReversedOptions(
+  value: ActiveSessionState["reversedOptions"],
+  questionIds: string[],
+): ActiveSessionState["reversedOptions"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const isValidOptions = (options: unknown) => Array.isArray(options) && options.length >= 2 && options.length <= 4 &&
+    options.every((option) => typeof option === "string");
+  return Object.fromEntries(Object.entries(value)
+    .filter(([id, options]) => questionIds.includes(id) && isValidOptions(options)));
+}
+
+function normalizeSessionIds(raw: Partial<ActiveSessionState>): string[] {
+  if (!Array.isArray(raw.questionIds)) return [];
+  return raw.questionIds.filter((id): id is string => typeof id === "string" && id.length > 0);
+}
+
 function normalizeActiveSession(value: unknown, now: () => number): ActiveSessionState | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Partial<ActiveSessionState>;
-  if (!Array.isArray(raw.questionIds) || raw.questionIds.length === 0) return null;
-  const questionIds = raw.questionIds.filter((id): id is string => typeof id === "string" && id.length > 0);
+  const questionIds = normalizeSessionIds(raw);
   if (questionIds.length === 0) return null;
-  const answers = Array.isArray(raw.answers)
-    ? raw.answers.filter((answer) => answer && typeof answer.questionId === "string")
-      .map((answer) => ({
-        questionId: answer.questionId,
-        isCorrect: Boolean(answer.isCorrect),
-        xpEarned: typeof answer.xpEarned === "number" && Number.isFinite(answer.xpEarned) ? Math.max(0, answer.xpEarned) : 0,
-      }))
-    : [];
-  const currentIndex = typeof raw.currentIndex === "number" && Number.isFinite(raw.currentIndex)
+  const currentIndex = isFiniteNumber(raw.currentIndex)
     ? Math.max(0, Math.min(Math.floor(raw.currentIndex), questionIds.length - 1))
     : 0;
   return {
@@ -29,16 +59,13 @@ function normalizeActiveSession(value: unknown, now: () => number): ActiveSessio
     catalogVersion: typeof raw.catalogVersion === "string" ? raw.catalogVersion : undefined,
     questionIds,
     currentIndex,
-    answers,
+    answers: normalizeSessionAnswers(raw.answers),
     sessionMode: raw.sessionMode === "EXAM" || raw.sessionMode === "CHECKPOINT" ? raw.sessionMode : "PRACTICE",
-    startedAt: typeof raw.startedAt === "number" && Number.isFinite(raw.startedAt) ? raw.startedAt : now(),
+    startedAt: isFiniteNumber(raw.startedAt) ? raw.startedAt : now(),
     pickedAnswer: typeof raw.pickedAnswer === "string" ? raw.pickedAnswer : null,
     submitted: Boolean(raw.submitted),
-    writingOffer: raw.writingOffer && questionIds.includes(raw.writingOffer.questionId) && ["offered", "open", "done"].includes(raw.writingOffer.status)
-      ? raw.writingOffer : undefined,
-    reversedOptions: raw.reversedOptions && typeof raw.reversedOptions === "object" && !Array.isArray(raw.reversedOptions)
-      ? Object.fromEntries(Object.entries(raw.reversedOptions).filter(([id, options]) => questionIds.includes(id) && Array.isArray(options) && options.length >= 2 && options.length <= 4 && options.every((option) => typeof option === "string")))
-      : undefined,
+    writingOffer: normalizeWritingOffer(raw.writingOffer, questionIds),
+    reversedOptions: normalizeReversedOptions(raw.reversedOptions, questionIds),
   };
 }
 
@@ -82,7 +109,12 @@ export function isSeededDemoProfile(data: Partial<UserData>): boolean {
   );
 }
 
-/** Strips a stale seeded-demo profile back to real defaults, keeping only the choices an actual user could have made (locale, level, settings). Not a version migration — this predates schemaVersion entirely and can hit data at any version. */
+/**
+ * Strips a stale seeded-demo profile back to real defaults, keeping only the
+ * choices an actual user could have made (locale, level, settings). Not a
+ * version migration — this predates schemaVersion entirely and can hit data
+ * at any version.
+ */
 function stripSeededDemoProfile(data: RawUserData): RawUserData {
   if (!isSeededDemoProfile(data)) return data;
   return {
@@ -103,21 +135,16 @@ function stripSeededDemoProfile(data: RawUserData): RawUserData {
 /** Keeps only non-negative numbers (counts, timestamps); anything else is treated as absent. */
 function normalizeNumberMap(value: unknown): Record<string, number> | undefined {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  return Object.fromEntries(Object.entries(value).filter(([, count]) => typeof count === "number" && Number.isFinite(count) && count >= 0));
+  return Object.fromEntries(Object.entries(value).filter(([, count]) => isFiniteNumber(count) && count >= 0));
 }
 
-/**
- * The per-word repair/synthesis logic migrateV1ToV2 depends on. A solved id
- * only ever meant "answered right once", so it is adopted as `learning` —
- * claiming anything stronger would recreate the inflated percentages this
- * record exists to replace.
- */
-function fillDefaults(parsed: RawUserData, now: () => number): UserData {
-  const practiceSessionSize = [5, 10, 20, 30].includes(parsed.practiceSessionSize as number)
-    ? (parsed.practiceSessionSize as 5 | 10 | 20 | 30)
-    : DEFAULT_USER_DATA.practiceSessionSize;
+type PracticeSessionSize = UserData["practiceSessionSize"];
+
+const listOr = <T>(value: T[] | undefined): T[] => Array.isArray(value) ? value : [];
+
+function normalizeDailyQuests(parsed: RawUserData, practiceSessionSize: PracticeSessionSize): UserData["dailyQuests"] {
   const rawQuests = (parsed.dailyQuests as UserData["dailyQuests"]) || DEFAULT_USER_DATA.dailyQuests;
-  const dailyQuests = rawQuests.map((quest) => {
+  return rawQuests.map((quest) => {
     if (quest.id !== DAILY_QUEST_PRACTICE_ID) return quest;
     if (![5, 10, 20, 30].includes(quest.target) || quest.target === practiceSessionSize) return quest;
     const current = Math.min(quest.current, practiceSessionSize);
@@ -128,34 +155,66 @@ function fillDefaults(parsed: RawUserData, now: () => number): UserData {
       completed: current >= practiceSessionSize,
     };
   });
+}
+
+function normalizeReminderHour(reminderHour: RawUserData["reminderHour"]): RawUserData["reminderHour"] {
+  const hour = Number(reminderHour);
+  return Number.isInteger(reminderHour) && hour >= 0 && hour < 24 ? reminderHour : 19;
+}
+
+type SettingField =
+  | "dailyGoalMinutes" | "practiceSessionSize" | "reminderHour" | "notificationsEnabled" | "soundEnabled"
+  | "reduceMotion" | "avatarId" | "displayName";
+
+function normalizeSettings(
+  parsed: RawUserData,
+  practiceSessionSize: PracticeSessionSize,
+): Pick<UserData, SettingField> {
   return {
-    ...DEFAULT_USER_DATA,
-    ...parsed,
     dailyGoalMinutes: parsed.dailyGoalMinutes || DEFAULT_USER_DATA.dailyGoalMinutes,
     practiceSessionSize,
-    reminderHour: Number.isInteger(parsed.reminderHour) && Number(parsed.reminderHour) >= 0 && Number(parsed.reminderHour) < 24 ? parsed.reminderHour : 19,
+    reminderHour: normalizeReminderHour(parsed.reminderHour) as UserData["reminderHour"],
     notificationsEnabled: parsed.notificationsEnabled ?? DEFAULT_USER_DATA.notificationsEnabled,
     soundEnabled: parsed.soundEnabled ?? DEFAULT_USER_DATA.soundEnabled,
     reduceMotion: parsed.reduceMotion ?? DEFAULT_USER_DATA.reduceMotion,
     avatarId: parsed.avatarId || DEFAULT_USER_DATA.avatarId,
     displayName: parsed.displayName || DEFAULT_USER_DATA.displayName,
-    favoriteWordIds: Array.isArray(parsed.favoriteWordIds) ? parsed.favoriteWordIds : [],
-    solvedQuestionIds: Array.isArray(parsed.solvedQuestionIds) ? parsed.solvedQuestionIds : [],
-    rewardedQuestionIds: Array.isArray(parsed.rewardedQuestionIds) ? parsed.rewardedQuestionIds : [],
-    unlockedBadges: Array.isArray(parsed.unlockedBadges) ? parsed.unlockedBadges : [],
-    dailyQuests,
-    dailyReviewXpIds: Array.isArray(parsed.dailyReviewXpIds) ? parsed.dailyReviewXpIds : [],
+  };
+}
+
+function isRecord(value: unknown): boolean {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * The per-word repair/synthesis logic migrateV1ToV2 depends on. A solved id
+ * only ever meant "answered right once", so it is adopted as `learning` —
+ * claiming anything stronger would recreate the inflated percentages this
+ * record exists to replace.
+ */
+function fillDefaults(parsed: RawUserData, now: () => number): UserData {
+  const practiceSessionSize = [5, 10, 20, 30].includes(parsed.practiceSessionSize as number)
+    ? (parsed.practiceSessionSize as PracticeSessionSize)
+    : DEFAULT_USER_DATA.practiceSessionSize;
+  return {
+    ...DEFAULT_USER_DATA,
+    ...parsed,
+    ...normalizeSettings(parsed, practiceSessionSize),
+    favoriteWordIds: listOr(parsed.favoriteWordIds),
+    solvedQuestionIds: listOr(parsed.solvedQuestionIds),
+    rewardedQuestionIds: listOr(parsed.rewardedQuestionIds),
+    unlockedBadges: listOr(parsed.unlockedBadges),
+    dailyQuests: normalizeDailyQuests(parsed, practiceSessionSize),
+    dailyReviewXpIds: listOr(parsed.dailyReviewXpIds),
     learningProgress: (parsed.learningProgress as Record<string, LearningItemProgress>) || {},
-    topicAssessments: parsed.topicAssessments && typeof parsed.topicAssessments === "object" && !Array.isArray(parsed.topicAssessments)
-      ? parsed.topicAssessments
-      : {},
-    productionAttempts: Array.isArray(parsed.productionAttempts) ? parsed.productionAttempts : [],
-    celebratedLevels: Array.isArray(parsed.celebratedLevels) ? parsed.celebratedLevels : [],
-    passedLevelExams: Array.isArray(parsed.passedLevelExams) ? parsed.passedLevelExams : [],
+    topicAssessments: isRecord(parsed.topicAssessments) ? parsed.topicAssessments as UserData["topicAssessments"] : {},
+    productionAttempts: listOr(parsed.productionAttempts),
+    celebratedLevels: listOr(parsed.celebratedLevels),
+    passedLevelExams: listOr(parsed.passedLevelExams),
     everydayProgress: normalizeNumberMap(parsed.everydayProgress) ?? {},
     lastSkillPracticeDate: typeof parsed.lastSkillPracticeDate === "string" ? parsed.lastSkillPracticeDate : "",
-    practiceHistory: Array.isArray(parsed.practiceHistory) ? parsed.practiceHistory : [],
-    questHistory: Array.isArray(parsed.questHistory) ? parsed.questHistory : [],
+    practiceHistory: listOr(parsed.practiceHistory),
+    questHistory: listOr(parsed.questHistory),
     activeSession: normalizeActiveSession(parsed.activeSession, now),
     xpBySource: normalizeNumberMap(parsed.xpBySource),
     favoritesChangedAt: normalizeNumberMap(parsed.favoritesChangedAt),

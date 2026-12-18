@@ -88,6 +88,8 @@ const S = StyleSheet.create({
   overline: { color: C.primary, fontSize: 12, letterSpacing: 1.3, fontWeight: "800" },
   title: { color: C.ink, fontSize: 26, fontWeight: "800", marginTop: 5 },
   copy: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 20, marginTop: 8 },
-  button: { marginTop: 20, backgroundColor: C.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: radius.md },
+  button: {
+    marginTop: 20, backgroundColor: C.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: radius.md,
+  },
   buttonText: { color: C.surface, fontWeight: "800", fontSize: 15 },
 });

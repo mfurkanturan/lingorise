@@ -20,6 +20,17 @@ function BackButton({ label, onPress }: { label: string; onPress: () => void }) 
   </Pressable>;
 }
 
+function StepHeader({ copy, step, backLabel, onBack }: {
+  copy: Copy; step: number; backLabel: string; onBack: () => void;
+}) {
+  return (
+    <View style={S.header}>
+      <BackButton label={backLabel} onPress={onBack} />
+      <StepCounter copy={copy} step={step} />
+    </View>
+  );
+}
+
 export function WelcomeOnboardingPage({ copy, onStep }: { copy: Copy; onStep: (step: number) => void }) {
   return <SafeAreaView style={S.safe} edges={["top", "bottom"]}><StatusBar barStyle="dark-content" />
     <View style={S.page}><View style={S.header}><Brand /><StepCounter copy={copy} step={1} /></View>
@@ -33,7 +44,7 @@ export function GoalOnboardingPage({ copy, goal, onStep, onGoalSelect, backLabel
   onGoalSelect?: (minutes: 2 | 5 | 10 | 15) => void; backLabel: string;
 }) {
   return <SafeAreaView style={S.safe} edges={["top", "bottom"]}><StatusBar barStyle="dark-content" />
-    <View style={S.page}><View style={S.header}><BackButton label={backLabel} onPress={() => onStep(0)} /><StepCounter copy={copy} step={2} /></View>
+    <View style={S.page}><StepHeader copy={copy} step={2} backLabel={backLabel} onBack={() => onStep(0)} />
       <GoalStep copy={copy} selectedGoal={goal} onSelectGoal={(minutes) => onGoalSelect?.(minutes as 2 | 5 | 10 | 15)}
         onNext={() => onStep(2)} onSkip={() => onStep(3)} />
     </View>
@@ -46,19 +57,21 @@ export function LevelOnboardingPage({ copy, level, onStep, onLevel, backLabel }:
 }) {
   return <SafeAreaView style={S.safe} edges={["top", "bottom"]}><StatusBar barStyle="dark-content" />
     <ScrollView contentContainerStyle={S.scroll} showsVerticalScrollIndicator={false}>
-      <View style={S.header}><BackButton label={backLabel} onPress={() => onStep(1)} /><StepCounter copy={copy} step={3} /></View>
+      <StepHeader copy={copy} step={3} backLabel={backLabel} onBack={() => onStep(1)} />
       <LevelStep copy={copy} level={level} onLevel={onLevel} onComplete={() => onStep(3)} />
     </ScrollView>
   </SafeAreaView>;
 }
 
-export function ReadyOnboardingPage({ copy, notificationsEnabled, onStep, onNotificationToggle, onComplete, onOpenAuth, backLabel }: {
+export function ReadyOnboardingPage({
+  copy, notificationsEnabled, onStep, onNotificationToggle, onComplete, onOpenAuth, backLabel,
+}: {
   copy: Copy; notificationsEnabled: boolean; onStep: (step: number) => void;
   onNotificationToggle?: (enabled: boolean) => void; onComplete: () => void;
   onOpenAuth?: () => void; backLabel: string;
 }) {
   return <SafeAreaView style={S.safe} edges={["top", "bottom"]}><StatusBar barStyle="dark-content" />
-    <View style={S.page}><View style={S.header}><BackButton label={backLabel} onPress={() => onStep(2)} /><StepCounter copy={copy} step={4} /></View>
+    <View style={S.page}><StepHeader copy={copy} step={4} backLabel={backLabel} onBack={() => onStep(2)} />
       <ReadyStep copy={copy} notificationsEnabled={notificationsEnabled}
         onStartGuest={(enabled) => { onNotificationToggle?.(enabled); onComplete(); }}
         onCreateAccount={(enabled) => { onNotificationToggle?.(enabled); onComplete(); onOpenAuth?.(); }} />

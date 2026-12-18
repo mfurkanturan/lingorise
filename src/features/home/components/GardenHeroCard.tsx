@@ -5,10 +5,9 @@ import { Copy } from "../../../i18n/en";
 import { LevelCode } from "../../../domain/models/content";
 import { PracticeState } from "../home.types";
 import { createGardenHeroModel } from "../gardenHeroModel";
+import { createGardenHeroCopy } from "../gardenHeroCopy";
 import { SeedRing } from "../../../components/SeedRing";
 import { fonts } from "../../../theme/typography";
-
-const removeTrailingArrow = (label: string) => label.replace(/\s*→\s*$/, "");
 
 interface Props {
   copy: Copy;
@@ -29,46 +28,28 @@ interface Props {
   onGoToPracticeHub?: () => void;
 }
 
-export function GardenHeroCard({
-  copy,
-  level,
-  unitNumber = 1,
-  unitCount = 1,
-  practiceState = "not_started",
-  practiceCompletedCount = 0,
-  practiceTargetCount = 20,
-  dailyXpEarned = 0,
-  dailyXpTarget = 0,
-  isDailyCompleted = false,
-  isLevelFullyLearned = false,
-  onPress,
-  onViewProgress,
-  onPracticeAgain,
-  onGoToPracticeHub,
-}: Props) {
-  const { isCompleted, isInProgress, isLevelDone, showPracticeAgain, onCtaPress } = createGardenHeroModel({
-    practiceState, isDailyCompleted, isLevelFullyLearned, onPress, onViewProgress, onPracticeAgain, onGoToPracticeHub,
+export function GardenHeroCard(props: Props) {
+  const { copy, practiceState = "not_started", practiceCompletedCount = 0, practiceTargetCount = 20 } = props;
+  const { onPress, onPracticeAgain } = props;
+  const model = createGardenHeroModel({
+    practiceState,
+    isDailyCompleted: props.isDailyCompleted,
+    isLevelFullyLearned: props.isLevelFullyLearned,
+    onPress,
+    onViewProgress: props.onViewProgress,
+    onPracticeAgain,
+    onGoToPracticeHub: props.onGoToPracticeHub,
   });
-  const unitLabel = (copy.home.unitLabel)
-    .replace("{current}", String(unitNumber))
-    .replace("{total}", String(unitCount));
-
-  const title = isLevelDone
-    ? copy.home.heroLevelDoneTitle
-    : isCompleted
-      ? copy.home.heroCompletedTitle
-      : copy.home.heroNotStarted;
-  const countLabel = `${practiceTargetCount} ${copy.home.wordCountSuffix}`;
-  const reward = isCompleted ? dailyXpEarned : dailyXpTarget;
+  const { isCompleted, isLevelDone, showPracticeAgain, onCtaPress } = model;
+  const text = createGardenHeroCopy({
+    copy, level: props.level, model,
+    unitNumber: props.unitNumber ?? 1,
+    unitCount: props.unitCount ?? 1,
+    practiceTargetCount,
+    dailyXpEarned: props.dailyXpEarned ?? 0,
+    dailyXpTarget: props.dailyXpTarget ?? 0,
+  });
   const completedCount = isCompleted ? practiceTargetCount : Math.min(practiceCompletedCount, practiceTargetCount);
-
-  const ctaLabel = isLevelDone
-    ? copy.home.heroGoToPracticeHubCta
-    : isCompleted
-      ? copy.home.heroCompletedCta
-      : isInProgress
-        ? copy.home.continuePractice
-        : copy.home.start;
   return (
     <View style={S.card}>
       {!isLevelDone && (
@@ -79,28 +60,18 @@ export function GardenHeroCard({
       )}
 
       <View style={S.body}>
-        <Text style={S.eyebrow}>
-          {isLevelDone
-            ? copy.home.promotionEyebrow
-            : isCompleted
-              ? (copy.home.heroCompletedEarned).replace("{xp}", String(dailyXpEarned))
-              : `${level} · ${unitLabel.toUpperCase()}`}
-        </Text>
-        <Text style={S.title}>{title}</Text>
-        <Text style={S.subtitle}>
-          {isLevelDone
-            ? copy.home.heroLevelDoneSubtitle
-            : `${countLabel} · +${reward} XP · 5 dk`}
-        </Text>
+        <Text style={S.eyebrow}>{text.eyebrow}</Text>
+        <Text style={S.title}>{text.title}</Text>
+        <Text style={S.subtitle}>{text.subtitle}</Text>
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={removeTrailingArrow(ctaLabel)}
+          accessibilityLabel={text.ctaLabel}
           style={({ pressed }) => [S.cta, pressed && S.pressed]}
           onPress={onCtaPress}
         >
           <Ionicons name={isCompleted || isLevelDone ? "arrow-forward" : "play"} size={16} color={C.ink} />
-          <Text numberOfLines={1} style={S.ctaText}>{removeTrailingArrow(ctaLabel)}</Text>
+          <Text numberOfLines={1} style={S.ctaText}>{text.ctaLabel}</Text>
         </Pressable>
 
         {showPracticeAgain && (

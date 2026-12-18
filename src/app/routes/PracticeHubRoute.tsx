@@ -1,7 +1,11 @@
 import { PracticeHubScreen } from "../../screens/PracticeHubScreen";
 import { MainRouteDependencies } from "../mainRoute.types";
 
-export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendingTopicCheckpoint, getNextCurriculumLesson, getTopicProgressSummaries, isExamAvailable, startPracticeSafe, startExamSafe, homeViewModel, handleTabPress, session, userProgress }: MainRouteDependencies) {
+export function PracticeHubRoute({
+  userData, copy, getQuestionsByLevel, getPendingTopicCheckpoint, getNextCurriculumLesson,
+  getTopicProgressSummaries, isExamAvailable, startPracticeSafe, startExamSafe, homeViewModel,
+  handleTabPress, session, userProgress,
+}: MainRouteDependencies) {
   const levelQuestions = getQuestionsByLevel(userData.level);
   const knownQuestionIds = Array.from(
     new Set([...(userData.solvedQuestionIds || []), ...(userData.rewardedQuestionIds || [])]),
@@ -41,7 +45,9 @@ export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendi
         remainingCount: sessionQuestionCount,
       } : null}
       onStartCurriculumPractice={reverseMode => startPracticeSafe(undefined, reverseMode)}
-      pendingCheckpoint={pendingCheckpoint ? { topicId: pendingCheckpoint.topicId, topicTitle: pendingCheckpoint.title, questionCount: 10 } : null}
+      pendingCheckpoint={pendingCheckpoint
+        ? { topicId: pendingCheckpoint.topicId, topicTitle: pendingCheckpoint.title, questionCount: 10 }
+        : null}
       onStartCheckpoint={topicId => session.startTopicCheckpoint(userData.level, topicId)}
       isExamAvailable={isExamAvailable(userData.level)}
       isExamPassed={(userData.passedLevelExams || []).includes(userData.level)}

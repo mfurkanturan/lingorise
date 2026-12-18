@@ -1,7 +1,10 @@
 import { ProfileScreen } from "../../screens/ProfileScreen";
 import { MainRouteDependencies } from "../mainRoute.types";
 
-export function ProfileRoute({ userData, copy, userProgress, setLocale, setLevelSwitcherOpen, onAccountPress, session, handleTabPress }: MainRouteDependencies) {
+export function ProfileRoute({
+  userData, copy, userProgress, setLocale, setLevelSwitcherOpen, onAccountPress, session,
+  handleTabPress,
+}: MainRouteDependencies) {
   return (
     <ProfileScreen
       copy={copy}

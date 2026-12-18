@@ -12,7 +12,10 @@ export const AVATARS = [
   { id: "heart", icon: "heart-outline" as const, label: "Sevgi" },
 ];
 
-/** Identical in both the guest and signed-in card states — extracted so it exists once (roadmap 18-srs-flow-hardening.md ARCH-003). */
+/**
+ * Identical in both the guest and signed-in card states — extracted so it
+ * exists once (roadmap 18-srs-flow-hardening.md ARCH-003).
+ */
 export function AvatarPicker({
   copy,
   avatarId,

@@ -32,6 +32,8 @@ export function ProfileSwitchDialog({ profileSwitch, copy }: { profileSwitch: Pr
   }
   return <AppDialog visible={stage === "error"} title={copy.profileErrorTitle} message={copy[FAILURE_COPY[profileSwitch.failure]]}
     primaryAction={{ label: copy.profileErrorRetry, onPress: profileSwitch.retry }}
-    secondaryAction={profileSwitch.hasAccount ? { label: copy.profileErrorSignOut, onPress: () => { void profileSwitch.signOutToGuest(); } } : undefined}
+    secondaryAction={profileSwitch.hasAccount
+      ? { label: copy.profileErrorSignOut, onPress: () => { void profileSwitch.signOutToGuest(); } }
+      : undefined}
     onRequestClose={() => {}} />;
 }

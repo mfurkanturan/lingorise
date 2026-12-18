@@ -3,7 +3,12 @@ import { UserData } from "../domain/models/user";
 import { decideMergeAction, RemoteStateUnknownError } from "../domain/sync/remoteSync";
 import { Clock, LocalProgressRepository, RemoteProgressRepository, TelemetryPort } from "./ports";
 
-export function createSynchronization(local: LocalProgressRepository, remote: RemoteProgressRepository, clock: Clock, telemetry: TelemetryPort) {
+export function createSynchronization(
+  local: LocalProgressRepository,
+  remote: RemoteProgressRepository,
+  clock: Clock,
+  telemetry: TelemetryPort,
+) {
   async function mergeAndSync(userId: string, data: UserData) {
     const decision = decideMergeAction(await remote.fetch(userId), data, clock.nowDate());
     if (decision.action === "unknown-remote-state") throw new RemoteStateUnknownError(decision.error);

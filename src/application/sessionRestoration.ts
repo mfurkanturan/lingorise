@@ -4,14 +4,16 @@ import { QuestionCatalogue } from "./catalogue";
 
 export function restoreSession(userData: UserData, catalogue: QuestionCatalogue) {
   const stored = userData.activeSession || null;
-  const restored = stored && (!stored.catalogVersion || stored.catalogVersion === catalogue.CONTENT_VERSION) ? stored : null;
+  const matchesCatalogue = !stored?.catalogVersion || stored.catalogVersion === catalogue.CONTENT_VERSION;
+  const restored = stored && matchesCatalogue ? stored : null;
   const questions = restored?.questionIds.map(id => catalogue.getQuestionById(id))
     .filter((question): question is MeaningMatchQuestion => question !== undefined)
     .map((question) => {
       const options = restored?.reversedOptions?.[question.id];
       if (!options || !options.includes(question.word) || question.mode === "PICK_THE_WORD") return question;
+      const wrongOptions = options.filter((option) => option !== question.word);
       return { ...question, mode: "PICK_THE_WORD" as const, word: question.meaning, prompt: question.meaning,
-        meaning: question.word, answer: question.word, options, wrongOptions: options.filter((option) => option !== question.word) };
+        meaning: question.word, answer: question.word, options, wrongOptions };
     }) || [];
   return { restored, questions, hasRestorableSession: questions.length > 0 && !!restored };
 }

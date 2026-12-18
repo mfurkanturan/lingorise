@@ -5,7 +5,9 @@ import {
 } from "../domain/models/editorialReview";
 import { auth, db } from "./firebase";
 
-export async function fetchEditorialReviewerProfile(uid = auth.currentUser?.uid): Promise<EditorialReviewerProfile | null> {
+export async function fetchEditorialReviewerProfile(
+  uid = auth.currentUser?.uid,
+): Promise<EditorialReviewerProfile | null> {
   if (!uid) return null;
   const snapshot = await getDoc(doc(db, "editorialReviewers", uid));
   return snapshot.exists() ? (snapshot.data() as EditorialReviewerProfile) : null;

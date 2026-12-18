@@ -33,9 +33,6 @@
     "src/app/routes/ProgressRoute.tsx": {
       "max-len:2": 1
     },
-    "src/application/account.ts": {
-      "max-len:2": 2
-    },
     "src/application/answerTransition.ts": {
       "complexity:2": 1,
       "max-len:2": 2,
@@ -49,12 +46,6 @@
     "src/application/cloudSync.ts": {
       "max-len:2": 1
     },
-    "src/application/consecutiveFailureReporter.ts": {
-      "max-len:2": 1
-    },
-    "src/application/contentQueries.ts": {
-      "max-len:2": 1
-    },
     "src/application/createApplication.ts": {
       "max-len:2": 7,
       "max-lines-per-function:2": 1
@@ -66,17 +57,8 @@
       "max-len:2": 5,
       "max-params:2": 3
     },
-    "src/application/localWritingRepository.ts": {
-      "max-len:2": 1
-    },
-    "src/application/ports.ts": {
-      "max-len:2": 1
-    },
     "src/application/profileCoordinator.ts": {
       "max-len:2": 2
-    },
-    "src/application/profileStorage.ts": {
-      "max-len:2": 1
     },
     "src/application/profileSwitch.ts": {
       "max-len:2": 2,
@@ -86,9 +68,6 @@
       "max-len:2": 4,
       "max-lines-per-function:2": 1,
       "max-params:2": 1
-    },
-    "src/application/progressLearningActions.ts": {
-      "max-len:2": 1
     },
     "src/application/progressPersistence.ts": {
       "max-params:2": 1
@@ -100,15 +79,6 @@
     "src/application/progressProfiles.ts": {
       "complexity:2": 1,
       "max-lines-per-function:2": 1
-    },
-    "src/application/sessionCommands.ts": {
-      "max-len:2": 2
-    },
-    "src/application/sessionRestoration.ts": {
-      "max-len:2": 2
-    },
-    "src/application/synchronization.ts": {
-      "max-len:2": 1
     },
     "src/components/AnswerOption.tsx": {
       "complexity:2": 1,
@@ -336,23 +306,8 @@
       "max-len:2": 1,
       "max-lines-per-function:2": 1
     },
-    "src/infrastructure/catalogueService.ts": {
-      "max-len:2": 1
-    },
-    "src/infrastructure/createDependencies.ts": {
-      "max-len:2": 1
-    },
-    "src/infrastructure/editorialReviewService.ts": {
-      "max-len:2": 1
-    },
     "src/infrastructure/firestore.ts": {
       "complexity:2": 1,
-      "max-len:2": 2
-    },
-    "src/infrastructure/speechService.ts": {
-      "max-len:2": 1
-    },
-    "src/infrastructure/storage.ts": {
       "max-len:2": 2
     },
     "src/screens/AuthScreenBody.tsx": {

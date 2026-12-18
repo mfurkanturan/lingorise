@@ -43,7 +43,11 @@ export const speechService = {
           if (request !== speechRequest) return;
           if (selected) {
             selectedVoices.delete(language);
-            try { speakWithVoice(); } catch (fallbackError) { options?.onError?.(fallbackError instanceof Error ? fallbackError : new Error(String(fallbackError))); }
+            try {
+              speakWithVoice();
+            } catch (fallbackError) {
+              options?.onError?.(fallbackError instanceof Error ? fallbackError : new Error(String(fallbackError)));
+            }
           } else {
             options?.onError?.(new Error(String(err)));
           }

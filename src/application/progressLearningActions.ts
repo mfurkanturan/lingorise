@@ -78,5 +78,12 @@ export function createProgressLearningActions(updateAndPersist: UpdateAndPersist
     });
   };
 
-  return { completeOnboarding, markLevelExamPassed, recordTopicAssessment, recordProductionAttempt, recordProductionResponse, bookmarkQuestion };
+  return {
+    completeOnboarding,
+    markLevelExamPassed,
+    recordTopicAssessment,
+    recordProductionAttempt,
+    recordProductionResponse,
+    bookmarkQuestion,
+  };
 }

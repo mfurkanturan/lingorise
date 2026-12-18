@@ -27,7 +27,8 @@ export function createDependencies(): ApplicationDependencies {
     return mapAccount(user);
   }
   return {
-    local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData, saveWritingAttempt: local.saveWritingAttempt,
+    local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData,
+      saveWritingAttempt: local.saveWritingAttempt,
       loadProfile: local.loadProfile, saveProfile: local.saveProfile, backupLegacyProfile: local.backupLegacyProfile,
       removeProfile: local.removeProfile,
       readUnassignedLegacyProfile: local.readUnassignedLegacyProfile, resolveLegacyProfile: local.resolveLegacyProfile,

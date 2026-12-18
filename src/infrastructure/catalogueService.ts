@@ -61,7 +61,8 @@ async function fetchPublishedCatalogue(level: LevelCode): Promise<CatalogueResul
   const activeVersion = (meta.data() as ContentMeta | undefined)?.activeVersion;
   if (!activeVersion) throw new Error("Published content version not found");
   const versionSnap = await withTimeout(getDoc(doc(db, "contentVersions", activeVersion)), REMOTE_FETCH_TIMEOUT_MS);
-  const versionData = versionSnap.data() as { integrity?: ReturnType<typeof createCatalogueIntegritySnapshot> } | undefined;
+  type VersionData = { integrity?: ReturnType<typeof createCatalogueIntegritySnapshot> };
+  const versionData = versionSnap.data() as VersionData | undefined;
   if (!versionData?.integrity) throw new Error("Published content integrity metadata not found");
 
   // A single-field query keeps the first launch independent of composite

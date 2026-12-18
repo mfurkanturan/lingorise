@@ -9,7 +9,10 @@ const LEGACY_STORAGE_KEY = "@lingorise_user_data_v1";
 /** Pre-rebrand key (app was named LingoRise); kept only so existing installs migrate forward. */
 const LEGACY_RENAME_STORAGE_KEY = "@lingorise_user_data_v2";
 const profileStorage = createProfileStorage(AsyncStorage, Date.now);
-export const { loadProfile, saveProfile, removeProfile, backupLegacyProfile, readUnassignedLegacyProfile, resolveLegacyProfile, loadPending, savePending, clearPending } = profileStorage;
+export const {
+  loadProfile, saveProfile, removeProfile, backupLegacyProfile, readUnassignedLegacyProfile, resolveLegacyProfile,
+  loadPending, savePending, clearPending,
+} = profileStorage;
 const writingRepository = createLocalWritingRepository(AsyncStorage);
 export const saveWritingAttempt = writingRepository.save;
 export const flushWritingAttempts = writingRepository.flush;
@@ -65,7 +68,10 @@ export async function loadUserData(): Promise<UserData> {
   }
 }
 
-/** Returns false on failure instead of swallowing it, so callers can surface a signal to the user on repeated failures. */
+/**
+ * Returns false on failure instead of swallowing it, so callers can surface a
+ * signal to the user on repeated failures.
+ */
 export async function saveUserData(data: UserData): Promise<boolean> {
   try {
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));

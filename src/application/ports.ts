@@ -28,7 +28,10 @@ export interface LocalProgressRepository {
   load(): Promise<UserData>;
   save(data: UserData): Promise<boolean>;
   clear(): Promise<{ success: boolean; data: UserData }>;
-  saveWritingAttempt?(attempt: { questionId: string; response: string; createdAt: number }, profile?: string): Promise<boolean>;
+  saveWritingAttempt?(
+    attempt: { questionId: string; response: string; createdAt: number },
+    profile?: string,
+  ): Promise<boolean>;
   loadProfile?(profile: string): Promise<UserData | null>;
   saveProfile?(profile: string, data: UserData): Promise<void>;
   removeProfile?(profile: string): Promise<void>;

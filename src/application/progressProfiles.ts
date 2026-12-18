@@ -122,6 +122,8 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     enqueueWrite,
     beginTransition,
     activate,
+    /** Gives data without a counter source one of its own for the active profile. */
+    withCounterSource: (data: UserData) => data.counterSource || !activeProfile ? data : { ...data, counterSource: newCounterSource(activeProfile) },
     clear,
     settle,
     refresh,

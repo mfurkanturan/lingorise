@@ -10,7 +10,11 @@ export function createDataManagement(local: LocalProgressRepository, backup: Bac
     async importUserDataJSON(json: string) {
       try {
         const parsed = JSON.parse(json);
-        await local.save(parsed.data || parsed);
+        // The backup's counter source belongs to the installation that made it.
+        // Restored here, this copy counts under a source of its own, so XP
+        // earned on both devices still adds up; the per-source totals stay.
+        const { counterSource: _counterSource, ...data } = parsed.data || parsed;
+        await local.save(data);
         return await local.load();
       } catch {
         throw new Error("Geçersiz yedekleme dosyası formatı.");

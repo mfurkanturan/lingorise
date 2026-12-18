@@ -12,12 +12,6 @@
       "name": "validateProduction",
       "rationale": "Applies related production-response validations and aggregates editorial findings in one pure domain rule.",
       "followUp": "Separate a validation family when its publication policy changes independently; retain finding parity tests."
-    },
-    {
-      "file": "src/screens/AuthScreenBody.tsx",
-      "name": "AuthScreenBody",
-      "rationale": "Renders the authentication form's related field, mode, verification, and error states as one screen body.",
-      "followUp": "Extract a focused field group when its layout or accessibility behavior changes independently."
     }
   ]
 }

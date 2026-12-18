@@ -93,7 +93,8 @@ async function main() {
     printBacklog(JSON.parse(fs.readFileSync(baselinePath, "utf8")).entries);
     return;
   }
-  const eslint = new ESLint();
+  // Files outside the lint scope (eslint.config.mjs ignores) are skipped silently.
+  const eslint = new ESLint({ warnIgnored: false });
   const targets = onlyFiles ?? ["src/**/*.{ts,tsx}", "tests/**/*.ts", "scripts/**/*.{ts,mjs}"];
   const results = await eslint.lintFiles(targets);
   const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));

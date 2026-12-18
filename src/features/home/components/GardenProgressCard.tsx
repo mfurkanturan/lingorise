@@ -33,7 +33,7 @@ export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 
     {
       id: "tile_vocab",
       icon: "albums-outline",
-      title: copy.home?.vocabulary ? copy.home.vocabulary.split(" ")[0] : "Kelime",
+      title: copy.home.vocabularyShort,
       tag: vocabTag,
       tint: C.attentionSoft,
     },

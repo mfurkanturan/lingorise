@@ -17,6 +17,7 @@ import { RemoteUserDataResult } from "../domain/sync/remoteSync";
 import { normalizeUserData } from "../domain/user/normalization";
 import { db } from "./firebase";
 
+import { nowDate } from "../utils/clock";
 import { logger } from "../utils/logger";
 import { withRetry } from "./errorReporter";
 
@@ -165,7 +166,7 @@ export async function syncUserData(userId: string, data: UserData): Promise<User
     return await withRetry(() => runTransaction(db, async transaction => {
       const ref = doc(db, "users", userId);
       const snap = await transaction.get(ref);
-      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), new Date())
+      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), nowDate())
         : data;
       // An in-progress practice belongs to this device and profile. Do not
       // write it into the account document during ordinary synchronization.

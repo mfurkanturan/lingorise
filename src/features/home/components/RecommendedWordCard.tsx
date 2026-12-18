@@ -39,9 +39,7 @@ export function RecommendedWordCard({ copy, recommendedWord, onPress }: Props) {
     <View style={S.section}>
       <View style={S.headerRow}>
         <Text style={S.header}>
-          {copy.home?.recommendedHeader === "GÜNÜN KELİMESİ"
-            ? "Günün Kelimesi"
-            : copy.home.recommendedHeader}
+          {copy.home.recommendedTitle}
         </Text>
       </View>
 
@@ -58,7 +56,7 @@ export function RecommendedWordCard({ copy, recommendedWord, onPress }: Props) {
 
         <View style={S.wordCopy}>
           <Text style={S.eyebrow}>
-            {recommendedWord.level} · {copy.home?.vocabulary ? copy.home.vocabulary.split(" ")[0].toUpperCase() : "KELİME"}
+            {recommendedWord.level} · {copy.home.vocabularyEyebrow}
           </Text>
           <View style={S.wordLine}>
             <Text numberOfLines={1} style={S.word}>{recommendedWord.word}</Text>

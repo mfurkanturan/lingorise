@@ -20,7 +20,7 @@ export function ProfileScreen({
   reduceMotion = false,
   reminderHour, onReminderHourChange,
   notificationsEnabled = true,
-  displayName = "Lingterra Bahçıvanı",
+  displayName,
   avatarId = "sprig",
   onSoundToggle,
   onReduceMotionToggle,

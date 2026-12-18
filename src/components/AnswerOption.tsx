@@ -11,11 +11,11 @@ type Props = {
   isCorrectOption?: boolean;
   disabled?: boolean;
   reduceMotion?: boolean;
-  selectedSuffix?: string;
-  correctSuffix?: string;
-  wrongSuffix?: string;
-  revealedSuffix?: string;
-  accessibilityHint?: string;
+  selectedSuffix: string;
+  correctSuffix: string;
+  wrongSuffix: string;
+  revealedSuffix: string;
+  accessibilityHint: string;
   onPress: () => void;
 };
 
@@ -30,10 +30,10 @@ function optionState(selected: boolean, submitted: boolean, isCorrectOption: boo
 function a11yLabelFor(state: OptionState, props: Props): string {
   const suffixes: Record<OptionState, string> = {
     idle: "",
-    selected: props.selectedSuffix ?? ", seçildi",
-    correct: props.correctSuffix ?? ", doğru cevap",
-    wrong: props.wrongSuffix ?? ", yanlış seçim",
-    revealed: props.revealedSuffix ?? ", doğru karşılık bu seçenekti",
+    selected: props.selectedSuffix,
+    correct: props.correctSuffix,
+    wrong: props.wrongSuffix,
+    revealed: props.revealedSuffix,
     muted: "",
   };
   return `${props.label}${suffixes[state]}`;
@@ -62,7 +62,7 @@ function OptionIndicator({ state }: { state: OptionState }) {
 
 export function AnswerOption(props: Props) {
   const { label, selected, submitted = false, isCorrectOption = false, disabled = false, onPress } = props;
-  const { reduceMotion = false, accessibilityHint = "Cevap seçeneği" } = props;
+  const { reduceMotion = false, accessibilityHint } = props;
   const state = optionState(selected, submitted, isCorrectOption);
   const selectScale = useSelectBounce(selected, submitted, reduceMotion);
 

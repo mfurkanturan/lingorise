@@ -49,7 +49,7 @@ export function useAccountManagementActions({
       if (onLoggedOut) onLoggedOut();
     } catch (e) {
       console.warn("Logout error", e);
-      Alert.alert("Çıkış yapılamadı", "İlerlemen henüz güvenle kaydedilemedi. Bağlantını ve cihazındaki alanı kontrol edip tekrar dene.");
+      Alert.alert(copy.profile.logoutFailedTitle, copy.profile.logoutFailedMessage);
     } finally {
       setBusy(false);
     }
@@ -64,7 +64,7 @@ export function useAccountManagementActions({
       );
       setTimeout(() => setNotice(null), 4000);
     } catch (e) {
-      Alert.alert("Hata", errorDetail(e, "message") || "Doğrulama e-postası gönderilemedi.");
+      Alert.alert(copy.profile.errorTitle, errorDetail(e, "message") || copy.profile.verificationSendFailed);
     } finally {
       setBusy(false);
     }
@@ -80,7 +80,7 @@ export function useAccountManagementActions({
       );
       setTimeout(() => setNotice(null), 4000);
     } catch (e) {
-      Alert.alert("Hata", errorDetail(e, "message") || "Şifre sıfırlama e-postası gönderilemedi.");
+      Alert.alert(copy.profile.errorTitle, errorDetail(e, "message") || copy.profile.resetPasswordSendFailed);
     } finally {
       setBusy(false);
     }

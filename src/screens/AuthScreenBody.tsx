@@ -18,7 +18,7 @@ export function AuthScreenBody(props: AuthScreenBodyProps) {
       <AuthResetSentPanel
         title={copy.auth.resetEmailSentSuccess}
         subtitle={copy.auth.forgotPasswordSubtitle}
-        backToLoginLabel="Giriş ekranına dön"
+        backToLoginLabel={copy.auth.backToLogin}
         onBackToLogin={() => {
           setResetSent(false);
           setMode("login");

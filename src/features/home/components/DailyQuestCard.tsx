@@ -83,7 +83,7 @@ export function DailyQuestCard({ copy, dailyQuests, onHistoryPress }: Props) {
             <View style={S.allDoneNote}>
               <Ionicons name="checkmark-done" size={15} color={C.primary} />
               <Text style={S.allDoneText}>
-                Bugünün tüm görevleri tamamlandı! Yarın yeni görevler burada.
+                {copy.home.questAllDone}
               </Text>
             </View>
           )}

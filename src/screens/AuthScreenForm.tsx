@@ -27,7 +27,7 @@ function switchText(props: AuthScreenBodyProps) {
   const { copy, mode } = props;
   if (mode === "register") return { lead: copy.auth.switchHasAccount, link: copy.auth.switchHasAccountLink };
   if (mode === "login") return { lead: copy.auth.switchNoAccount, link: copy.auth.switchNoAccountLink };
-  return { lead: "Giriş ekranına dönmek için ", link: "Giriş yap" };
+  return { lead: copy.auth.switchForgotLead, link: copy.auth.switchForgotLink };
 }
 
 /** Name (register only), email and password (not in forgot mode) inputs. */
@@ -146,7 +146,7 @@ export function AuthFormActions(props: AuthScreenBodyProps) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          mode === "register" ? "Zaten hesabın var mı? Giriş yap" : "Hesabın yok mu? Kayıt ol"
+          mode === "register" ? copy.auth.switchToLoginA11y : copy.auth.switchToRegisterA11y
         }
         onPress={() => {
           setMode(mode === "register" ? "login" : "register");

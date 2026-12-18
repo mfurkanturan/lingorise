@@ -3,7 +3,8 @@ import { BackupSharePort, Clock, LocalProgressRepository } from "./ports";
 export const BACKUP_VERSION = "2.2.0";
 export function createDataManagement(local: LocalProgressRepository, backup: BackupSharePort, clock: Clock) {
   async function exportUserDataJSON() {
-    return JSON.stringify({ version: BACKUP_VERSION, exportedAt: new Date(clock.wallNow()).toISOString(), data: await local.load() }, null, 2);
+    const exportedAt = new Date(clock.wallNow()).toISOString();
+    return JSON.stringify({ version: BACKUP_VERSION, exportedAt, data: await local.load() }, null, 2);
   }
   return {
     exportUserDataJSON,

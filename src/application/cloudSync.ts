@@ -9,7 +9,11 @@ import { ApplicationDependencies } from "./ports";
  * Only the newest snapshot per account is kept: each upload is the full
  * profile, so an older one waiting behind it would add nothing.
  */
-export function createCloudSync(deps: ApplicationDependencies, noteOutcome: (succeeded: boolean) => void, onAccountClosed: (uid: string) => void) {
+export function createCloudSync(
+  deps: ApplicationDependencies,
+  noteOutcome: (succeeded: boolean) => void,
+  onAccountClosed: (uid: string) => void,
+) {
   let latest: { uid: string; data: UserData } | null = null;
   let running: Promise<void> | null = null;
   const isDeleted = async (uid: string) => (await deps.remote.fetch(uid)).status === "deleted";

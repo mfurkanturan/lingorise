@@ -4,21 +4,12 @@
     "src/application/answerTransition.ts": {
       "max-params:2": 1
     },
-    "src/application/cloudSync.ts": {
-      "max-len:2": 1
-    },
     "src/application/createApplication.ts": {
       "max-len:2": 7,
       "max-lines-per-function:2": 1
     },
-    "src/application/dataManagement.ts": {
-      "max-len:2": 1
-    },
     "src/application/learningCatalogue.ts": {
       "max-params:2": 3
-    },
-    "src/application/profileSwitch.ts": {
-      "max-len:2": 1
     },
     "src/application/progressController.ts": {
       "max-len:2": 4,
@@ -31,10 +22,6 @@
     "src/application/progressProfiles.ts": {
       "complexity:2": 1,
       "max-lines-per-function:2": 1
-    },
-    "src/infrastructure/firestore.ts": {
-      "complexity:2": 1,
-      "max-len:2": 2
     }
   }
 }

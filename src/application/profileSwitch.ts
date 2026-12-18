@@ -33,7 +33,10 @@ function createStateStore(initial: ProfileSwitchState) {
   const listeners = new Set<() => void>();
   return {
     get: () => state,
-    update(patch: Partial<ProfileSwitchState>) { state = { ...state, ...patch }; listeners.forEach(listener => listener()); },
+    update(patch: Partial<ProfileSwitchState>) {
+      state = { ...state, ...patch };
+      listeners.forEach(listener => listener());
+    },
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   };
 }

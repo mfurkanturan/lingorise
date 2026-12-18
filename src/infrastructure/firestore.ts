@@ -168,11 +168,17 @@ export async function syncUserData(userId: string, data: UserData): Promise<User
     return await withRetry(() => runTransaction(db, async transaction => {
       const ref = doc(db, "users", userId);
       const snap = await transaction.get(ref);
-      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), nowDate())
+      const stored = snap.exists()
+        ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), nowDate())
         : data;
       // An in-progress practice belongs to this device and profile. Do not
       // write it into the account document during ordinary synchronization.
-      const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, counterSource: _counterSource, ...accountData } = stored;
+      const {
+        activeSession: _activeSession,
+        lastCompletedWord: _lastCompletedWord,
+        counterSource: _counterSource,
+        ...accountData
+      } = stored;
       // Every word gets stamped with the server's clock, not this device's,
       // so the next merge can resolve a tie without trusting either device's
       // idea of what time it is.
@@ -223,6 +229,37 @@ export async function syncUserProgress(userId: string, data: UserData): Promise<
   }
 }
 
+/** Which word the record belongs to, and how far the learner has got with it. */
+function itemIdentityFields(question: MeaningMatchQuestion, local: LearningItemProgress | undefined) {
+  return {
+    itemId: question.id,
+    contentVersion: question.contentVersion || "v1",
+    level: question.level,
+    unitId: question.unitId || `${question.level.toLowerCase()}-u01`,
+    status: local?.status || "learning",
+  };
+}
+
+/** Answer counts; without a local record the server counts this answer itself. */
+function itemCounterFields(local: LearningItemProgress | undefined, isCorrect: boolean) {
+  return {
+    attempts: local?.attempts ?? increment(1),
+    correctCount: local?.correctCount ?? increment(isCorrect ? 1 : 0),
+    wrongCount: local?.wrongCount ?? increment(isCorrect ? 0 : 1),
+  };
+}
+
+/** The spaced-repetition schedule, mirrored from the local recall record. */
+function itemScheduleFields(local: LearningItemProgress | undefined) {
+  return {
+    repetitions: local?.repetitions ?? 0,
+    distinctCorrectDays: local?.distinctCorrectDays ?? 0,
+    intervalDays: local?.intervalDays ?? 0,
+    easeFactor: local?.easeFactor ?? null,
+    nextReviewAt: local?.nextReviewAt ?? null,
+  };
+}
+
 /** Writes a per-word learning record. Content remains immutable under /items. */
 export async function syncLearningItemProgress(
   userId: string,
@@ -236,19 +273,9 @@ export async function syncLearningItemProgress(
 
   try {
     await setDoc(doc(db, "users", userId, "items", question.id), {
-      itemId: question.id,
-      contentVersion: question.contentVersion || "v1",
-      level: question.level,
-      unitId: question.unitId || `${question.level.toLowerCase()}-u01`,
-      status: local?.status || "learning",
-      attempts: local?.attempts ?? increment(1),
-      correctCount: local?.correctCount ?? increment(isCorrect ? 1 : 0),
-      wrongCount: local?.wrongCount ?? increment(isCorrect ? 0 : 1),
-      repetitions: local?.repetitions ?? 0,
-      distinctCorrectDays: local?.distinctCorrectDays ?? 0,
-      intervalDays: local?.intervalDays ?? 0,
-      easeFactor: local?.easeFactor ?? null,
-      nextReviewAt: local?.nextReviewAt ?? null,
+      ...itemIdentityFields(question, local),
+      ...itemCounterFields(local, isCorrect),
+      ...itemScheduleFields(local),
       lastAnsweredAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     }, { merge: true });

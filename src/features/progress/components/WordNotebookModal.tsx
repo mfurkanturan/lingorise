@@ -17,6 +17,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LevelCode, MeaningMatchQuestion } from "../../../domain/models/content";
 
 import { Copy } from "../../../i18n/en";
+import { filterNotebookWords, NOTEBOOK_STATUSES, NotebookStatus } from "../notebookFilter";
 
 interface Props {
   copy: Copy;
@@ -34,6 +35,36 @@ interface Props {
 }
 
 const LEVELS: (LevelCode | "ALL")[] = ["ALL", "A1", "A2", "B1", "B2", "C1", "C2"];
+
+function NotebookFilters({ copy, level, status, onLevel, onStatus }: {
+  copy: Copy; level: LevelCode | "ALL"; status: NotebookStatus;
+  onLevel: (level: LevelCode | "ALL") => void; onStatus: (status: NotebookStatus) => void;
+}) {
+  return (
+    <>
+      <View style={S.levelFilters}>
+        {LEVELS.map((lvl) => {
+          const isSel = level === lvl;
+          return (
+            <Pressable key={lvl} style={[S.filterChip, isSel && S.filterChipActive]} onPress={() => onLevel(lvl)}>
+              <Text style={[S.filterChipTxt, isSel && S.filterChipTxtActive]}>
+                {lvl === "ALL" ? copy.progress.allWords : lvl}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={S.levelFilters}>
+        {NOTEBOOK_STATUSES.map(key => (
+          <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: status === key }}
+            onPress={() => onStatus(key)} style={[S.filterChip, status === key && S.filterChipActive]}>
+            <Text style={[S.filterChipTxt, status === key && S.filterChipTxtActive]}>{copy.progress[key]}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+}
 
 function NotebookWordCard({ item, copy, learned, onSpeak, onSlow, onPractice }: {
   item: MeaningMatchQuestion; copy: Copy; learned: boolean;
@@ -92,24 +123,10 @@ export function WordNotebookModal({
   const [query, setQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LevelCode | "ALL">("ALL");
 
-  const [status, setStatus] = useState<"allWords" | "statusLearned" | "mistakes" | "dueWords">("allWords");
+  const [status, setStatus] = useState<NotebookStatus>("allWords");
   const learnedIds = new Set(solvedQuestionIds);
-  const now = Date.now();
-  const filtered = allQuestions.filter((q) => {
-    const word = (q.word || q.prompt || "").toLowerCase();
-    const meaning = (q.meaning || q.answer || "").toLowerCase();
-    const searchMatch =
-      !query.trim() ||
-      word.includes(query.toLowerCase().trim()) ||
-      meaning.includes(query.toLowerCase().trim());
-    const levelMatch =
-      selectedLevel === "ALL" || q.level === selectedLevel;
-    const item = learningProgress?.[q.id];
-    const statusMatch = status === "allWords" ||
-      (status === "statusLearned" && learnedIds.has(q.id)) ||
-      (status === "mistakes" && !!item && item.wrongCount > 0 && item.repetitions === 0) ||
-      (status === "dueWords" && !!item && item.attempts > 0 && item.nextReviewAt > 0 && item.nextReviewAt <= now);
-    return searchMatch && levelMatch && statusMatch;
+  const filtered = filterNotebookWords(allQuestions, {
+    query, level: selectedLevel, status, learnedIds, learningProgress, now: Date.now(),
   });
 
   const handleSpeak = (q: MeaningMatchQuestion) => {
@@ -159,32 +176,8 @@ export function WordNotebookModal({
             )}
           </View>
 
-          {/* Level Filter Chips */}
-          <View style={S.levelFilters}>
-            {LEVELS.map((lvl) => {
-              const isSel = selectedLevel === lvl;
-              return (
-                <Pressable
-                  key={lvl}
-                  style={[S.filterChip, isSel && S.filterChipActive]}
-                  onPress={() => setSelectedLevel(lvl)}
-                >
-                  <Text style={[S.filterChipTxt, isSel && S.filterChipTxtActive]}>
-                    {lvl === "ALL" ? copy.progress.allWords : lvl}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          <View style={S.levelFilters}>
-            {(["allWords", "statusLearned", "mistakes", "dueWords"] as const).map(key => (
-              <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: status === key }}
-                onPress={() => setStatus(key)} style={[S.filterChip, status === key && S.filterChipActive]}>
-                <Text style={[S.filterChipTxt, status === key && S.filterChipTxtActive]}>{copy.progress[key]}</Text>
-              </Pressable>
-            ))}
-          </View>
+          <NotebookFilters copy={copy} level={selectedLevel} status={status}
+            onLevel={setSelectedLevel} onStatus={setStatus} />
           {status !== "allWords" && filtered.length > 0 && onPracticeGroup && (
             <Pressable style={S.practiceWordBtn} accessibilityRole="button" onPress={() => {
               onClose();

@@ -2,12 +2,6 @@
   "version": 1,
   "entries": [
     {
-      "file": "src/application/catalogue.ts",
-      "name": "createQuestionCatalogue",
-      "rationale": "Coordinates remote, cache, and bundled catalogue precedence with integrity checks, enrichment, timeout handling, and instance-local catalogue state.",
-      "followUp": "Split source loading from catalogue assembly when a new source or integrity rule is introduced; preserve precedence with catalogue behavior tests."
-    },
-    {
       "file": "src/domain/editorial/fields/production.ts",
       "name": "validateProduction",
       "rationale": "Applies related production-response validations and aggregates editorial findings in one pure domain rule.",

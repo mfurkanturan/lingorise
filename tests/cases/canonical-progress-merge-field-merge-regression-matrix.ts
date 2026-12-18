@@ -82,7 +82,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   // call `mergeAndSyncUserData()` makes in production (AppBootstrap only rolls the local side over for
   // its own daily-scoped fields; `mergeUserData` itself independently normalizes each side's `streak`
   // against the real clock, so no manual pre-processing step is needed here for this to be accurate).
-  const authoritativeMergedData = mergeUserData(device2LocalPreMerge, device1RemoteDoc);
+  const authoritativeMergedData = mergeUserData(device2LocalPreMerge, device1RemoteDoc, new Date());
 
   assert(
     Object.keys(authoritativeMergedData.learningProgress || {}).length === 3,
@@ -128,7 +128,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     level: "A1",
     lastActiveDate: "2026-08-26",
   });
-  const mergedAfterFailedSyncThenRestart = mergeUserData(passedExamLocallyOnly, staleRemoteAfterFailedSync);
+  const mergedAfterFailedSyncThenRestart = mergeUserData(passedExamLocallyOnly, staleRemoteAfterFailedSync, new Date());
   assert(
     mergedAfterFailedSyncThenRestart.passedLevelExams.includes("A1"),
     "cold start after failed cloud sync preserves passed level exam progress (the historical DATA-QA-002 / RELEASE-QA-001 defect, reproduced and fixed)"
@@ -145,15 +145,15 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   // passedLevelExams — local only / remote only / both
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A1"] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: [] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: [] }), new Date()
   ).passedLevelExams.length === 1, "passedLevelExams: local-only pass survives the merge");
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: [] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A1"] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A1"] }), new Date()
   ).passedLevelExams.length === 1, "passedLevelExams: remote-only pass survives the merge");
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A1"] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A2"] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, passedLevelExams: ["A2"] }), new Date()
   ).passedLevelExams.sort().join(",") === "A1,A2", "passedLevelExams: distinct passes on both devices are unioned, neither is lost");
 
   // dailyQuests — same-day richer-progress-per-id merge
@@ -168,7 +168,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     ];
     const mergedQuests = mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, dailyQuests: localQuests }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, dailyQuests: remoteQuests })
+      normalizeUserData({ ...DEFAULT_USER_DATA, dailyQuests: remoteQuests }), new Date()
     ).dailyQuests;
     const practiceQuest = mergedQuests.find((q) => q.id === DAILY_QUEST_PRACTICE_ID)!;
     const reviewQuest = mergedQuests.find((q) => q.id === DAILY_QUEST_REVIEW_ID)!;
@@ -182,7 +182,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     const remoteHistory: QuestHistoryEntry[] = [{ date: "2026-08-24", questId: DAILY_QUEST_PRACTICE_ID, completedAt: "2026-08-24T10:00:00Z" }];
     const mergedHistory = mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, questHistory: localHistory }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, questHistory: remoteHistory })
+      normalizeUserData({ ...DEFAULT_USER_DATA, questHistory: remoteHistory }), new Date()
     ).questHistory;
     assert(mergedHistory.length === 2, "questHistory: distinct-day entries from both devices are unioned, neither is discarded");
   }
@@ -190,7 +190,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   // celebratedLevels — UNION_SET
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, celebratedLevels: ["A1"] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, celebratedLevels: ["A2"] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, celebratedLevels: ["A2"] }), new Date()
   ).celebratedLevels.sort().join(",") === "A1,A2", "celebratedLevels: a celebration on either device is never un-celebrated by a merge");
 
   // practiceHistory — same-day richer-counts merge, distinct days unioned
@@ -202,7 +202,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     ];
     const mergedHistory = mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, practiceHistory: localHistory }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, practiceHistory: remoteHistory })
+      normalizeUserData({ ...DEFAULT_USER_DATA, practiceHistory: remoteHistory }), new Date()
     ).practiceHistory;
     assert(mergedHistory.length === 2, "practiceHistory: distinct days are unioned, not deduplicated away");
     const day25 = mergedHistory.find((e) => e.date === "2026-08-25")!;
@@ -212,13 +212,13 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   // dailyReviewXpIds — same-day union (prevents double-XP on either device for a word already rewarded today)
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-apple"] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-banana"] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-banana"] }), new Date()
   ).dailyReviewXpIds.sort().join(",") === "q-apple,q-banana", "dailyReviewXpIds: today's paid-out review ids from both devices are unioned");
 
   // favoriteWordIds — UNION_STRING_ARRAY (bookmarking is additive; a merge must never lose a bookmark from either device)
   assert(mergeUserData(
     normalizeUserData({ ...DEFAULT_USER_DATA, favoriteWordIds: ["q-apple"] }),
-    normalizeUserData({ ...DEFAULT_USER_DATA, favoriteWordIds: ["q-banana"] })
+    normalizeUserData({ ...DEFAULT_USER_DATA, favoriteWordIds: ["q-banana"] }), new Date()
   ).favoriteWordIds.sort().join(",") === "q-apple,q-banana", "favoriteWordIds: bookmarks from both devices are unioned, neither device's bookmark is lost");
 
   // --- Day-boundary safety for daily-scoped fields (dailyQuests / dailyReviewXpIds) ---
@@ -239,7 +239,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     ];
     const merged = mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-26", dailyQuests: todaysFreshLocalQuests, dailyReviewXpIds: [] }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyQuests: yesterdaysRemoteQuests, dailyReviewXpIds: ["q-apple"] })
+      normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyQuests: yesterdaysRemoteQuests, dailyReviewXpIds: ["q-apple"] }), new Date()
     );
     assert(
       merged.dailyQuests.every((q) => q.completed === false),
@@ -256,7 +256,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   assert(
     mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-apple"] }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-banana"] })
+      normalizeUserData({ ...DEFAULT_USER_DATA, lastActiveDate: "2026-08-25", dailyReviewXpIds: ["q-banana"] }), new Date()
     ).dailyReviewXpIds.length === 2,
     "same-day dailyReviewXpIds still union normally — the day-boundary guard only changes cross-day behavior"
   );
@@ -265,7 +265,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   assert(
     Object.keys(mergeUserData(
       normalizeUserData({ ...DEFAULT_USER_DATA, learningProgress: { "q-x": word1 } }),
-      normalizeUserData({ ...DEFAULT_USER_DATA, learningProgress: { "q-y": word2 } })
+      normalizeUserData({ ...DEFAULT_USER_DATA, learningProgress: { "q-y": word2 } }), new Date()
     ).learningProgress).length === 2,
     "learningProgress: per-word records from both devices are merged without loss [RICHER_RECORD]"
   );
@@ -273,7 +273,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   // Idempotency / convergence: merging a state with itself must not mutate it further.
   {
     const state = authoritativeMergedData;
-    const reapplied = mergeUserData(state, state);
+    const reapplied = mergeUserData(state, state, new Date());
     assert(reapplied.xp === state.xp, "Idempotency: re-merging an already-merged state does not change XP");
     assert(reapplied.passedLevelExams.length === state.passedLevelExams.length, "Idempotency: re-merging an already-merged state does not change passedLevelExams");
     assert(reapplied.dailyQuests.length === state.dailyQuests.length, "Idempotency: re-merging an already-merged state does not change the daily quest count");
@@ -284,8 +284,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   {
     const deviceA = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 10, passedLevelExams: ["A1"], solvedQuestionIds: ["q-a"] });
     const deviceB = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 20, passedLevelExams: ["A2"], solvedQuestionIds: ["q-b"] });
-    const aToB = mergeUserData(deviceB, deviceA); // Device B pulls down Device A's cloud state
-    const backToA = mergeUserData(deviceA, aToB); // Device A's next cold start pulls down the now-merged cloud state
+    const aToB = mergeUserData(deviceB, deviceA, new Date()); // Device B pulls down Device A's cloud state
+    const backToA = mergeUserData(deviceA, aToB, new Date()); // Device A's next cold start pulls down the now-merged cloud state
     assert(backToA.xp === 20, "A -> B -> A: the higher XP survives the full round trip");
     assert(backToA.passedLevelExams.sort().join(",") === "A1,A2", "A -> B -> A: exam passes from both original devices survive the full round trip");
     assert(backToA.solvedQuestionIds.sort().join(",") === "q-a,q-b", "A -> B -> A: solved words from both original devices survive the full round trip");
@@ -297,7 +297,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     const staleSnapshotLongAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
     const freshLocal = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 500, streak: 30, lastActiveDate: staleSnapshotToday, passedLevelExams: ["A1", "A2", "B1"] });
     const staleRemote = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 10, streak: 1, lastActiveDate: staleSnapshotLongAgo, passedLevelExams: [] });
-    const merged = mergeUserData(freshLocal, staleRemote);
+    const merged = mergeUserData(freshLocal, staleRemote, new Date());
     assert(merged.xp === 500 && merged.streak === 30, "A stale cloud snapshot never regresses XP/streak below the fresher local state");
     assert(merged.passedLevelExams.length === 3, "A stale cloud snapshot never drops exam passes the local device already has");
   }
@@ -310,7 +310,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
       passedLevelExams: ["A1"],
       learningProgress: { "q-apple": word1 },
     });
-    const merged = mergeUserData(freshInstallLocal, populatedRemote);
+    const merged = mergeUserData(freshInstallLocal, populatedRemote, new Date());
     assert(merged.xp === 300, "Partial/fresh local state does not clobber remote XP");
     assert(merged.passedLevelExams.includes("A1"), "Partial/fresh local state does not clobber remote exam passes");
     assert("q-apple" in merged.learningProgress, "Partial/fresh local state does not clobber remote learning progress");
@@ -320,7 +320,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   {
     const migratedOldLocal = normalizeUserData({ solvedQuestionIds: ["q-legacy"], xp: 5 });
     const remote = normalizeUserData({ xp: 50, passedLevelExams: ["A1"] });
-    const merged = mergeUserData(migratedOldLocal, remote);
+    const merged = mergeUserData(migratedOldLocal, remote, new Date());
     assert(merged.xp === 50, "A migrated (v1-shaped) local record still merges correctly against a richer remote");
     assert("q-legacy" in merged.learningProgress, "A migrated (v1-shaped) local record's synthesized learningProgress entry survives the merge");
   }
@@ -333,19 +333,19 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     const localData = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 42, passedLevelExams: ["A1"] });
 
     const absentResult: RemoteUserDataResult = { status: "absent" };
-    const absentDecision = decideMergeAction(absentResult, localData);
+    const absentDecision = decideMergeAction(absentResult, localData, new Date());
     assert(absentDecision.action === "first-sync", "remote absent: decision is first-sync (push local up), not a merge and not an error");
     assert(absentDecision.action === "first-sync" && absentDecision.data === localData, "remote absent: the data to push is exactly the local data, unmodified");
 
     const failedResult: RemoteUserDataResult = { status: "failed", error: new Error("simulated network failure") };
-    const failedDecision = decideMergeAction(failedResult, localData);
+    const failedDecision = decideMergeAction(failedResult, localData, new Date());
     assert(
       failedDecision.action === "unknown-remote-state",
       "remote fetch FAILED is decided as unknown-remote-state, never treated the same as remote ABSENT — this is the exact DATA-QA-001 distinction: a transient failure must not authorize pushing/overwriting as if no remote account existed"
     );
 
     const foundResult: RemoteUserDataResult = { status: "found", data: normalizeUserData({ ...DEFAULT_USER_DATA, xp: 100, passedLevelExams: ["A2"] }) };
-    const foundDecision = decideMergeAction(foundResult, localData);
+    const foundDecision = decideMergeAction(foundResult, localData, new Date());
     assert(foundDecision.action === "merge", "remote found: decision is a real merge, not a blind push");
     assert(
       foundDecision.action === "merge" && foundDecision.data.passedLevelExams.sort().join(",") === "A1,A2",
@@ -365,7 +365,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   {
     const recentLocalDowngrade = normalizeUserData({ ...DEFAULT_USER_DATA, level: "A1", levelSetAt: 2_000_000 });
     const staleRemoteHigher = normalizeUserData({ ...DEFAULT_USER_DATA, level: "B1", levelSetAt: 1_000_000 });
-    const mergedAfterDowngrade = mergeUserData(recentLocalDowngrade, staleRemoteHigher);
+    const mergedAfterDowngrade = mergeUserData(recentLocalDowngrade, staleRemoteHigher, new Date());
     assert(
       mergedAfterDowngrade.level === "A1",
       "cold start after an intentional manual level downgrade preserves the downgrade instead of silently restoring a stale-but-higher remote level (DATA-QA-005, fixed)"
@@ -373,7 +373,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
 
     const staleLocalLower = normalizeUserData({ ...DEFAULT_USER_DATA, level: "A1", levelSetAt: 1_000_000 });
     const recentRemotePromotion = normalizeUserData({ ...DEFAULT_USER_DATA, level: "B1", levelSetAt: 2_000_000 });
-    const mergedAfterPromotion = mergeUserData(staleLocalLower, recentRemotePromotion);
+    const mergedAfterPromotion = mergeUserData(staleLocalLower, recentRemotePromotion, new Date());
     assert(
       mergedAfterPromotion.level === "B1",
       "legitimate level progression (a more recent promotion on another device) still survives the merge — the fix is recency-based, not merely 'local always wins'"
@@ -384,7 +384,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     const legacyLocal = normalizeUserData({ ...DEFAULT_USER_DATA, level: "A2" });
     const legacyRemote = normalizeUserData({ ...DEFAULT_USER_DATA, level: "A1" });
     assert(
-      mergeUserData(legacyLocal, legacyRemote).level === "A2",
+      mergeUserData(legacyLocal, legacyRemote, new Date()).level === "A2",
       "when neither side has a levelSetAt timestamp (legacy pre-migration data), the merge falls back to the higher level rather than an arbitrary choice"
     );
   }
@@ -414,15 +414,15 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     // Layer 1 alone (merging the RAW, un-rolled-over local state directly) already prevents resurrection —
     // `mergeUserData` normalizes both sides internally, so a stale local streak can never survive past a
     // correctly-decayed remote one even without any caller-side pre-processing.
-    const mergedRawLocal = mergeUserData(staleRawLocal, freshRemote);
+    const mergedRawLocal = mergeUserData(staleRawLocal, freshRemote, new Date());
     assert(
       mergedRawLocal.streak <= 2,
       "cold start after a multi-day gap on this device: mergeUserData's own internal streak normalization prevents the stale streak from resurrecting past the correctly-decayed remote value, even with no caller-side pre-processing (DATA-QA-006, fixed at the merge-function root cause)"
     );
 
     // Layer 2, exercised together with layer 1 (the actual production AppBootstrap sequence).
-    const { data: rolledLocal } = rolloverToToday(staleRawLocal);
-    const mergedWithBothLayers = mergeUserData(rolledLocal, freshRemote);
+    const { data: rolledLocal } = rolloverToToday(staleRawLocal, new Date());
+    const mergedWithBothLayers = mergeUserData(rolledLocal, freshRemote, new Date());
     assert(
       mergedWithBothLayers.streak <= 2,
       "the full production sequence (rollover-before-merge, then the merge's own normalization) still prevents resurrection"
@@ -430,7 +430,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
 
     // Legitimate same-day reopen must not be treated as a gap.
     const localAlreadyToday = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 5, lastActiveDate: todayISO });
-    const sameDayRollover = rolloverToToday(localAlreadyToday);
+    const sameDayRollover = rolloverToToday(localAlreadyToday, new Date());
     assert(sameDayRollover.isNewDay === false, "rolloverToToday is a no-op when the device was already opened today");
     assert(sameDayRollover.data.streak === 5, "rolloverToToday preserves today's streak unchanged when no day boundary was crossed");
 
@@ -438,8 +438,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     // side (not just local) is exactly the case a local-only rollover could not have fixed by itself —
     // this is what layer 1 (normalizing REMOTE too, inside mergeUserData) specifically closes.
     const bothStaleRemote = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 8, lastActiveDate: fiveDaysAgo });
-    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal);
-    const mergedBothStale = mergeUserData(rolledLocalBothStale, bothStaleRemote);
+    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal, new Date());
+    const mergedBothStale = mergeUserData(rolledLocalBothStale, bothStaleRemote, new Date());
     assert(
       mergedBothStale.streak === 1,
       "when the fetched remote document is itself the stale side, mergeUserData's own normalization still resets it correctly instead of letting its frozen-high streak survive the max comparison"

@@ -12,7 +12,7 @@ export const finishedDay: UserData = {
   dailyReviewXpIds: ["a1-mm-01", "a1-mm-02"],
   dailyQuests: createDailyQuests(20, true).map((q) => ({ ...q, current: q.target, completed: true })),
 };
-export const rolledOver = applyDailyRollover(finishedDay, "2026-08-24");
+export const rolledOver = applyDailyRollover(finishedDay, "2026-08-24", Date.now());
 
 assert(rolledOver.dailyQuests.every((q) => !q.completed), "New day issues uncompleted quests");
 assert(rolledOver.dailyQuests.every((q) => q.current === 0), "New day resets quest progress to zero");
@@ -20,7 +20,7 @@ assert(rolledOver.dailyReviewXpIds.length === 0, "New day clears the per-day rev
 assert(rolledOver.questHistory.length === 2, "Closing day's completed quests are archived to history");
 assert(rolledOver.questHistory[0].date === "2026-08-23", "Archived entries carry the closing day's date");
 
-export const noBacklog = applyDailyRollover({ ...DEFAULT_USER_DATA, learningProgress: {} }, "2026-08-24");
+export const noBacklog = applyDailyRollover({ ...DEFAULT_USER_DATA, learningProgress: {} }, "2026-08-24", Date.now());
 assert(
   noBacklog.dailyQuests.every((q) => q.id !== "quest_daily_review"),
   "Review quest is withheld when there is nothing to review"

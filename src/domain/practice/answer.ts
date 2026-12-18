@@ -18,7 +18,7 @@ export function calculatePracticeAnswerXp(
   picked: string,
   xpReward: number,
   sessionMode: PracticeSessionMode = "PRACTICE",
-  now: number = Date.now()
+  now: number
 ): number {
   const isCorrect = picked === (question.meaning || question.answer);
   if (!isCorrect) return 0;
@@ -44,7 +44,7 @@ export function applyPracticeAnswer(
   picked: string,
   xpReward: number,
   sessionMode: PracticeSessionMode = "PRACTICE",
-  now: number = Date.now(),
+  now: number,
   today: string = new Date(now).toISOString().slice(0, 10),
   random: () => number = Math.random
 ): UserData {

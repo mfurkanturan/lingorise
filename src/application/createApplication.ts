@@ -1,5 +1,8 @@
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { calculatePracticeAnswerXp } from "../domain/practice/answer";
+
+/** Answer XP arguments without the clock, which the application supplies. */
+type AnswerXpArgs = Parameters<typeof calculatePracticeAnswerXp> extends [...infer Head, number] ? Head : never;
 import { createAccountService, PartialAccountDeletionError } from "./account";
 import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
@@ -95,7 +98,8 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
     sessionCommands: createSessionCommands(sessions, learning, deps.telemetry.track, deps.random),
     content: createContentQueries(catalogue, deps.clock, deps.random),
     progress,
-    calculateAnswerXp: (...args: Parameters<typeof calculatePracticeAnswerXp>) => calculatePracticeAnswerXp(args[0], args[1], args[2], args[3], args[4], deps.clock.now()),
+    calculateAnswerXp: (...[previous, question, picked, xpReward, mode]: AnswerXpArgs) =>
+      calculatePracticeAnswerXp(previous, question, picked, xpReward, mode, deps.clock.now()),
     createResultRecorder: () => createSessionResultRecorder(deps.telemetry.track, progress.getSnapshot().markLevelExamPassed, progress.getSnapshot().recordTopicAssessment),
     account,
     synchronization,

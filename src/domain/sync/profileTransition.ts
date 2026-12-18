@@ -4,7 +4,7 @@ import { AccountClosedError, RemoteUserDataResult, RemoteStateUnknownError } fro
 
 export type GuestProgressChoice = "merge" | "account";
 
-export function compareProfileProgress(guest: UserData, account: UserData, now = new Date()) {
+export function compareProfileProgress(guest: UserData, account: UserData, now: Date) {
   const guestWords = new Set(guest.solvedQuestionIds);
   const accountWords = new Set(account.solvedQuestionIds);
   return { guestWords: guestWords.size, accountWords: accountWords.size,
@@ -21,7 +21,7 @@ export function hasLearningProgress(data: UserData): boolean {
 }
 
 /** Only skip the prompt on restoring an already established account session. */
-export function shouldOfferGuestMerge(guest: UserData, restoringSession: boolean, accountCached: boolean, account?: UserData, now = new Date()): boolean {
+export function shouldOfferGuestMerge(guest: UserData, restoringSession: boolean, accountCached: boolean, account: UserData | undefined, now: Date): boolean {
   if (!hasLearningProgress(guest) || (restoringSession && accountCached)) return false;
   if (!account) return true;
   const fields: Array<keyof UserData> = ["everydayProgress", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds", "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory", "questHistory", "productionAttempts", "dailyQuests"];

@@ -23,7 +23,7 @@ export const bigLearner = normalizeUserData({
   xp: 3000,
   solvedQuestionIds: getQuestionsByLevel("A1").slice(0, 200).map((q) => q.id),
 } as Partial<UserData>);
-export const dueOnUpgradeDay = getDueReviewItems(bigLearner.learningProgress).length;
+export const dueOnUpgradeDay = getDueReviewItems(bigLearner.learningProgress, Date.now()).length;
 assert(
   dueOnUpgradeDay < 200,
   `Migrated schedules are spread over days, not dumped at once (${dueOnUpgradeDay} due today)`

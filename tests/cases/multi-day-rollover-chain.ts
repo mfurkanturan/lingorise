@@ -14,7 +14,7 @@ console.log("\n37. Multi-Day Rollover Chain (7 days):");
 
   for (let day = 1; day <= 7; day += 1) {
     const nextDate = `2026-02-0${day + 1}`;
-    rolloverState = applyDailyRollover(rolloverState, nextDate);
+    rolloverState = applyDailyRollover(rolloverState, nextDate, Date.now());
     // Simulate the day being fully completed again, so the next rollover has
     // something real to archive.
     rolloverState = {

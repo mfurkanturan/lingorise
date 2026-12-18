@@ -42,7 +42,7 @@ export type MergeDecision =
   | { action: "merge"; data: UserData };
 
 /** Failed reads cannot authorize overwriting remote progress. Repositories provide normalized data. */
-export function decideMergeAction(remoteResult: RemoteUserDataResult, localData: UserData, today: Date = new Date()): MergeDecision {
+export function decideMergeAction(remoteResult: RemoteUserDataResult, localData: UserData, today: Date): MergeDecision {
   if (remoteResult.status === "failed") {
     return { action: "unknown-remote-state", error: remoteResult.error };
   }

@@ -24,7 +24,7 @@ console.log("\n59. Exam vs. Practice Reward/Quest Accounting (CORE-QA-001):");
   const practiceQuestBefore = baseState.dailyQuests.find((q) => q.id === DAILY_QUEST_PRACTICE_ID)!;
 
   // A first-encounter correct answer during an EXAM must not progress the daily practice quest.
-  const afterExamAnswer = applyPracticeAnswer(baseState, examQuestion, examCorrectAnswer, 10, "EXAM");
+  const afterExamAnswer = applyPracticeAnswer(baseState, examQuestion, examCorrectAnswer, 10, "EXAM", Date.now());
   const practiceQuestAfterExam = afterExamAnswer.dailyQuests.find((q) => q.id === DAILY_QUEST_PRACTICE_ID)!;
   assert(
     practiceQuestAfterExam.current === practiceQuestBefore.current,
@@ -37,7 +37,7 @@ console.log("\n59. Exam vs. Practice Reward/Quest Accounting (CORE-QA-001):");
 
   // The same answer, in a PRACTICE session, DOES progress the quest — confirming the branch is real,
   // not just "quests never update."
-  const afterPracticeAnswer = applyPracticeAnswer(baseState, examQuestion, examCorrectAnswer, 10, "PRACTICE");
+  const afterPracticeAnswer = applyPracticeAnswer(baseState, examQuestion, examCorrectAnswer, 10, "PRACTICE", Date.now());
   const practiceQuestAfterPractice = afterPracticeAnswer.dailyQuests.find((q) => q.id === DAILY_QUEST_PRACTICE_ID)!;
   assert(
     practiceQuestAfterPractice.current === practiceQuestBefore.current + 1,
@@ -70,16 +70,16 @@ console.log("\n59. Exam vs. Practice Reward/Quest Accounting (CORE-QA-001):");
   // Sprint 1: the session summary must use the same XP delta as the persisted
   // answer transition, including quest bonuses and zero-payout answers.
   assert(
-    calculatePracticeAnswerXp(baseState, examQuestion, "wrong", 10, "PRACTICE") === 0,
+    calculatePracticeAnswerXp(baseState, examQuestion, "wrong", 10, "PRACTICE", Date.now()) === 0,
     "wrong answers have zero displayed XP delta"
   );
   assert(
-    calculatePracticeAnswerXp(baseState, examQuestion, examCorrectAnswer, 10, "PRACTICE") ===
+    calculatePracticeAnswerXp(baseState, examQuestion, examCorrectAnswer, 10, "PRACTICE", Date.now()) ===
       afterPracticeAnswer.xp - baseState.xp,
     "displayed practice XP equals the persisted XP delta, including the quest bonus"
   );
   assert(
-    calculatePracticeAnswerXp(baseState, examQuestion, examCorrectAnswer, 10, "EXAM") ===
+    calculatePracticeAnswerXp(baseState, examQuestion, examCorrectAnswer, 10, "EXAM", Date.now()) ===
       afterExamAnswer.xp - baseState.xp,
     "displayed exam XP equals the persisted XP delta without daily quest bonus"
   );

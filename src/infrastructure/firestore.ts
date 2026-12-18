@@ -165,7 +165,8 @@ export async function syncUserData(userId: string, data: UserData): Promise<User
     return await withRetry(() => runTransaction(db, async transaction => {
       const ref = doc(db, "users", userId);
       const snap = await transaction.get(ref);
-      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now)) : data;
+      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), new Date())
+        : data;
       // An in-progress practice belongs to this device and profile. Do not
       // write it into the account document during ordinary synchronization.
       const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, counterSource: _counterSource, ...accountData } = stored;

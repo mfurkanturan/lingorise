@@ -57,7 +57,7 @@
       "max-len:2": 1
     },
     "src/application/createApplication.ts": {
-      "max-len:2": 8,
+      "max-len:2": 7,
       "max-lines-per-function:2": 1
     },
     "src/application/dataManagement.ts": {
@@ -80,7 +80,7 @@
       "max-len:2": 1
     },
     "src/application/profileSwitch.ts": {
-      "max-len:2": 3,
+      "max-len:2": 2,
       "max-lines-per-function:2": 1
     },
     "src/application/progressController.ts": {
@@ -206,12 +206,6 @@
     "src/domain/editorial/workflow.ts": {
       "max-len:2": 4
     },
-    "src/domain/gamification/dailyRollover.ts": {
-      "no-restricted-syntax:2": 2
-    },
-    "src/domain/gamification/streak.ts": {
-      "no-restricted-syntax:2": 1
-    },
     "src/domain/learning/cataloguePolicy.ts": {
       "max-len:2": 2
     },
@@ -248,15 +242,13 @@
     "src/domain/practice/answer.ts": {
       "complexity:2": 1,
       "max-len:2": 2,
-      "max-params:2": 2,
-      "no-restricted-syntax:2": 2
+      "max-params:2": 2
     },
     "src/domain/practice/reverseMode.ts": {
       "max-len:2": 1
     },
     "src/domain/review/spacedRepetition.ts": {
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 3
+      "max-len:2": 1
     },
     "src/domain/sync/lastWriteWins.ts": {
       "complexity:2": 1,
@@ -264,20 +256,14 @@
     },
     "src/domain/sync/profileTransition.ts": {
       "max-len:2": 4,
-      "max-params:2": 2,
-      "no-restricted-syntax:2": 2
+      "max-params:2": 2
     },
     "src/domain/sync/progressMerge.ts": {
-      "complexity:2": 1,
-      "no-restricted-syntax:2": 2
+      "complexity:2": 1
     },
     "src/domain/sync/progressMergeFields.ts": {
       "max-len:2": 4,
       "max-params:2": 1
-    },
-    "src/domain/sync/remoteSync.ts": {
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 1
     },
     "src/domain/sync/sourceCounters.ts": {
       "max-len:2": 5

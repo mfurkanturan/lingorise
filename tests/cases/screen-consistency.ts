@@ -12,7 +12,7 @@ export const consistencyProgress: Record<string, any> = {
   a: { ...recordLearningOutcome(undefined, true, "2026-08-01", 1), nextReviewAt: Date.now() - 1000 },
   b: { ...recordLearningOutcome(undefined, true, "2026-08-01", 2), nextReviewAt: Date.now() + DAY_MS },
 };
-export const dueEverywhere = getDueReviewItems(consistencyProgress).length;
+export const dueEverywhere = getDueReviewItems(consistencyProgress, Date.now()).length;
 assert(dueEverywhere === 1, "The due count reflects the schedule, not the lifetime mistake tally");
 
 // Every topic in the catalogue resolves to a human label

@@ -134,7 +134,7 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
  *
  * Applies every field's strategy from `PROGRESS_FIELD_STRATEGY` above.
  */
-export function mergeUserData(local: UserData, remote: UserData, today: Date = new Date()): UserData {
+export function mergeUserData(local: UserData, remote: UserData, today: Date): UserData {
   return {
     ...remote, // REMOTE_AUTHORITATIVE baseline for account-setting fields
     ...mergeXp(local, remote),
@@ -186,6 +186,6 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
  * What an upload stores: this device's copy with the cloud's progress from
  * other devices merged in. Settings and favourites follow their timestamps.
  */
-export function mergeForUpload(local: UserData, server: UserData, today: Date = new Date()): UserData {
+export function mergeForUpload(local: UserData, server: UserData, today: Date): UserData {
   return mergeUserData(local, server, today);
 }

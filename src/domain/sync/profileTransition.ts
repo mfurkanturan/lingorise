@@ -20,28 +20,59 @@ export function hasLearningProgress(data: UserData): boolean {
     Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length);
 }
 
+/** How the account session is being opened. */
+export interface GuestMergeSession {
+  restoringSession: boolean;
+  accountCached: boolean;
+}
+
+const GUEST_MERGE_FIELDS: Array<keyof UserData> = [
+  "everydayProgress", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds",
+  "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory",
+  "questHistory", "productionAttempts", "dailyQuests",
+];
+
+const byJson = (a: unknown, b: unknown) => JSON.stringify(a).localeCompare(JSON.stringify(b));
+
+/** Order-independent form of a value, so equal progress compares equal. */
+function canonical(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonical).sort(byJson);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, entry]) => [key, canonical(entry)]));
+  }
+  return value;
+}
+
 /** Only skip the prompt on restoring an already established account session. */
-export function shouldOfferGuestMerge(guest: UserData, restoringSession: boolean, accountCached: boolean, account: UserData | undefined, now: Date): boolean {
+export function shouldOfferGuestMerge(
+  guest: UserData,
+  { restoringSession, accountCached }: GuestMergeSession,
+  account: UserData | undefined,
+  now: Date,
+): boolean {
   if (!hasLearningProgress(guest) || (restoringSession && accountCached)) return false;
   if (!account) return true;
-  const fields: Array<keyof UserData> = ["everydayProgress", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds", "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory", "questHistory", "productionAttempts", "dailyQuests"];
-  const canonical = (value: unknown): unknown => {
-    if (Array.isArray(value)) return value.map(canonical).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
-    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, entry]) => [key, canonical(entry)]));
-    return value;
-  };
   const merged = mergeUserData(guest, account, now);
   const baseline = mergeUserData(account, account, now);
-  return fields.some(field => JSON.stringify(canonical(merged[field])) !== JSON.stringify(canonical(baseline[field])));
+  return GUEST_MERGE_FIELDS.some(field =>
+    JSON.stringify(canonical(merged[field])) !== JSON.stringify(canonical(baseline[field])));
+}
+
+/** Where the account's own progress can come from. */
+export interface AccountProgressSource {
+  cache: UserData | null;
+  remote: RemoteUserDataResult;
+  /** Used when neither the cache nor the cloud holds the account. */
+  empty: UserData;
 }
 
 /** Select account data only after the learner has explicitly chosen what to do with guest data. */
 export function selectAccountProgress(
   guest: UserData,
-  accountCache: UserData | null,
-  remote: RemoteUserDataResult,
+  { cache: accountCache, remote, empty }: AccountProgressSource,
   choice: GuestProgressChoice,
-  empty: UserData,
   now: Date,
 ): UserData {
   if (remote.status === "failed") throw new RemoteStateUnknownError(remote.error);
@@ -50,7 +81,12 @@ export function selectAccountProgress(
     ? accountCache ? mergeUserData(accountCache, remote.data, now) : remote.data
     : accountCache ?? empty;
   // A practice in progress belongs to its profile, never the guest being imported.
+  const deviceLocal = {
+    activeSession: accountCache?.activeSession ?? null,
+    lastCompletedWord: accountCache?.lastCompletedWord,
+    counterSource: accountCache?.counterSource,
+  };
   return choice === "merge"
-    ? { ...mergeUserData(guest, account, now), activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord, counterSource: accountCache?.counterSource }
-    : { ...account, activeSession: accountCache?.activeSession ?? null, lastCompletedWord: accountCache?.lastCompletedWord, counterSource: accountCache?.counterSource };
+    ? { ...mergeUserData(guest, account, now), ...deviceLocal }
+    : { ...account, ...deviceLocal };
 }

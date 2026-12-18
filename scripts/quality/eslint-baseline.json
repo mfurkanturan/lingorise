@@ -137,10 +137,6 @@
       "complexity:2": 1,
       "max-len:2": 1
     },
-    "src/domain/sync/profileTransition.ts": {
-      "max-len:2": 4,
-      "max-params:2": 2
-    },
     "src/domain/sync/progressMerge.ts": {
       "complexity:2": 1
     },

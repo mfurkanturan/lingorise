@@ -85,7 +85,8 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
       if (isStale(sequence, id)) return;
       const latest = compareProfileProgress(guest, prepared.data, deps.now());
       if (lastComparison && JSON.stringify(latest) !== JSON.stringify(lastComparison)) return offerChoice(latest);
-      prepared = { ...prepared, choice, data: selectAccountProgress(guest, prepared.data, { status: "absent" }, choice, DEFAULT_USER_DATA, deps.now()) };
+      const source = { cache: prepared.data, remote: { status: "absent" } as const, empty: DEFAULT_USER_DATA };
+      prepared = { ...prepared, choice, data: selectAccountProgress(guest, source, choice, deps.now()) };
     }
     await finishAccount(id, prepared, sequence);
   }
@@ -103,12 +104,15 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
       // Offline: open the account's copy on this device when no guest
       // progress waits for a decision. Later uploads merge with the cloud.
       const offline = error instanceof RemoteStateUnknownError && cached;
-      if (!offline || shouldOfferGuestMerge(guest, initial, true, undefined, deps.now())) throw error;
+      const cachedSession = { restoringSession: initial, accountCached: true };
+      if (!offline || shouldOfferGuestMerge(guest, cachedSession, undefined, deps.now())) throw error;
       if (!isStale(sequence, id)) activate(`account:${id}`, cached);
       return;
     }
     if (isStale(sequence, id)) return;
-    if (shouldOfferGuestMerge(guest, initial, cached !== null, account.data, deps.now())) {
+    if (shouldOfferGuestMerge(
+      guest, { restoringSession: initial, accountCached: cached !== null }, account.data, deps.now(),
+    )) {
       // An account without progress of its own has nothing to choose between.
       if (!hasLearningProgress(account.data)) return activateAccount(id, "merge", sequence);
       return offerChoice(compareProfileProgress(guest, account.data, deps.now()));

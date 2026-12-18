@@ -38,7 +38,9 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
       ensureIdentity(uid, currentUid);
       // Merge the recorded account snapshot with fresh server data so progress
       // made on another device since the interruption is not overwritten.
-      const data = selectAccountProgress(DEFAULT_USER_DATA, pending.data, cloud, "account", DEFAULT_USER_DATA, now());
+      const data = selectAccountProgress(
+        DEFAULT_USER_DATA, { cache: pending.data, remote: cloud, empty: DEFAULT_USER_DATA }, "account", now(),
+      );
       return { uid, data, choice: pending.choice };
     },
     async prepareAccount(uid: string, choice: GuestProgressChoice, currentUid: () => string | null) {
@@ -49,7 +51,9 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
         storage.loadProfile("guest"), storage.loadProfile(accountKey(uid)), remote.fetch(uid),
       ]);
       ensureIdentity(uid, currentUid);
-      const data = selectAccountProgress(guest ?? DEFAULT_USER_DATA, cache, cloud, choice, DEFAULT_USER_DATA, now());
+      const data = selectAccountProgress(
+        guest ?? DEFAULT_USER_DATA, { cache, remote: cloud, empty: DEFAULT_USER_DATA }, choice, now(),
+      );
       return { uid, data, choice };
     },
     async commitAccount(prepared: { uid: string; data: UserData; choice: GuestProgressChoice }, currentUid: () => string | null) {

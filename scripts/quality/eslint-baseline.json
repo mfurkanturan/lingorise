@@ -305,12 +305,6 @@
     "src/features/home/components/QuestHistoryModal.tsx": {
       "no-restricted-syntax:2": 1
     },
-    "src/features/home/components/SkillLesson.tsx": {
-      "complexity:2": 2,
-      "max-len:2": 3,
-      "max-lines-per-function:2": 1,
-      "no-restricted-syntax:2": 29
-    },
     "src/features/home/components/WordDetailModal.tsx": {
       "max-len:2": 4
     },
@@ -406,11 +400,6 @@
     "src/features/progress/components/WordNotebookModal.tsx": {
       "max-len:2": 1,
       "max-lines-per-function:2": 1
-    },
-    "src/features/units/UnitPath.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 11,
-      "no-restricted-syntax:2": 27
     },
     "src/infrastructure/catalogueService.ts": {
       "max-len:2": 1

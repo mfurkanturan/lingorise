@@ -24,6 +24,8 @@ export const en = {
     updateMessage: "A new version of Lingterra is available. Update to enjoy the latest improvements.",
     updateOpenStore: "Open Google Play",
     updateLater: "Not now",
+    percentValue: "{value}%",
+    percentBelowOne: "<1%",
   },
 } as const;
 

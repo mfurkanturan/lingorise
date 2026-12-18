@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../../../components/PrimaryButton";
 import { Copy } from "../../../i18n/en";
 import { C, radius } from "../../../theme/colors";
+import { formatTemplate } from "../../../utils/formatters";
 
 interface Props {
   copy: Copy;
@@ -74,7 +75,7 @@ export function SessionSummaryCard({
         </View>
         <View style={S.statDivider} />
         <View style={S.statBox}>
-          <Text style={S.statVal}>{accuracyPercent}%</Text>
+          <Text style={S.statVal}>{formatTemplate(copy.system.percentValue, { value: accuracyPercent })}</Text>
           <Text style={S.statLbl}>{copy.game.accuracyLabel}</Text>
         </View>
         <View style={S.statDivider} />

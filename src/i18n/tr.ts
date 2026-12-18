@@ -23,6 +23,8 @@ export const tr = {
     updateMessage: "Lingterra’nın yeni sürümü hazır. Yenilikleri görmek için uygulamayı güncelleyebilirsin.",
     updateOpenStore: "Google Play’e git",
     updateLater: "Daha sonra",
+    percentValue: "%{value}",
+    percentBelowOne: "<%1",
   },
 } as const;
 

@@ -1,6 +1,6 @@
 import * as ts from "typescript";
 import { boundaryViolation, dependencySpecifiers, importCycles } from "../../scripts/checkArchitecture";
-import { PartialAccountDeletionError } from "../../src/application/account";
+import { PartialAccountDeletionError, RecentSignInRequiredError } from "../../src/application/account";
 import { createCatalogueLoader } from "../../src/application/catalogueLoader";
 import { createApplication } from "../../src/application/createApplication";
 import { createConsecutiveFailureReporter } from "../../src/application/consecutiveFailureReporter";
@@ -23,7 +23,7 @@ const settle = () => new Promise<void>(resolve => setImmediate(resolve));
 
 function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
   const state = {
-    data: clone(initial), signedIn: false, failSave: false, failRemote: false, failDelete: false,
+    data: clone(initial), signedIn: false, failSave: false, failRemote: false, failDelete: false, lastSignInAt: epoch as number | null,
     notificationScheduleGranted: true, notificationScheduleFails: false,
     remoteResult: { status: "absent" } as Awaited<ReturnType<ApplicationDependencies["remote"]["fetch"]>>,
     calls: [] as string[], events: [] as Array<{ name: string; params: unknown }>,
@@ -46,12 +46,11 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
       subscribe: () => () => { },
       async register() { return account; }, async login() { return account; }, async logout() { },
       async resetPassword() { }, async sendVerificationEmail() { }, async updateDisplayName() { },
+      async lastSignInAt() { return state.lastSignInAt; },
       async deleteCredential() { state.calls.push("account.delete"); if (state.failDelete) throw new Error("recent-login-required"); state.signedIn = false; },
-      async disableGuestMode() { },
-      async enableGuestMode() { state.calls.push("account.guest"); },
     },
     catalogue: { async load(level) { return { questions: allQuestions.filter(q => q.level === level), version: "2.3.0", source: "bundled" }; } },
-    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch },
+    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms).unref(); }) },
     random: { next: () => 0.5 },
     telemetry: { track(name, params) { state.events.push({ name, params }); }, async clear() { } },
     notifications: {
@@ -110,7 +109,7 @@ export async function runApplicationTests() {
     app.progress.activateProfile("account:b", await app.profiles!.commitAccount(b, () => signedIn?.uid ?? null));
     const wordsB = app.progress.getSnapshot().userData.solvedQuestionIds;
     assert(wordsB.includes("guest-word") && wordsB.includes("account-b-word") && !wordsB.includes("account-a-word"), "Second account merges only its own and explicitly selected guest progress");
-    assert(cloud.get("a")!.solvedQuestionIds.join() === "account-a-word" && local.get("guest")!.solvedQuestionIds.join() === "guest-word", "Other account and guest remain unchanged through both transitions");
+    assert(cloud.get("a")!.solvedQuestionIds.join() === "account-a-word" && local.get("guest")!.solvedQuestionIds.length === 0, "The other account stays unchanged and the guest starts over once merged");
   }
   {
     const { app, deps } = fixture();
@@ -164,7 +163,7 @@ export async function runApplicationTests() {
     const events: Array<{ name: string; consecutiveFailures: number }> = [];
     const noteFailure = createConsecutiveFailureReporter({
       eventName: "local_save_failed",
-      notice: "storage notice",
+      notice: "saveFailed",
       track: (name, parameters) => events.push({ name, consecutiveFailures: parameters.consecutiveFailures }),
       reportNotice: message => reported.push(message),
     });
@@ -257,24 +256,6 @@ export async function runApplicationTests() {
   }
   {
     const { app, state } = fixture();
-    state.signedIn = true;
-    await app.progress.hydrate();
-    state.remoteResult = { status: "found", data: { ...clone(DEFAULT_USER_DATA), lastActiveDate: today, xp: 75 } };
-    state.calls.length = 0;
-    const result = await app.accountSession.synchronizeAfterSignIn(account.uid);
-    assert(result.status === "synchronized", "Account session use case completes the existing sign-in merge");
-    assert(state.calls.slice(0, 5).join(",") === "local.load,remote.fetch,remote.profile,remote.progress,local.save", "Account session preserves sign-in merge write order");
-    await settle();
-    assert(app.progress.getSnapshot().userData.xp === 75, "Account session refreshes the visible progress snapshot after sign-in");
-
-    state.remoteResult = { status: "failed", error: new Error("offline") };
-    state.calls.length = 0;
-    const failed = await app.accountSession.synchronizeAfterSignIn(account.uid);
-    assert(failed.status === "failed" && failed.error instanceof RemoteStateUnknownError, "Account session returns an explicit failed-merge result");
-    assert(!state.calls.some(call => ["local.save", "remote.profile", "remote.progress"].includes(call)), "Failed account-session merge does not write local or remote progress");
-  }
-  {
-    const { app, state } = fixture();
     await app.progress.hydrate();
     state.failSave = true;
     app.progress.getSnapshot().setSoundEnabled(false);
@@ -343,10 +324,15 @@ export async function runApplicationTests() {
     state.signedIn = true; state.failDelete = true;
     let error: unknown;
     try { await app.account.deleteAccount(); } catch (caught) { error = caught; }
-    assert(error instanceof PartialAccountDeletionError && !state.calls.includes("account.guest"), "Partial account deletion remains explicit and does not report guest-mode success");
+    assert(error instanceof PartialAccountDeletionError, "Partial account deletion remains explicit");
     state.failDelete = false;
     await app.account.deleteAccount();
-    assert(state.calls.filter(call => call === "remote.delete").length === 2 && state.calls.includes("account.guest"), "Account deletion retry repeats the safe data deletion before removing credentials");
+    assert(state.calls.filter(call => call === "remote.delete").length === 2 && state.calls.filter(call => call === "account.delete").length === 2, "Account deletion retry repeats the safe data deletion before removing credentials");
+    state.signedIn = true; state.lastSignInAt = epoch - 10 * 60 * 1000; state.calls.length = 0;
+    error = undefined;
+    try { await app.account.deleteAccount(); } catch (caught) { error = caught; }
+    assert(error instanceof RecentSignInRequiredError && !state.calls.includes("remote.delete"), "A stale sign-in stops account deletion before any data is deleted");
+    state.lastSignInAt = epoch;
     const backup = await app.data.exportBackup();
     assert(backup !== null && JSON.parse(backup).version === "2.2.0", "Unavailable share UI returns the unchanged backup envelope for display");
   }

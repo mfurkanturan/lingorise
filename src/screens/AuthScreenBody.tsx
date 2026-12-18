@@ -15,12 +15,12 @@ interface Props {
   showPassword: boolean; setShowPassword: (v: boolean) => void; busy: boolean; error: string;
   setError: (v: string) => void; errorField: ErrorField; setErrorField: (v: ErrorField) => void;
   success: boolean; resetSent: boolean; setResetSent: (v: boolean) => void; submitLabel: string;
-  submit: () => void; enableGuestMode: () => Promise<void>; onContinueAsGuest?: () => void;
+  submit: () => void; onContinueAsGuest?: () => void;
 }
 export function AuthScreenBody(props: Props) {
   const { copy, mode, setMode, name, setName, email, setEmail, password, setPassword, showPassword,
     setShowPassword, busy, error, setError, errorField, setErrorField, success, resetSent, setResetSent,
-    submitLabel, submit, enableGuestMode, onContinueAsGuest } = props;
+    submitLabel, submit, onContinueAsGuest } = props;
   return (
             success ? (
               <AuthSuccessPanel
@@ -175,10 +175,7 @@ export function AuthScreenBody(props: Props) {
                     accessibilityRole="button"
                     accessibilityLabel={copy.auth.continueAsGuest}
                     style={S.guestBtn}
-                    onPress={async () => {
-                      await enableGuestMode();
-                      onContinueAsGuest();
-                    }}
+                    onPress={onContinueAsGuest}
                   >
                     <Text style={S.guestTxt}>{copy.auth.continueAsGuest}</Text>
                   </Pressable>

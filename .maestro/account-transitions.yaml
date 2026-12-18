@@ -1,0 +1,91 @@
+appId: com.lingterra.app
+# Guest → new account → sign out → sign in again, on a real device or emulator.
+# Creates a real account in the Firebase project the build points at, so run it
+# only with a throwaway address:
+#   maestro test -e EMAIL=you+lt1@example.com -e PASSWORD=<8+ chars> .maestro/account-transitions.yaml
+# Selectors follow smoke.yaml: `.*text.*` patterns, Turkish copy (src/i18n).
+# Only labels the screens render: the account card shows the email, the guest
+# card "İlerlemeni güvene al". Not yet run on a device.
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: ".*Başla.*"
+    timeout: 35000
+- tapOn: ".*Başla.*"
+- tapOn: "Seviyemi seç"
+- tapOn: "A1"
+- tapOn: ".*A1 ·.*"
+- tapOn: ".*Misafir Olarak.*"
+- tapOn:
+    text: "Allow|İzin Ver|İzin ver"
+    optional: true
+
+# Guest → new account: a brand-new account opens without the merge question.
+- tapOn: ".*Profil.*"
+- assertVisible: ".*İlerlemeni güvene al.*"
+- tapOn: ".*Giriş Yap veya Kayıt Ol.*"
+- tapOn:
+    text: ".*Kayıt ol.*"
+    optional: true
+- tapOn: ".*Örn. Can.*"
+- inputText: "Maestro"
+- tapOn: ".*ornek@email.com.*"
+- inputText: ${EMAIL}
+- tapOn: "••••••••"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: ".*Hesabımı Oluştur.*"
+# The account opens on the home screen: go back to Profile and check it.
+- extendedWaitUntil:
+    visible: ".*Profil.*"
+    timeout: 30000
+- assertNotVisible: ".*Misafir ilerlemen.*"
+- tapOn: ".*Profil.*"
+- assertVisible: ".*@.*"
+- assertNotVisible: ".*İlerlemeni güvene al.*"
+
+# Sign out: the guest opens again.
+- scrollUntilVisible:
+    element: ".*Çıkış Yap.*"
+- tapOn: ".*Çıkış Yap.*"
+- tapOn:
+    text: "Çıkış Yap|Evet"
+    optional: true
+- extendedWaitUntil:
+    visible: ".*Başla.*|.*Profil.*"
+    timeout: 20000
+# The guest started over, so onboarding may open first.
+- runFlow:
+    when:
+      visible: ".*Başla.*"
+    commands:
+      - tapOn: ".*Başla.*"
+      - tapOn: "Seviyemi seç"
+      - tapOn: "A1"
+      - tapOn: ".*A1 ·.*"
+      - tapOn:
+          text: ".*Misafir Olarak.*"
+          optional: true
+- tapOn: ".*Profil.*"
+- assertVisible: ".*İlerlemeni güvene al.*"
+
+# Sign in again: no merge question (the guest started over), the account opens.
+- tapOn: ".*Giriş Yap veya Kayıt Ol.*"
+- tapOn:
+    text: ".*Zaten hesabın var mı.*|.*Giriş yap$"
+    optional: true
+- tapOn: ".*ornek@email.com.*"
+- inputText: ${EMAIL}
+- tapOn: "••••••••"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: ".*Giriş yap →.*"
+# The account opens on the home screen: go back to Profile and check it.
+- extendedWaitUntil:
+    visible: ".*Profil.*"
+    timeout: 30000
+- assertNotVisible: ".*Misafir ilerlemen.*"
+- tapOn: ".*Profil.*"
+- assertVisible: ".*@.*"
+- assertNotVisible: ".*İlerlemeni güvene al.*"

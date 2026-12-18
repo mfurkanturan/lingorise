@@ -5,13 +5,16 @@ import {
   getDocFromServer,
   getDocs,
   increment,
+  runTransaction,
   serverTimestamp,
   setDoc,
   writeBatch,
 } from "firebase/firestore";
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { LearningItemProgress, UserData } from "../domain/models/user";
+import { mergeForUpload } from "../domain/sync/progressMerge";
 import { RemoteUserDataResult } from "../domain/sync/remoteSync";
+import { normalizeUserData } from "../domain/user/normalization";
 import { db } from "./firebase";
 
 import { logger } from "../utils/logger";
@@ -57,6 +60,16 @@ function resolveServerDate(raw: unknown): string | undefined {
   return undefined;
 }
 
+/** A users/{uid} document with its server timestamps turned into plain values. */
+function fromServerDocument(raw: unknown): UserData {
+  const data = raw as UserData & { lastKnownServerDate?: unknown };
+  return {
+    ...data,
+    learningProgress: resolveServerSyncedTimestamps(data.learningProgress) || {},
+    lastKnownServerDate: resolveServerDate(data.lastKnownServerDate),
+  };
+}
+
 /**
  * Fetches the remote user document, distinguishing "does not exist" from
  * "the read failed" (DATA-QA-001 / GLOBAL-QA-003). Callers that must not
@@ -68,17 +81,14 @@ export async function fetchUserDataResult(userId: string): Promise<RemoteUserDat
     return await withRetry(async () => {
       // A cached snapshot can be stale or absent even though the server has
       // progress. Never authorize a profile merge from an offline cache.
-      const snap = await getDocFromServer(doc(db, "users", userId));
+      // The deletion marker is written first, so an interrupted deletion leaves
+      // a user document behind it: the marker decides, whatever else remains.
+      const [snap, tombstone] = await Promise.all([
+        getDocFromServer(doc(db, "users", userId)), getDocFromServer(doc(db, "deletedAccounts", userId)),
+      ]);
+      if (tombstone.exists()) return { status: "deleted" as const };
       if (!snap.exists()) return { status: "absent" as const };
-      const data = snap.data() as UserData & { lastKnownServerDate?: unknown };
-      return {
-        status: "found" as const,
-        data: {
-          ...data,
-          learningProgress: resolveServerSyncedTimestamps(data.learningProgress) || {},
-          lastKnownServerDate: resolveServerDate(data.lastKnownServerDate),
-        },
-      };
+      return { status: "found" as const, data: fromServerDocument(snap.data()) };
     }, 2, 400);
   } catch (error) {
     logger.warn("Lingterra: fetchUserDataResult error", error);
@@ -102,6 +112,11 @@ export async function fetchUserData(userId: string): Promise<UserData | null> {
 export async function deleteUserData(userId: string): Promise<void> {
   try {
     await withRetry(async () => {
+      // Mark the account deleted first: the rules then refuse every further
+      // write for it, so a device still signed in elsewhere cannot upload the
+      // data again while (or after) it is being removed.
+      await setDoc(doc(db, "deletedAccounts", userId), { deletedAt: serverTimestamp() });
+
       // Every word answered writes a doc under users/{uid}/items (roadmap
       // Birim 13.3 — the account-deletion audit). This subcollection was
       // never cleaned up here: "Hesabımı Kalıcı Olarak Sil" deleted the
@@ -142,24 +157,31 @@ export async function deleteUserData(userId: string): Promise<void> {
   }
 }
 
-/** Mirrors the current local progress into the signed-in user's Firestore document. */
-export async function syncUserData(userId: string, data: UserData): Promise<void> {
+/**
+ * Mirrors local progress into the signed-in user's Firestore document. Inside
+ * a transaction, so progress another device uploaded meanwhile is merged in
+ * rather than overwritten. Resolves with what was stored.
+ */
+export async function syncUserData(userId: string, data: UserData): Promise<UserData> {
   try {
-    await withRetry(async () => {
+    return await withRetry(() => runTransaction(db, async transaction => {
+      const ref = doc(db, "users", userId);
+      const snap = await transaction.get(ref);
+      const stored = snap.exists() ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now)) : data;
       // An in-progress practice belongs to this device and profile. Do not
       // write it into the account document during ordinary synchronization.
-      const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, ...accountData } = data;
+      const { activeSession: _activeSession, lastCompletedWord: _lastCompletedWord, counterSource: _counterSource, ...accountData } = stored;
       // Every word gets stamped with the server's clock, not this device's,
       // so the next merge can resolve a tie without trusting either device's
       // idea of what time it is.
       const learningProgress = Object.fromEntries(
-        Object.entries(data.learningProgress || {}).map(([id, item]) => [
+        Object.entries(stored.learningProgress || {}).map(([id, item]) => [
           id,
           { ...item, serverSyncedAt: serverTimestamp() },
         ])
       );
-      await setDoc(
-        doc(db, "users", userId),
+      transaction.set(
+        ref,
         {
           ...accountData,
           learningProgress,
@@ -169,7 +191,8 @@ export async function syncUserData(userId: string, data: UserData): Promise<void
         },
         { merge: true }
       );
-    }, 3, 500);
+      return stored;
+    }), 3, 500);
   } catch (err) {
     logger.warn("Lingterra: syncUserData failed after retries", err);
     throw err;

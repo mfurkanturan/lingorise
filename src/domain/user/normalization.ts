@@ -99,6 +99,12 @@ function stripSeededDemoProfile(data: RawUserData): RawUserData {
   };
 }
 
+/** Keeps only non-negative numbers (counts, timestamps); anything else is treated as absent. */
+function normalizeNumberMap(value: unknown): Record<string, number> | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  return Object.fromEntries(Object.entries(value).filter(([, count]) => typeof count === "number" && Number.isFinite(count) && count >= 0));
+}
+
 /**
  * The per-word repair/synthesis logic migrateV1ToV2 depends on. A solved id
  * only ever meant "answered right once", so it is adopted as `learning` —
@@ -147,6 +153,10 @@ function fillDefaults(parsed: RawUserData, now: () => number): UserData {
     practiceHistory: Array.isArray(parsed.practiceHistory) ? parsed.practiceHistory : [],
     questHistory: Array.isArray(parsed.questHistory) ? parsed.questHistory : [],
     activeSession: normalizeActiveSession(parsed.activeSession, now),
+    xpBySource: normalizeNumberMap(parsed.xpBySource),
+    favoritesChangedAt: normalizeNumberMap(parsed.favoritesChangedAt),
+    settingsChangedAt: normalizeNumberMap(parsed.settingsChangedAt),
+    counterSource: typeof parsed.counterSource === "string" ? parsed.counterSource : undefined,
   };
 }
 

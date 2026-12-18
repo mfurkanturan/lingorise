@@ -5,6 +5,8 @@ import {
   mergeProductionAttempts, mergeQuestHistory, mergeTopicAssessments, normalizedStreak,
   pickLevelByRecency, unionValues,
 } from "./progressMergeFields";
+import { mergeFavorites, mergeSettings } from "./lastWriteWins";
+import { mergeXp } from "./sourceCounters";
 export { mergeTopicAssessments } from "./progressMergeFields";
 
 /**
@@ -25,6 +27,9 @@ export type FieldStrategy =
   | "MERGE_QUEST_HISTORY"
   | "MERGE_PRACTICE_HISTORY"
   | "MERGE_PRODUCTION_ATTEMPTS"
+  | "SOURCE_COUNTER"
+  | "LAST_WRITE_WINS"
+  | "LAST_WRITE_WINS_PER_ITEM"
   | "OR_TRUE_BOOLEAN"
   | "LATEST_TIMESTAMP_NUMBER"
   | "DEVICE_LOCAL"
@@ -80,20 +85,24 @@ export type FieldStrategy =
  */
 export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   onboardingCompleted: "OR_TRUE_BOOLEAN",
-  xp: "MONOTONIC_MAX_NUMBER",
+  xp: "SOURCE_COUNTER",
+  xpBySource: "SOURCE_COUNTER",
+  counterSource: "DEVICE_LOCAL",
   level: "MOST_RECENTLY_SET_LEVEL",
   levelSetAt: "LATEST_TIMESTAMP_NUMBER",
-  locale: "REMOTE_AUTHORITATIVE",
+  locale: "LAST_WRITE_WINS",
   streak: "MONOTONIC_MAX_NUMBER",
   lastActiveDate: "LATER_DATE_STRING",
-  dailyGoalMinutes: "REMOTE_AUTHORITATIVE",
-  practiceSessionSize: "REMOTE_AUTHORITATIVE",
-  notificationsEnabled: "REMOTE_AUTHORITATIVE",
-  soundEnabled: "REMOTE_AUTHORITATIVE",
-  reduceMotion: "REMOTE_AUTHORITATIVE",
-  avatarId: "REMOTE_AUTHORITATIVE",
-  displayName: "REMOTE_AUTHORITATIVE",
-  favoriteWordIds: "UNION_STRING_ARRAY",
+  dailyGoalMinutes: "LAST_WRITE_WINS",
+  practiceSessionSize: "LAST_WRITE_WINS",
+  notificationsEnabled: "LAST_WRITE_WINS",
+  soundEnabled: "LAST_WRITE_WINS",
+  reduceMotion: "LAST_WRITE_WINS",
+  avatarId: "LAST_WRITE_WINS",
+  displayName: "LAST_WRITE_WINS",
+  settingsChangedAt: "LAST_WRITE_WINS",
+  favoriteWordIds: "LAST_WRITE_WINS_PER_ITEM",
+  favoritesChangedAt: "LAST_WRITE_WINS_PER_ITEM",
   solvedQuestionIds: "UNION_STRING_ARRAY",
   rewardedQuestionIds: "UNION_STRING_ARRAY",
   unlockedBadges: "UNION_STRING_ARRAY",
@@ -125,7 +134,8 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
 export function mergeUserData(local: UserData, remote: UserData, today: Date = new Date()): UserData {
   return {
     ...remote, // REMOTE_AUTHORITATIVE baseline for account-setting fields
-    xp: Math.max(local.xp || 0, remote.xp || 0),
+    ...mergeXp(local, remote),
+    ...mergeSettings(local, remote),
     streak: Math.max(
       normalizedStreak(local.streak || 0, local.lastActiveDate, today),
       normalizedStreak(remote.streak || 0, remote.lastActiveDate, today)
@@ -136,7 +146,7 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     solvedQuestionIds: unionValues(local.solvedQuestionIds, remote.solvedQuestionIds),
     rewardedQuestionIds: unionValues(local.rewardedQuestionIds, remote.rewardedQuestionIds),
     unlockedBadges: unionValues(local.unlockedBadges, remote.unlockedBadges),
-    favoriteWordIds: unionValues(local.favoriteWordIds, remote.favoriteWordIds),
+    ...mergeFavorites(local, remote),
     dailyReviewXpIds: mergeDailyScopedValue(
       local.lastActiveDate,
       remote.lastActiveDate,
@@ -163,5 +173,14 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     lastSyncSuccessAt: Math.max(local.lastSyncSuccessAt || 0, remote.lastSyncSuccessAt || 0) || undefined,
     activeSession: local.activeSession ?? null,
     lastCompletedWord: local.lastCompletedWord,
+    counterSource: local.counterSource,
   };
+}
+
+/**
+ * What an upload stores: this device's copy with the cloud's progress from
+ * other devices merged in. Settings and favourites follow their timestamps.
+ */
+export function mergeForUpload(local: UserData, server: UserData, today: Date = new Date()): UserData {
+  return mergeUserData(local, server, today);
 }

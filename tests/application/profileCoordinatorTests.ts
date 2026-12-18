@@ -35,9 +35,9 @@ export async function runProfileCoordinatorTests() {
   uid = "a";
   const merged = await coordinator.prepareAccount("a", "merge", () => uid);
   await coordinator.commitAccount(merged, () => uid);
-  assert(writes.join() === "profile:a,progress:a" && profiles.get("guest") === guest, "Explicit merge commits to the selected account and leaves guest intact");
+  assert(writes.join() === "profile:a,progress:a" && profiles.get("guest")!.solvedQuestionIds.length === 0, "Explicit merge commits to the selected account and the guest starts over");
   const restoredGuest = await coordinator.loadGuest();
-  assert(restoredGuest.solvedQuestionIds.join() === "guest", "Signing out can restore the unchanged guest profile");
+  assert(restoredGuest.solvedQuestionIds.length === 0 && restoredGuest.xp === 0, "After a merge, signing out opens a fresh guest");
   uid = "b";
   const otherAccount = await coordinator.prepareAccount("b", "account", () => uid);
   assert(!otherAccount.data.solvedQuestionIds.includes("guest") && !otherAccount.data.solvedQuestionIds.includes("account:a"), "A second account does not consume guest or first-account cache");
@@ -49,9 +49,9 @@ export async function runProfileCoordinatorTests() {
   assert(failed && writes.length === before && !profiles.has("account:b"), "Failed remote read leaves both profiles untouched");
   uid = "a";
   const restarted = createProfileCoordinator(store, remote, () => new Date("2026-11-02T12:00:00Z"));
-  assert(await restarted.hasAccountCache("a"), "Account cache remains identifiable after coordinator restart");
+  assert(await restarted.loadAccountCache("a") !== null, "Account cache remains identifiable after coordinator restart");
   const restored = await restarted.prepareAccount("a", "account", () => uid);
-  assert(restored.data.solvedQuestionIds.includes("guest") && profiles.get("guest") === guest, "Restart restores explicitly merged account while retaining the guest copy");
+  assert(restored.data.solvedQuestionIds.includes("guest") && profiles.get("guest")!.solvedQuestionIds.length === 0, "Restart restores the merged account; the guest stays fresh");
   const switchingRemote: RemoteProgressRepository = { ...remote, async fetch() { uid = "b"; return { status: "found", data: account }; } };
   const switching = createProfileCoordinator(store, switchingRemote, () => new Date());
   uid = "a";

@@ -4,7 +4,6 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { ActivityIndicator, Linking, NativeModules, Platform, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { createApplication } from "../application/createApplication";
-import { AppDialog } from "../components/AppDialog";
 import { ErrorBoundary } from "../components/ErrorBoundary";
 import { UpdateDialog } from "../components/UpdateDialog";
 import { allQuestions, CONTENT_VERSION } from "../content/questions";
@@ -15,7 +14,9 @@ import { AuthScreen } from "../screens/AuthScreen";
 import { useUserProgress } from "../state/useUserProgress";
 import { C } from "../theme/colors";
 import { AppNavigator } from "./AppNavigator";
+import { ProfileSwitchDialog } from "./ProfileSwitchDialog";
 import { useProfileSwitch } from "./useProfileSwitch";
+import { copyByLocale } from "../i18n/en";
 
 import { ToastProvider } from "../context/ToastContext";
 
@@ -74,33 +75,11 @@ function ApplicationRoot() {
     return () => subscription.remove();
   }, []);
 
+  const copy = copyByLocale[userProgress.userData.locale];
   if (profileSwitch.stage !== "ready") {
-    const tr = userProgress.userData.locale === "tr";
-    const legacy = profileSwitch.stage === "legacy";
-    const choice = profileSwitch.stage === "choice";
-    const comparison = profileSwitch.comparison;
-    const comparisonText = comparison
-      ? tr
-        ? `Misafir: ${comparison.guestWords} çözülmüş kelime · ${comparison.guestXp} XP\nHesap: ${comparison.accountWords} çözülmüş kelime · ${comparison.accountXp} XP\n\nBirleştirince ${comparison.additionalWords} yeni kelime eklenir; XP ${comparison.mergedXp} olur. Diğer öğrenme kayıtları da korunur. Misafir kaydı cihazda kalır.`
-        : `Guest: ${comparison.guestWords} answered words · ${comparison.guestXp} XP\nAccount: ${comparison.accountWords} answered words · ${comparison.accountXp} XP\n\nMerging adds ${comparison.additionalWords} words and keeps ${comparison.mergedXp} XP. Other learning records are also preserved. Guest data stays on this device.`
-      : (tr ? "Misafir ilerlemeni hesabına eklemek ister misin?" : "Would you like to add guest progress to your account?");
-    const failureText = profileSwitch.failure === "permission"
-      ? (tr ? "Hesap verilerine erişim reddedildi. Tekrar dene; sorun sürerse destekle iletişime geç." : "Account data access was denied. Try again or contact support.")
-      : profileSwitch.failure === "connection"
-        ? (tr ? "Buluta bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene." : "Could not connect to the cloud. Check your connection and try again.")
-        : profileSwitch.failure === "data"
-          ? (tr ? "Profil verileri eşitlenemedi. İlerlemen korunuyor; tekrar dene." : "Profile data could not be synced. Your progress is preserved; try again.")
-          : (tr ? "Bağlantını ve cihazındaki boş alanı kontrol edip tekrar dene. İlerlemen korunuyor." : "Check your connection and device storage, then try again. Your progress is preserved.");
     return <>
-      <LoadingScreen text={tr ? "Profil hazırlanıyor..." : "Preparing your profile..."} />
-      <AppDialog
-        visible={legacy || choice || profileSwitch.stage === "error"}
-        title={legacy ? (tr ? "Eski ilerlemeni bulduk" : "Previous progress found") : choice ? (tr ? "Misafir ilerlemen" : "Guest progress") : (tr ? "Profil açılamadı" : "Could not open profile")}
-        message={legacy ? (tr ? "Bu cihazdaki eski ilerlemenin kime ait olduğunu doğrulayamıyoruz. Misafir profiline eklemek ister misin? Orijinal kayıt korunur." : "We cannot verify who owns this device's previous progress. Add it to the guest profile? The original will be preserved.") : choice ? comparisonText : failureText}
-        primaryAction={{ label: legacy ? (tr ? "Misafire ekle" : "Add to guest") : choice ? (tr ? "Birleştir" : "Merge") : (tr ? "Tekrar dene" : "Try again"), onPress: () => { if (legacy) void profileSwitch.chooseLegacy(true); else if (choice) void profileSwitch.chooseAccount("merge"); else profileSwitch.retry(); } }}
-        secondaryAction={legacy ? { label: tr ? "Şimdilik koru" : "Keep separate", onPress: () => { void profileSwitch.chooseLegacy(false); } } : choice ? { label: tr ? "Hesabımla devam et" : "Use my account", onPress: () => { void profileSwitch.chooseAccount("account"); } } : profileSwitch.hasAccount ? { label: tr ? "Misafir olarak devam et" : "Continue as guest", onPress: () => { void profileSwitch.backToGuest(); } } : undefined}
-        onRequestClose={() => {}}
-      />
+      <LoadingScreen text={copy.profile.profilePreparing} />
+      <ProfileSwitchDialog profileSwitch={profileSwitch} copy={copy.profile} />
     </>;
   }
 
@@ -118,7 +97,7 @@ function ApplicationRoot() {
   }
 
   if (!userProgress.isHydrated || !catalogueReady || (!fontsLoaded && !fontError)) {
-    return <LoadingScreen text="Bahçen hazırlanıyor..." />;
+    return <LoadingScreen text={copy.profile.gardenPreparing} />;
   }
 
   return (

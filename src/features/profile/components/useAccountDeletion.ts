@@ -15,10 +15,10 @@ export function useAccountDeletion({ copy, deleteAccount, onLoggedOut, setBusy }
         void executeDelete();
       }
     } else {
-      Alert.alert("Hesabı Sil", confirmMsg, [
-        { text: "İptal", style: "cancel" },
+      Alert.alert(copy.profile.deleteAccountBtn, confirmMsg, [
+        { text: copy.profile.deleteAccountCancel, style: "cancel" },
         {
-          text: "Sil",
+          text: copy.profile.deleteAccountAction,
           style: "destructive",
           onPress: () => void executeDelete(),
         },
@@ -39,17 +39,13 @@ export function useAccountDeletion({ copy, deleteAccount, onLoggedOut, setBusy }
       const underlying = isPartial ? e.cause : e;
       if (errorDetail(underlying, "code") === "auth/requires-recent-login") {
         Alert.alert(
-          "Yeniden Giriş Gerekli",
-          isPartial
-            ? "Verilerin zaten silindi; hesabını tamamen kapatmak için lütfen yeniden giriş yapıp tekrar dene."
-            : "Güvenliğin için hesabını silmeden önce lütfen oturumu kapatıp yeniden giriş yap."
+          copy.profile.deleteAccountReloginTitle,
+          isPartial ? copy.profile.deleteAccountReloginPartial : copy.profile.deleteAccountReloginBefore
         );
       } else {
         Alert.alert(
-          "Hata",
-          isPartial
-            ? "Verilerin silindi, ancak hesap kaydın tam olarak kaldırılamadı. Lütfen tekrar giriş yapıp tekrar dene."
-            : "Hesap silinirken bir hata oluştu. Lütfen tekrar giriş yapıp deneyin."
+          copy.profile.deleteAccountErrorTitle,
+          isPartial ? copy.profile.deleteAccountPartial : copy.profile.deleteAccountFailed
         );
       }
     } finally {

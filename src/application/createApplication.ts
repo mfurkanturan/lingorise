@@ -1,7 +1,6 @@
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { calculatePracticeAnswerXp } from "../domain/practice/answer";
-import { createAccountSession } from "./accountSession";
-import { createAccountService } from "./account";
+import { createAccountService, PartialAccountDeletionError } from "./account";
 import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
 import { createDataManagement } from "./dataManagement";
@@ -13,16 +12,16 @@ import { createSessionCommands } from "./sessionCommands";
 import { createSessionResultRecorder } from "./sessionResults";
 import { createSynchronization } from "./synchronization";
 import { createProfileCoordinator } from "./profileCoordinator";
+import { createProfileSwitch } from "./profileSwitch";
 import { normalizeUserData } from "../domain/user/normalization";
 
 export function createApplication(deps: ApplicationDependencies, bundled: MeaningMatchQuestion[], contentVersion: string) {
   const catalogue = createQuestionCatalogue(bundled, contentVersion);
-  const account = createAccountService(deps.account, deps.remote, deps.telemetry);
+  const account = createAccountService(deps.account, deps.remote, deps.telemetry, deps.clock);
   const synchronization = createSynchronization(deps.local, deps.remote, deps.clock, deps.telemetry);
   const sessions = createSessionBuilder(catalogue, deps.random);
   const learning = createLearningCatalogue(catalogue, deps.random);
-  const progress = createProgressController(deps, catalogue);
-  const accountSession = createAccountSession(synchronization, progress);
+  const progress = createProgressController(deps, catalogue, uid => void closeDeletedAccount(uid));
   const profiles = deps.local.loadProfile && deps.local.saveProfile && deps.local.backupLegacyProfile
     ? createProfileCoordinator({ loadProfile: deps.local.loadProfile, saveProfile: deps.local.saveProfile, backupLegacyProfile: deps.local.backupLegacyProfile,
       readUnassignedLegacyProfile: deps.local.readUnassignedLegacyProfile, resolveLegacyProfile: deps.local.resolveLegacyProfile,
@@ -38,16 +37,45 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
       throw error;
     }
   };
+  // The account was deleted, maybe on another device: forget this device's copy
+  // and sign out. Right after a fresh sign-in this also finishes a deletion whose
+  // credential step had failed.
+  async function closeDeletedAccount(uid: string) {
+    if (account.current()?.uid !== uid) return;
+    progress.reportAccountClosed();
+    await progress.beginProfileTransition();
+    await deps.local.removeProfile?.(`account:${uid}`);
+    await deps.local.clearWritingAttempts?.(`account:${uid}`);
+    await deps.local.clearPending?.(uid);
+    // An interrupted deletion may have left cloud data behind its marker: finish
+    // it first, and keep the credential until it is gone so the next sign-in retries.
+    try { await deps.remote.delete(uid); await deps.account.deleteCredential(uid); } catch { await account.logout(); }
+  }
+  const profileSwitch = profiles
+    ? createProfileSwitch({ account: deps.account, profiles, progress, signOut: signOutProfile, closeAccount: closeDeletedAccount, now: deps.clock.nowDate })
+    : null;
   const deleteAccountProfile = async () => {
     const current = account.current();
     const previous = progress.getSnapshot().userData;
     const previousOwner = progress.getManagedProfile();
+    const forgetLocalCopy = async () => {
+      if (!current) return;
+      await deps.local.removeProfile?.(`account:${current.uid}`);
+      await deps.local.clearWritingAttempts?.(`account:${current.uid}`);
+    };
     try {
       await progress.beginProfileTransition();
       await account.deleteAccount();
-      if (current) await deps.local.removeProfile?.(`account:${current.uid}`);
+      await forgetLocalCopy();
     }
     catch (error) {
+      // The cloud data is already gone: never reopen the local copy, whose
+      // next save would upload it again. Signing out shows the guest profile.
+      if (error instanceof PartialAccountDeletionError) {
+        await forgetLocalCopy();
+        await account.logout();
+        throw error;
+      }
       if (current && previousOwner === `account:${current.uid}` && account.current()?.uid === current.uid) progress.activateProfile(previousOwner, previous);
       throw error;
     }
@@ -71,8 +99,8 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
     createResultRecorder: () => createSessionResultRecorder(deps.telemetry.track, progress.getSnapshot().markLevelExamPassed, progress.getSnapshot().recordTopicAssessment),
     account,
     synchronization,
-    accountSession,
     profiles,
+    profileSwitch,
     signOutProfile,
     deleteAccountProfile,
     reminders: deps.notifications,

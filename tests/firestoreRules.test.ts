@@ -40,6 +40,8 @@ async function main() {
     await assertFails(setDoc(doc(alice, "users/alice"), { passedLevelExams: "A1" }, { merge: true }));
     await assertFails(setDoc(doc(alice, "users/alice/progress/main"), { xp: -100 }, { merge: true }));
     await assertSucceeds(setDoc(doc(alice, "users/alice"), { xp: 50, level: "A2", passedLevelExams: ["A1"] }, { merge: true }));
+    await assertFails(setDoc(doc(alice, "users/alice"), { xpBySource: "legacy" }, { merge: true }));
+    await assertSucceeds(setDoc(doc(alice, "users/alice"), { xp: 60, xpBySource: { legacy: 50, "device:a1": 10 } }, { merge: true }));
 
     // S1 — EDITORIAL REVIEWER & REVIEW RULES TESTS
     // 1. Unauthenticated / non-reviewer users cannot read or write reviews
@@ -149,6 +151,17 @@ async function main() {
       rubricVersion: "2026.09.p1",
       decision: "approved",
     }));
+
+    // A deleted account is marked first; after that no device may write its data again.
+    const carol = env.authenticatedContext("carol").firestore();
+    await assertSucceeds(setDoc(doc(carol, "users/carol"), { xp: 10 }));
+    await assertFails(setDoc(doc(bob, "deletedAccounts/carol"), { deletedAt: 1 }));
+    await assertSucceeds(setDoc(doc(carol, "deletedAccounts/carol"), { deletedAt: 1 }));
+    await assertFails(setDoc(doc(carol, "users/carol"), { xp: 20 }, { merge: true }));
+    await assertFails(setDoc(doc(carol, "users/carol/progress/main"), { xp: 20 }));
+    await assertFails(setDoc(doc(carol, "users/carol/items/q1"), { attempts: 1 }));
+    await assertSucceeds(deleteDoc(doc(carol, "users/carol")));
+    await assertFails(deleteDoc(doc(carol, "deletedAccounts/carol")));
 
     console.log("Firestore rules: PASS");
   } finally {

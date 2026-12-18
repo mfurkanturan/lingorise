@@ -20,6 +20,7 @@ service cloud.firestore {
 
     function isValidUserDoc(data) {
       return (!('xp' in data) || isNonNegativeNumber(data.xp))
+        && (!('xpBySource' in data) || data.xpBySource is map)
         && (!('streak' in data) || isNonNegativeNumber(data.streak))
         && (!('level' in data) || isValidLevelCode(data.level))
         && (!('passedLevelExams' in data) || data.passedLevelExams is list)
@@ -43,28 +44,44 @@ service cloud.firestore {
         && (!('intervalDays' in data) || isNonNegativeNumber(data.intervalDays));
     }
 
+    // An account deleted on any device: written first by the deletion, kept
+    // for good, and checked by every write below so no device can upload the
+    // account's data again.
+    function isOpenAccount(userId) {
+      return !exists(/databases/$(database)/documents/deletedAccounts/$(userId));
+    }
+
+    match /deletedAccounts/{userId} {
+      allow read, create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
     // User progress and profile data: Only authenticated owner can read & write
     match /users/{userId} {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create, update: if request.auth != null && request.auth.uid == userId
+        && isOpenAccount(userId)
         && isValidUserDoc(request.resource.data);
       allow delete: if request.auth != null && request.auth.uid == userId;
 
       match /progress/{document=**} {
         allow read: if request.auth != null && request.auth.uid == userId;
         allow create, update: if request.auth != null && request.auth.uid == userId
+          && isOpenAccount(userId)
           && isValidUserDoc(request.resource.data);
         allow delete: if request.auth != null && request.auth.uid == userId;
       }
 
       match /dailyTasks/{document=**} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
+        allow read, delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId && isOpenAccount(userId);
       }
 
       // Per-word SRS state belongs only to its owner.
       match /items/{itemId} {
         allow read: if request.auth != null && request.auth.uid == userId;
         allow create, update: if request.auth != null && request.auth.uid == userId
+          && isOpenAccount(userId)
           && isValidItemDoc(request.resource.data);
         allow delete: if request.auth != null && request.auth.uid == userId;
       }

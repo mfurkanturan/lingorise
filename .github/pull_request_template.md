@@ -10,5 +10,4 @@
 
 <!-- Data, sync, auth or user-flow impact. "None" is a valid answer. -->
 
-<!-- Over 400 changed lines (content and generated files excluded)? Add a line:
-Size-Exception: <reason> -->
+<!-- Over 400 changed lines (content and generated files excluded)? Add a "Size-Exception: <reason>" line. -->

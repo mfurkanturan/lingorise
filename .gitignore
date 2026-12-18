@@ -20,17 +20,9 @@ android/.gradle/
 *.apk
 *.aab
 
-# Ad-hoc debug screenshots taken during development sessions
-lingorise-logo-check.png
-lingorise-topbar-check.png
-navbar_check.png
-redesign_bottom.png
-redesign_top.png
-screen_bottom_v2.png
-screen_final_bottom.png
-screen_final_top.png
-screen_top_v2.png
-screenshot_action_ready.png
+# Ad-hoc debug screenshots taken during development sessions (repo root only;
+# real images live under assets/, public/ and docs/)
+/*.png
 
 # Local MCP runtime configuration
 .mcp.json

@@ -133,7 +133,9 @@ export function PracticeHubHero(props: Props) {
   const { copy, curriculumNext, pendingCheckpoint } = props;
   const badge = curriculumNext && !pendingCheckpoint ? copy.game.hubNextLesson : copy.game.hubBadgeRecommended;
 
-  if (props.isLevelFullyLearned) return <LevelDoneHero props={props} badge={badge} />;
+  if (props.isLevelFullyLearned) {
+    return <LevelDoneHero props={props} badge={badge} />;
+  }
 
   const { title, reason, meta, labelMeta } = recommendedHeroText(props);
   return (

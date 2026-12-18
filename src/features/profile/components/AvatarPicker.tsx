@@ -2,14 +2,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
 import { C } from "../../../theme/colors";
 import { Copy } from "../../../i18n/en";
+import { formatTemplate } from "../../../utils/formatters";
 import { S } from "./AccountManagementCard.styles";
 
 export const AVATARS = [
-  { id: "sprig", icon: "leaf-outline" as const, label: "Filiz" },
-  { id: "sprout", icon: "sunny-outline" as const, label: "Işık" },
-  { id: "flower", icon: "flower-outline" as const, label: "Çiçek" },
-  { id: "tree", icon: "earth-outline" as const, label: "Doğa" },
-  { id: "heart", icon: "heart-outline" as const, label: "Sevgi" },
+  { id: "sprig", icon: "leaf-outline" as const, labelKey: "avatarSprigLabel" as const },
+  { id: "sprout", icon: "sunny-outline" as const, labelKey: "avatarSproutLabel" as const },
+  { id: "flower", icon: "flower-outline" as const, labelKey: "avatarFlowerLabel" as const },
+  { id: "tree", icon: "earth-outline" as const, labelKey: "avatarTreeLabel" as const },
+  { id: "heart", icon: "heart-outline" as const, labelKey: "avatarHeartLabel" as const },
 ];
 
 /**
@@ -35,7 +36,7 @@ export function AvatarPicker({
             onPress={() => onAvatarChange && onAvatarChange(av.id)}
             style={[S.avatarBtn, avatarId === av.id && S.avatarBtnActive]}
             accessibilityRole="radio"
-            accessibilityLabel={`${av.label} avatarı`}
+            accessibilityLabel={formatTemplate(copy.profile.avatarA11yLabel, { name: copy.profile[av.labelKey] })}
             accessibilityState={{ selected: avatarId === av.id }}
           >
             <Ionicons name={av.icon} size={20} color={avatarId === av.id ? C.white : C.primary} />

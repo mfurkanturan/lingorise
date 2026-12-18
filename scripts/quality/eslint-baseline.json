@@ -133,20 +133,6 @@
     "src/domain/review/spacedRepetition.ts": {
       "max-len:2": 1
     },
-    "src/domain/sync/lastWriteWins.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/sync/progressMerge.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/sync/progressMergeFields.ts": {
-      "max-len:2": 4,
-      "max-params:2": 1
-    },
-    "src/domain/sync/sourceCounters.ts": {
-      "max-len:2": 5
-    },
     "src/domain/user/migrations.ts": {
       "complexity:2": 1
     },

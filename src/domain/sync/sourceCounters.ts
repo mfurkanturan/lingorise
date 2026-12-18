@@ -21,7 +21,9 @@ const sum = (values: number[]) => values.reduce((total, value) => total + value,
 /** Counts with any unexplained part of `total` assigned to the legacy source. */
 export function settleCounts(counts: SourceCounts | undefined, total: number): SourceCounts {
   const settled = { ...(counts ?? {}) };
-  const explained = sum(Object.entries(settled).filter(([source]) => source !== LEGACY_SOURCE).map(([, value]) => value));
+  const explained = sum(Object.entries(settled)
+    .filter(([source]) => source !== LEGACY_SOURCE)
+    .map(([, value]) => value));
   const legacy = Math.max(settled[LEGACY_SOURCE] ?? 0, (total || 0) - explained);
   if (legacy > 0) settled[LEGACY_SOURCE] = legacy;
   else delete settled[LEGACY_SOURCE];
@@ -37,7 +39,8 @@ export function mergeCounts(left: SourceCounts, right: SourceCounts): SourceCoun
 export const totalCount = (counts: SourceCounts) => sum(Object.values(counts));
 
 export function mergeXp(local: UserData, remote: UserData): Pick<UserData, "xp" | "xpBySource"> {
-  const xpBySource = mergeCounts(settleCounts(local.xpBySource, local.xp), settleCounts(remote.xpBySource, remote.xp));
+  const localCounts = settleCounts(local.xpBySource, local.xp);
+  const xpBySource = mergeCounts(localCounts, settleCounts(remote.xpBySource, remote.xp));
   return { xp: totalCount(xpBySource), xpBySource };
 }
 
@@ -53,7 +56,9 @@ function settleHistory(entry: PracticeHistoryEntry): HistoryCounts {
   const sources = new Set([...Object.keys(settled), LEGACY_SOURCE]);
   const legacy = { answers: 0, correct: 0, xp: 0 };
   for (const field of HISTORY_FIELDS) {
-    const explained = sum([...sources].filter(source => source !== LEGACY_SOURCE).map(source => settled[source]?.[field] ?? 0));
+    const explained = sum([...sources]
+      .filter(source => source !== LEGACY_SOURCE)
+      .map(source => settled[source]?.[field] ?? 0));
     legacy[field] = Math.max(settled[LEGACY_SOURCE]?.[field] ?? 0, (entry[field] || 0) - explained);
   }
   if (legacy.answers || legacy.correct || legacy.xp) settled[LEGACY_SOURCE] = legacy;
@@ -72,22 +77,37 @@ function historyEntry(date: string, bySource: HistoryCounts): PracticeHistoryEnt
   };
 }
 
+function maxHistoryCounts(left: HistoryCounts[string], right: HistoryCounts[string]): HistoryCounts[string] {
+  return {
+    answers: Math.max(left.answers, right.answers),
+    correct: Math.max(left.correct, right.correct),
+    xp: Math.max(left.xp, right.xp),
+  };
+}
+
 /** One day's practice from two copies: per source, the higher count of each field. */
 export function mergeHistoryEntries(left: PracticeHistoryEntry, right: PracticeHistoryEntry): PracticeHistoryEntry {
   const merged = settleHistory(left);
   for (const [source, counts] of Object.entries(settleHistory(right))) {
     const existing = merged[source];
-    merged[source] = existing
-      ? { answers: Math.max(existing.answers, counts.answers), correct: Math.max(existing.correct, counts.correct), xp: Math.max(existing.xp, counts.xp) }
-      : counts;
+    merged[source] = existing ? maxHistoryCounts(existing, counts) : counts;
   }
   return historyEntry(left.date, merged);
 }
 
 /** Records one answer by `source` in a day's practice. */
-export function addToHistoryEntry(entry: PracticeHistoryEntry, source: string, correct: boolean, xp: number): PracticeHistoryEntry {
+export function addToHistoryEntry(
+  entry: PracticeHistoryEntry,
+  source: string,
+  correct: boolean,
+  xp: number,
+): PracticeHistoryEntry {
   const bySource = settleHistory(entry);
   const current = bySource[source] ?? { answers: 0, correct: 0, xp: 0 };
-  bySource[source] = { answers: current.answers + 1, correct: current.correct + (correct ? 1 : 0), xp: current.xp + xp };
+  bySource[source] = {
+    answers: current.answers + 1,
+    correct: current.correct + (correct ? 1 : 0),
+    xp: current.xp + xp,
+  };
   return historyEntry(entry.date, bySource);
 }

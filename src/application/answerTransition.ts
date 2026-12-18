@@ -12,7 +12,9 @@ export function createAnswerTransition(catalogue: QuestionCatalogue, clock: Cloc
   return (prev: UserData, question: MeaningMatchQuestion, picked: string, xpReward: number, sessionMode: PracticeSessionMode, quality?: AnswerQualityMeta) => {
     const events: TelemetryEvent[] = [];
     function track<E extends TelemetryEvent>(name: E["name"], params: E["params"]) { events.push({ name, params } as TelemetryEvent); }
-    const next = applyPracticeAnswer(prev, question, picked, xpReward, sessionMode, clock.now(), clock.todayISO(), random.next);
+    const next = applyPracticeAnswer(prev, { question, picked, xpReward, sessionMode }, {
+      now: clock.now(), today: clock.todayISO(), random: random.next,
+    });
     const correctAnswer = question.meaning || question.answer;
     const isCorrect = picked === correctAnswer;
 

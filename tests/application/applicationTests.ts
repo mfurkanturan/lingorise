@@ -222,7 +222,11 @@ export async function runApplicationTests() {
     await app.progress.hydrate();
     const question = allQuestions[0];
     const before = clone(app.progress.getSnapshot().userData);
-    const expected = applyPracticeAnswer(before, question, question.meaning, question.xp || 10, "PRACTICE", epoch, today, () => 0.5);
+    const expected = applyPracticeAnswer(
+      before,
+      { question, picked: question.meaning, xpReward: question.xp || 10, sessionMode: "PRACTICE" },
+      { now: epoch, today, random: () => 0.5 },
+    );
     state.events.length = 0;
     app.progress.getSnapshot().recordAnswer(question, question.meaning, question.xp || 10, "PRACTICE");
     await settle();

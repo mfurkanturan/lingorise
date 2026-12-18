@@ -67,7 +67,14 @@ export function SessionRoute({ application, session, userData, userProgress, cop
           session.recordSessionStep(pickedAnswer === correctAnswer, actualXpEarned);
           recordAnswer(question, pickedAnswer, xpReward, session.sessionMode, quality);
           const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : question.word;
-          if (shouldOfferWriting(application.writing.getTask(question.id), { id: question.id, level: question.level, word: englishWord }, session.sessionMode, pickedAnswer === correctAnswer, Boolean(session.writingOffer))) {
+          const writingTask = application.writing.getTask(question.id);
+          const writingQuestion = { id: question.id, level: question.level, word: englishWord };
+          const writingAnswer = {
+            mode: session.sessionMode,
+            isCorrect: pickedAnswer === correctAnswer,
+            alreadyOffered: Boolean(session.writingOffer),
+          };
+          if (shouldOfferWriting(writingTask, writingQuestion, writingAnswer)) {
             session.setWritingOffer({ questionId: question.id, status: "offered" });
           }
           session.setSubmitted(true);

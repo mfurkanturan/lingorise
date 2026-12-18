@@ -16,7 +16,7 @@
       "max-len:2": 1
     },
     "src/app/SessionRoute.tsx": {
-      "max-len:2": 3
+      "max-len:2": 2
     },
     "src/app/navigatorHooks.ts": {
       "max-len:2": 1
@@ -136,10 +136,6 @@
     },
     "src/domain/learning/topicCheckpoint.ts": {
       "max-len:2": 2
-    },
-    "src/domain/learning/writing.ts": {
-      "max-len:2": 4,
-      "max-params:2": 1
     },
     "src/domain/models/user.ts": {
       "max-len:2": 1

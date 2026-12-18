@@ -16,46 +16,15 @@ export const S = StyleSheet.create({
     alignItems: "center",
     gap: 12,
   },
-  iconCircleGuest: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: C.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircleUser: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: C.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
   copy: {
     flex: 1,
     minWidth: 0,
     gap: 2,
   },
-  title: {
-    color: C.ink,
-    fontSize: 15.5,
-    fontWeight: "700",
-  },
-  subtitle: {
-    color: C.muted,
-    fontSize: 12.5,
-    lineHeight: 16,
-  },
   nameRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-  },
-  userName: {
-    color: C.ink,
-    fontSize: 15.5,
-    fontWeight: "700",
   },
   userEmail: {
     color: C.muted,

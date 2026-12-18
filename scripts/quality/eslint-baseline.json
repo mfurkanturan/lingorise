@@ -211,31 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/profile/components/AccountManagementCard.styles.ts": {
-      "max-lines:2": 1
-    },
-    "src/features/profile/components/AccountManagementCard.tsx": {
-      "max-len:2": 1,
-      "max-lines-per-function:2": 1
-    },
-    "src/features/profile/components/AvatarPicker.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/profile/components/DataManagementCard.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/profile/components/DevClockCard.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/profile/components/EditableAccountName.tsx": {
-      "max-len:2": 1
-    },
-    "src/features/profile/components/useAccountManagementActions.ts": {
-      "max-len:2": 1
-    },
-    "src/features/profile/hooks/useDataManagement.ts": {
-      "max-len:2": 1
-    },
     "src/features/progress/components/WordNotebookModal.tsx": {
       "max-len:2": 1,
       "max-lines-per-function:2": 1

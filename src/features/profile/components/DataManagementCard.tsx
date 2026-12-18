@@ -38,7 +38,9 @@ function DataManagementDialogs({ copy, state }: { copy: Copy; state: ReturnType<
             <Pressable onPress={() => setBackupExported(null)}><Ionicons name="close" size={20} color={C.ink} /></Pressable>
           </View>
           <ScrollView style={S.jsonScroll}><Text style={S.jsonTxt}>{backupExported}</Text></ScrollView>
-          <Pressable style={S.jsonOkBtn} onPress={() => setBackupExported(null)}><Text style={S.jsonOkBtnTxt}>Tamam</Text></Pressable>
+          <Pressable style={S.jsonOkBtn} onPress={() => setBackupExported(null)}>
+            <Text style={S.jsonOkBtnTxt}>Tamam</Text>
+          </Pressable>
         </View></View>
       </Modal>}
     </>

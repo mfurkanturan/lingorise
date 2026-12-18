@@ -70,7 +70,12 @@ export function DevClockCard({ onRefresh, locale = "tr", reduceMotion }: Props) 
       <Pressable style={S.btn} onPress={() => setShowUpdate(true)} accessibilityRole="button" accessibilityLabel="Güncelleme penceresini dene">
         <Text style={S.btnTxt}>Güncelleme penceresini dene</Text>
       </Pressable>
-      <UpdateDialog visible={showUpdate} locale={locale} reduceMotion={reduceMotion} onClose={() => setShowUpdate(false)} />
+      <UpdateDialog
+        visible={showUpdate}
+        locale={locale}
+        reduceMotion={reduceMotion}
+        onClose={() => setShowUpdate(false)}
+      />
     </View>
   );
 }

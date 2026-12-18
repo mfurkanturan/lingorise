@@ -46,7 +46,9 @@ function reminderContent(message: ReminderMessage) {
   return { title: message.title, body: message.body, data: { kind: "daily-reminder" } };
 }
 
-async function scheduleReminderPlan(Notifications: NotificationsModule, plan: ReminderPlan, hour: number): Promise<void> {
+async function scheduleReminderPlan(
+  Notifications: NotificationsModule, plan: ReminderPlan, hour: number,
+): Promise<void> {
   const channel = Platform.OS === "android" ? { channelId: CHANNEL_ID } : {};
   const types = Notifications.SchedulableTriggerInputTypes;
   for (const message of plan.weekly) {

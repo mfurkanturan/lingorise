@@ -48,6 +48,10 @@ export interface ProfileSwitchDependencies {
   now(): Date;
 }
 
+/** The account's own copy, when the cloud has nothing to add to it. */
+const cacheOnly = (cache: UserData) => ({ cache, remote: { status: "absent" } as const, empty: DEFAULT_USER_DATA });
+const mergeSession = (restoringSession: boolean, accountCached: boolean) => ({ restoringSession, accountCached });
+
 /**
  * Picks the profile that matches the signed-in account and moves the learner
  * between guest and account profiles. Every auth event starts a new run;
@@ -85,8 +89,8 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
       if (isStale(sequence, id)) return;
       const latest = compareProfileProgress(guest, prepared.data, deps.now());
       if (lastComparison && JSON.stringify(latest) !== JSON.stringify(lastComparison)) return offerChoice(latest);
-      const source = { cache: prepared.data, remote: { status: "absent" } as const, empty: DEFAULT_USER_DATA };
-      prepared = { ...prepared, choice, data: selectAccountProgress(guest, source, choice, deps.now()) };
+      const data = selectAccountProgress(guest, cacheOnly(prepared.data), choice, deps.now());
+      prepared = { ...prepared, choice, data };
     }
     await finishAccount(id, prepared, sequence);
   }
@@ -104,15 +108,12 @@ export function createProfileSwitch(deps: ProfileSwitchDependencies) {
       // Offline: open the account's copy on this device when no guest
       // progress waits for a decision. Later uploads merge with the cloud.
       const offline = error instanceof RemoteStateUnknownError && cached;
-      const cachedSession = { restoringSession: initial, accountCached: true };
-      if (!offline || shouldOfferGuestMerge(guest, cachedSession, undefined, deps.now())) throw error;
+      if (!offline || shouldOfferGuestMerge(guest, mergeSession(initial, true), undefined, deps.now())) throw error;
       if (!isStale(sequence, id)) activate(`account:${id}`, cached);
       return;
     }
     if (isStale(sequence, id)) return;
-    if (shouldOfferGuestMerge(
-      guest, { restoringSession: initial, accountCached: cached !== null }, account.data, deps.now(),
-    )) {
+    if (shouldOfferGuestMerge(guest, mergeSession(initial, cached !== null), account.data, deps.now())) {
       // An account without progress of its own has nothing to choose between.
       if (!hasLearningProgress(account.data)) return activateAccount(id, "merge", sequence);
       return offerChoice(compareProfileProgress(guest, account.data, deps.now()));

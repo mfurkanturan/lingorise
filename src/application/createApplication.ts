@@ -47,7 +47,9 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
     await deps.local.removeProfile?.(`account:${uid}`);
     await deps.local.clearWritingAttempts?.(`account:${uid}`);
     await deps.local.clearPending?.(uid);
-    try { await deps.account.deleteCredential(uid); } catch { await account.logout(); }
+    // An interrupted deletion may have left cloud data behind its marker: finish
+    // it first, and keep the credential until it is gone so the next sign-in retries.
+    try { await deps.remote.delete(uid); await deps.account.deleteCredential(uid); } catch { await account.logout(); }
   }
   const profileSwitch = profiles
     ? createProfileSwitch({ account: deps.account, profiles, progress, signOut: signOutProfile, closeAccount: closeDeletedAccount, now: deps.clock.nowDate })

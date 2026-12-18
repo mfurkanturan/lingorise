@@ -1,4 +1,4 @@
-import { tr, copyByLocale } from "../../src/i18n/en";
+import { copyByLocale } from "../../src/i18n/en";
 import { allQuestions } from "../support/bundledCatalogue";
 import { getDueReviewItems } from "../../src/domain/review/spacedRepetition";
 import { DAY_MS } from "../support/learningFixtures";

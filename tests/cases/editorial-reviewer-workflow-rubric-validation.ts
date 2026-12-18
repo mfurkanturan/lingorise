@@ -1,6 +1,5 @@
 import { allQuestions } from "../support/bundledCatalogue";
 import { MeaningMatchQuestion } from "../../src/domain/models/content";
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 61. Editorial Reviewer Workflow & Rubric Validation (Sprint Plan S1):

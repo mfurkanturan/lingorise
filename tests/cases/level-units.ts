@@ -1,4 +1,3 @@
-import { tr } from "../../src/i18n/en";
 import { getQuestionsByLevel, getLevelUnitInfo, getCurrentLevelUnitQuestions } from "../support/bundledCatalogue";
 import { auditCurriculumLevel, getCurriculumTopics, getPendingTopicCheckpoint, getTopicProgressSummaries } from "../../src/content/curriculum";
 import { buildTopicCheckpoint } from "../support/learningFixtures";

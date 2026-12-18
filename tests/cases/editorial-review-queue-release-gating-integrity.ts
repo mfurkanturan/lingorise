@@ -1,5 +1,3 @@
-import { allQuestions } from "../support/bundledCatalogue";
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 70. Editorial Review Queue & Release Gating Integrity (Sprint Plan S10 & S11):

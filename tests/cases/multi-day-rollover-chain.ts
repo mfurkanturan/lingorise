@@ -11,10 +11,8 @@ console.log("\n37. Multi-Day Rollover Chain (7 days):");
     ...DEFAULT_USER_DATA,
     dailyQuests: createDailyQuests(10, false).map((q) => ({ ...q, current: q.target, completed: true })),
   };
-  let lastActive = "2026-02-01";
 
   for (let day = 1; day <= 7; day += 1) {
-    const closingDate = lastActive;
     const nextDate = `2026-02-0${day + 1}`;
     rolloverState = applyDailyRollover(rolloverState, nextDate);
     // Simulate the day being fully completed again, so the next rollover has
@@ -23,7 +21,6 @@ console.log("\n37. Multi-Day Rollover Chain (7 days):");
       ...rolloverState,
       dailyQuests: rolloverState.dailyQuests.map((q) => ({ ...q, current: q.target, completed: true })),
     };
-    lastActive = nextDate;
   }
 
   assert(rolloverState.questHistory.length === 7, `A full week of completed days archives 7 entries (got ${rolloverState.questHistory.length})`);

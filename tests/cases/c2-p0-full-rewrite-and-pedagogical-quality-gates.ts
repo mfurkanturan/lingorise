@@ -1,11 +1,10 @@
-import { auditEditorialQuestions } from "../../src/content/editorialQuality";
 import { assert } from "../support/assertions";
 
 // 63. C2 P0 Full Rewrite and Pedagogical Quality Gates (Sprint Plan S3):
 console.log("\n63. C2 P0 Full Rewrite and Pedagogical Quality Gates (Sprint Plan S3):");
 {
   const { c2Questions } = require("../../src/content/questions/c2");
-  const { auditEditorialQuestions, auditItemDetailed } = require("../../src/content/editorialQuality");
+  const { auditEditorialQuestions } = require("../../src/content/editorialQuality");
 
   // 1. C2 Inventory & genel kabul kriterleri (50 Precise + 50 Specialist = 100 items)
   assert(c2Questions.length === 100, "C2 catalogue contains exactly 100 items (actual: " + c2Questions.length + ")");

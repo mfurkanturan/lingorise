@@ -483,100 +483,58 @@
     },
     "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
       "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-require-imports:2": 8,
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 8
     },
     "tests/cases/a2-functional-production-progression-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-require-imports:2": 9,
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/automated-accessibility-scanner-reducemotion-audit.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 9
     },
     "tests/cases/b1-contextual-production-sense-disambiguation-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 12,
-      "@typescript-eslint/no-require-imports:2": 9,
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 9
     },
     "tests/cases/b2-reasoned-register-aware-production-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-require-imports:2": 2,
-      "@typescript-eslint/no-unused-vars:2": 2
+      "@typescript-eslint/no-require-imports:2": 2
     },
     "tests/cases/c1-critical-analysis-synthesis-nuance-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-require-imports:2": 2,
-      "@typescript-eslint/no-unused-vars:2": 2
+      "@typescript-eslint/no-require-imports:2": 2
     },
     "tests/cases/c2-p0-full-rewrite-and-pedagogical-quality-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 15,
-      "@typescript-eslint/no-require-imports:2": 2,
-      "@typescript-eslint/no-unused-vars:2": 2
-    },
-    "tests/cases/canonical-progress-merge-field-merge-regression-matrix.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/dictionary-completeness.ts": {
-      "@typescript-eslint/no-unused-vars:2": 2
+      "@typescript-eslint/no-require-imports:2": 2
     },
     "tests/cases/difficulty-based-new-word-ordering.ts": {
       "@typescript-eslint/no-explicit-any:2": 2
     },
     "tests/cases/editorial-review-queue-release-gating-integrity.ts": {
-      "@typescript-eslint/no-require-imports:2": 3,
-      "@typescript-eslint/no-unused-vars:2": 2
+      "@typescript-eslint/no-require-imports:2": 3
     },
     "tests/cases/editorial-reviewer-workflow-rubric-validation.ts": {
-      "@typescript-eslint/no-require-imports:2": 2,
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/garden-gamification-progress.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 2
     },
     "tests/cases/isolated-migration-steps.ts": {
-      "@typescript-eslint/no-explicit-any:2": 2,
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-explicit-any:2": 2
     },
     "tests/cases/item-definition-of-done-delivery-form-calibration.ts": {
       "@typescript-eslint/no-explicit-any:2": 39,
-      "@typescript-eslint/no-require-imports:2": 3,
-      "@typescript-eslint/no-unused-vars:2": 3
-    },
-    "tests/cases/level-exhausted-terminal-state.ts": {
-      "@typescript-eslint/no-unused-vars:2": 2
-    },
-    "tests/cases/level-units.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 3
     },
     "tests/cases/localization-key-parity-check.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/cases/migration-schema-versioning.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/multi-day-rollover-chain.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/multi-day-simulation.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
     },
     "tests/cases/practice-session-resume-schema.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
     },
     "tests/cases/production-ui-attempt-evaluation-gate.ts": {
-      "@typescript-eslint/no-require-imports:2": 3,
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-require-imports:2": 3
     },
     "tests/cases/screen-consistency.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1,
-      "@typescript-eslint/no-unused-vars:2": 1
+      "@typescript-eslint/no-explicit-any:2": 1
     },
     "tests/cases/storage-schema-migration-safe-recovery.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/fixtures/editorialAuditCalibration.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
     }
   }
 }

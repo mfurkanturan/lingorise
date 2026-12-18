@@ -1,7 +1,4 @@
-import { en } from "../../src/i18n/en";
 import { allQuestions } from "../support/bundledCatalogue";
-import { auditEditorialQuestions } from "../../src/content/editorialQuality";
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 62. Item Definition of Done, 23-Field Delivery Form & Quality Calibration (Sprint Plan S2):

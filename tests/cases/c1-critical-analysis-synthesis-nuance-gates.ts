@@ -1,5 +1,3 @@
-import { auditEditorialQuestions } from "../../src/content/editorialQuality";
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 68. C1 Critical Analysis, Synthesis & Nuance Gates (Sprint Plan S8):

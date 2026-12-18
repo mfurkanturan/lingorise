@@ -1,5 +1,3 @@
-import { auditEditorialQuestions } from "../../src/content/editorialQuality";
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 67. B2 Reasoned & Register-Aware Production Gates (Sprint Plan S7):

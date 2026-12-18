@@ -1,4 +1,4 @@
-import { applyDailyRollover, rolloverToToday } from "../../src/domain/gamification/dailyRollover";
+import { rolloverToToday } from "../../src/domain/gamification/dailyRollover";
 import { DAILY_QUEST_PRACTICE_ID, DAILY_QUEST_REVIEW_ID } from "../../src/domain/gamification/badges";
 import { recordLearningOutcome } from "../../src/domain/learning/mastery";
 import { DEFAULT_USER_DATA, normalizeUserData } from "../../src/domain/user/normalization";

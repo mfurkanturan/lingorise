@@ -1,5 +1,5 @@
 import { createDailyQuests, DAILY_QUEST_PRACTICE_ID } from "../../src/domain/gamification/badges";
-import { normalizeUserData, migrateV1ToV2, migrateV2ToV3 } from "../../src/domain/user/normalization";
+import { migrateV1ToV2, migrateV2ToV3 } from "../../src/domain/user/normalization";
 import { assert } from "../support/assertions";
 
 // 48. Migration steps are isolated, single-purpose functions (roadmap

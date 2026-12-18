@@ -1,4 +1,3 @@
-import { C } from "../../src/theme/colors";
 import * as fs from "fs";
 import * as path from "path";
 import { assert } from "../support/assertions";

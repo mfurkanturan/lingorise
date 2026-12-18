@@ -1,7 +1,6 @@
 import { recordLearningOutcome } from "../../src/domain/learning/mastery";
 import { normalizeUserData, CURRENT_SCHEMA_VERSION } from "../../src/domain/user/normalization";
 import { UserData } from "../../src/domain/models/user";
-import * as path from "path";
 import { assert } from "../support/assertions";
 
 // 42. Migration versioning (roadmap Birim 8.1, 8.3)

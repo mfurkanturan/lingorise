@@ -1,4 +1,4 @@
-import { en, tr, copyByLocale } from "../../src/i18n/en";
+import { copyByLocale } from "../../src/i18n/en";
 import { assert } from "../support/assertions";
 
 // 33. Every i18n key a component asks for actually exists

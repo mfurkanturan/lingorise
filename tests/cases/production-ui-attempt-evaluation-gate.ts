@@ -1,4 +1,3 @@
-import { C } from "../../src/theme/colors";
 import { assert } from "../support/assertions";
 
 // 69. Production UI & Attempt Evaluation Gate (Sprint Plan S9):

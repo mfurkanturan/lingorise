@@ -131,18 +131,6 @@
     "src/domain/editorial/delivery.ts": {
       "complexity:2": 1
     },
-    "src/domain/editorial/fields/collocation.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/example.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/identity.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
     "src/domain/editorial/fields/metadata.ts": {
       "complexity:2": 1,
       "max-len:2": 1

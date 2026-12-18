@@ -10,17 +10,17 @@ export function PracticeHubRoute({
   const knownQuestionIds = Array.from(
     new Set([...(userData.solvedQuestionIds || []), ...(userData.rewardedQuestionIds || [])]),
   );
-  const checkpointArgs = [
-    userData.level,
-    knownQuestionIds,
-    userData.learningProgress,
-    userData.locale,
-    userData.topicAssessments,
-  ] as const;
-  const pendingCheckpoint = getPendingTopicCheckpoint(...checkpointArgs);
-  const nextLesson = getNextCurriculumLesson(...checkpointArgs);
+  const topicQuery = {
+    level: userData.level,
+    solvedIds: knownQuestionIds,
+    learningProgress: userData.learningProgress,
+    locale: userData.locale,
+    topicAssessments: userData.topicAssessments,
+  };
+  const pendingCheckpoint = getPendingTopicCheckpoint(topicQuery);
+  const nextLesson = getNextCurriculumLesson(topicQuery);
   const nextTopic = nextLesson
-    ? getTopicProgressSummaries(...checkpointArgs).find(topic => topic.topicId === nextLesson.topicId)
+    ? getTopicProgressSummaries(topicQuery).find(topic => topic.topicId === nextLesson.topicId)
     : undefined;
   const unrewardedLevelQuestions = levelQuestions.filter(
     question => !userData.rewardedQuestionIds.includes(question.id),

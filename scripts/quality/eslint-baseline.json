@@ -8,9 +8,6 @@
       "max-len:2": 7,
       "max-lines-per-function:2": 1
     },
-    "src/application/learningCatalogue.ts": {
-      "max-params:2": 3
-    },
     "src/application/progressController.ts": {
       "max-len:2": 4,
       "max-lines-per-function:2": 1,

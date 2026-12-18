@@ -11,6 +11,15 @@ export * from "../domain/learning/levelExam";
 export * from "../domain/learning/promotion";
 export * from "../domain/learning/topicCheckpoint";
 
+/** The learner's state for one level; the level's questions come from the catalogue. */
+export interface LearnerTopicQuery {
+  level: LevelCode;
+  solvedIds: string[];
+  learningProgress: Record<string, LearningItemProgress> | undefined;
+  locale: Locale;
+  topicAssessments?: Record<string, TopicAssessmentProgress>;
+}
+
 export function createLearningCatalogue(catalogue: QuestionCatalogue, random: RandomSource = { next: Math.random }) {
   const { getQuestionsByLevel, getNextLevel, isLevelReady } = catalogue;
   const buildLevelExam = (level: LevelCode) => exam.buildLevelExam(getQuestionsByLevel(level), random.next);
@@ -26,41 +35,13 @@ export function createLearningCatalogue(catalogue: QuestionCatalogue, random: Ra
   const assessLevelChoice = (target: LevelCode, current: LevelCode, passed: LevelCode[] = []) =>
     promotion.assessLevelChoice(target, current, passed, isLevelReady(target));
 
-  function getTopicProgressSummaries(
-    level: LevelCode,
-    solvedIds: string[],
-    learningProgress: Record<string, LearningItemProgress> | undefined,
-    locale: Locale,
-    topicAssessments?: Record<string, TopicAssessmentProgress>
-  ) {
-    return curriculum.getTopicProgressSummaries({
-      level, questions: getQuestionsByLevel(level), solvedIds, learningProgress, locale, topicAssessments,
-    });
-  }
-
-  function getNextCurriculumLesson(
-    level: LevelCode,
-    solvedIds: string[],
-    learningProgress: Record<string, LearningItemProgress> | undefined,
-    locale: Locale,
-    topicAssessments?: Record<string, TopicAssessmentProgress>
-  ) {
-    return curriculum.getNextCurriculumLesson({
-      level, questions: getQuestionsByLevel(level), solvedIds, learningProgress, locale, topicAssessments,
-    });
-  }
-
-  function getPendingTopicCheckpoint(
-    level: LevelCode,
-    solvedIds: string[],
-    learningProgress: Record<string, LearningItemProgress> | undefined,
-    locale: Locale,
-    topicAssessments?: Record<string, TopicAssessmentProgress>
-  ) {
-    return curriculum.getPendingTopicCheckpoint({
-      level, questions: getQuestionsByLevel(level), solvedIds, learningProgress, locale, topicAssessments,
-    });
-  }
+  const withQuestions = (query: LearnerTopicQuery) => ({ ...query, questions: getQuestionsByLevel(query.level) });
+  const getTopicProgressSummaries = (query: LearnerTopicQuery) =>
+    curriculum.getTopicProgressSummaries(withQuestions(query));
+  const getNextCurriculumLesson = (query: LearnerTopicQuery) =>
+    curriculum.getNextCurriculumLesson(withQuestions(query));
+  const getPendingTopicCheckpoint = (query: LearnerTopicQuery) =>
+    curriculum.getPendingTopicCheckpoint(withQuestions(query));
 
   return {
     buildLevelExam,

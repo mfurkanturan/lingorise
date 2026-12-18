@@ -5,13 +5,13 @@ export function HomeRoute({
   userData, copy, homeViewModel, allQuestions, getPendingTopicCheckpoint, startPracticeSafe,
   session, handleTabPress, userProgress, setLevelSwitcherOpen, markGardenExplainerSeen,
 }: MainRouteDependencies) {
-  const pendingCheckpoint = getPendingTopicCheckpoint(
-    userData.level,
-    userData.solvedQuestionIds,
-    userData.learningProgress,
-    userData.locale,
-    userData.topicAssessments,
-  );
+  const pendingCheckpoint = getPendingTopicCheckpoint({
+    level: userData.level,
+    solvedIds: userData.solvedQuestionIds,
+    learningProgress: userData.learningProgress,
+    locale: userData.locale,
+    topicAssessments: userData.topicAssessments,
+  });
 
   return (
     <HomeScreen

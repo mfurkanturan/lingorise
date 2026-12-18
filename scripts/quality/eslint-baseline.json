@@ -230,9 +230,6 @@
     "src/infrastructure/storage.ts": {
       "max-len:2": 2
     },
-    "src/screens/HomeScreen.tsx": {
-      "max-lines-per-function:2": 1
-    },
     "src/screens/PracticeScreen.tsx": {
       "complexity:2": 1,
       "max-len:2": 5,

@@ -1,10 +1,7 @@
 import { detectClockAnomaly } from "../domain/sync/clockAnomaly";
-import { MeaningMatchQuestion } from "../domain/models/content";
 import { UserData } from "../domain/models/user";
-import { PracticeSessionMode } from "../domain/practice/answer";
-import { AnswerQualityMeta } from "../domain/review/qualitySignal";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
-import { createAnswerTransition } from "./answerTransition";
+import { createAnswerTransition, RecordedAnswer } from "./answerTransition";
 import { createCloudSync } from "./cloudSync";
 import { QuestionCatalogue } from "./catalogue";
 import { ApplicationDependencies } from "./ports";
@@ -14,6 +11,13 @@ import { createProgressHydration } from "./progressHydration";
 import { createProgressNotices } from "./progressNotices";
 import { createProfileGate } from "./progressProfiles";
 import { createProgressPersistence } from "./progressPersistence";
+import { UpdateAndPersist } from "./progressActionTypes";
+
+type ProfileGate = ReturnType<typeof createProfileGate>;
+type HydrationHooks = Pick<
+  Parameters<typeof createProgressHydration>[1],
+  "setUserData" | "setIsHydrated" | "noteCloudSyncOutcome"
+>;
 
 /** Records a suspicious jump between the device date and the last server date (signed-in users only). */
 function reportClockAnomaly(deps: ApplicationDependencies, lastKnownServerDate?: string, todayFormatted?: string) {
@@ -29,19 +33,97 @@ async function fetchRemoteUserData(deps: ApplicationDependencies, uid: string) {
   return result.status === "found" ? result.data : null;
 }
 
-export function createProgressController(deps: ApplicationDependencies, catalogue: QuestionCatalogue, onAccountClosed: (uid: string) => void = () => {}) {
-  const loadUserData = deps.local.load;
-  const saveUserData = deps.local.save;
+/** Loads progress on start-up and on refresh; a managed profile refreshes through its gate. */
+function createProfileHydration(deps: ApplicationDependencies, profiles: ProfileGate, hooks: HydrationHooks) {
+  const { initialize, refresh, reloadLocalOnly } = createProgressHydration(deps, {
+    loadUserData: deps.local.load,
+    saveUserData: deps.local.save,
+    ...hooks,
+    fetchUserData: (uid: string) => fetchRemoteUserData(deps, uid),
+    checkServerDateAnomaly: (lastKnown?: string, today?: string) => reportClockAnomaly(deps, lastKnown, today),
+  });
+  const refreshActiveProfile = () => profiles.refresh(refresh);
+  const reloadActiveProfile = async () => {
+    if (!profiles.isManaged()) return reloadLocalOnly();
+    return refreshActiveProfile();
+  };
+  return { initialize, refreshActiveProfile, reloadActiveProfile };
+}
+
+interface AnswerRecorderContext {
+  canWrite(): boolean;
+  getUserData(): UserData;
+  updateAndPersist: UpdateAndPersist;
+}
+
+/** Applies an answer, reports its telemetry, persists it and mirrors the word's record to the cloud. */
+function createAnswerRecorder(
+  deps: ApplicationDependencies,
+  catalogue: QuestionCatalogue,
+  context: AnswerRecorderContext,
+) {
+  const track = deps.telemetry.track;
+  const answerTransition = createAnswerTransition(catalogue, deps.clock, deps.random);
+  return (answer: RecordedAnswer) => {
+    if (!context.canWrite()) return;
+    const { question } = answer;
+    const transition = answerTransition(context.getUserData(), answer);
+    transition.events.forEach(event => track(event.name, event.params));
+    const user = deps.account.current();
+    context.updateAndPersist(() => transition.data);
+    // Never queued behind local saves: like any Firestore write it waits while offline.
+    if (user) {
+      void deps.remote.saveLearningItem(user.uid, question, transition.data, transition.isCorrect).catch(() => {});
+    }
+  };
+}
+
+/** Replaces the managed profile's progress and resolves once it is saved. */
+function createManagedProfileReplacement(profiles: ProfileGate, updateAndPersist: UpdateAndPersist) {
+  return async (data: UserData): Promise<boolean> => {
+    if (!profiles.isManaged() || !profiles.canWrite()) return false;
+    const counted = profiles.withCounterSource(data);
+    updateAndPersist(() => counted);
+    return profiles.settle();
+  };
+}
+
+/** Badges unlocked after hydration, queued for their unlock celebration. */
+function createBadgeQueue() {
+  let queue: string[] = [];
+  let known = DEFAULT_USER_DATA.unlockedBadges;
+  return {
+    get: () => queue,
+    collect(unlocked: string[], isHydrated: boolean) {
+      if (isHydrated) {
+        const newlyUnlocked = unlocked.filter(id => !known.includes(id));
+        if (newlyUnlocked.length) queue = [...queue, ...newlyUnlocked];
+      }
+      known = unlocked;
+    },
+    reset(unlocked: string[]) { known = unlocked; queue = []; },
+    dismiss() { queue = queue.slice(1); },
+  };
+}
+
+function noticeSnapshot(notices: ReturnType<typeof createProgressNotices>) {
+  return {
+    saveFailureNotice: notices.saveFailureNotice,
+    clearSaveFailureNotice: notices.clearSaveFailureNotice,
+    cloudSyncFailureNotice: notices.cloudSyncFailureNotice,
+    clearCloudSyncFailureNotice: notices.clearCloudSyncFailureNotice,
+  };
+}
+
+export function createProgressController(
+  deps: ApplicationDependencies,
+  catalogue: QuestionCatalogue,
+  onAccountClosed: (uid: string) => void = () => {},
+) {
   const track = deps.telemetry.track;
   const listeners = new Set<() => void>();
   function emit() { snapshot = buildSnapshot(); listeners.forEach(listener => listener()); }
-  function collectBadges() {
-    if (isHydrated) {
-      const newlyUnlocked = userData.unlockedBadges.filter(id => !knownBadges.includes(id));
-      if (newlyUnlocked.length) badgeUnlockQueue = [...badgeUnlockQueue, ...newlyUnlocked];
-    }
-    knownBadges = userData.unlockedBadges;
-  }
+  const badges = createBadgeQueue();
 
   let isHydrated = false;
   function setIsHydrated(value: boolean | ((previous: boolean) => boolean)) {
@@ -51,11 +133,9 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   let userData: UserData = DEFAULT_USER_DATA;
   function setUserData(value: UserData | ((previous: UserData) => UserData)) {
     userData = typeof value === 'function' ? value(userData) : value;
-    collectBadges();
+    badges.collect(userData.unlockedBadges, isHydrated);
     emit();
   }
-  let badgeUnlockQueue: string[] = [];
-  let knownBadges = DEFAULT_USER_DATA.unlockedBadges;
   const notices = createProgressNotices(track, emit);
   const cloud = createCloudSync(deps, notices.noteCloudSyncOutcome, onAccountClosed);
 
@@ -63,8 +143,7 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
     getUserData: () => userData,
     load(data) {
       userData = data;
-      knownBadges = data.unlockedBadges;
-      badgeUnlockQueue = [];
+      badges.reset(data.unlockedBadges);
       isHydrated = true;
       emit();
     },
@@ -72,40 +151,19 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
     notices,
     settleCloud: () => cloud.settle(4000),
   });
-  const canWriteProfile = profiles.canWrite;
 
-  const updateAndPersist = createProgressPersistence(deps, profiles, notices, cloud, { get: () => userData, set: setUserData });
-  async function replaceManagedProfile(data: UserData): Promise<boolean> {
-    if (!profiles.isManaged() || !canWriteProfile()) return false;
-    const counted = profiles.withCounterSource(data);
-    updateAndPersist(() => counted);
-    return profiles.settle();
-  }
-
-  const { initialize, refresh, reloadLocalOnly } = createProgressHydration(deps, {
-    loadUserData, saveUserData, setUserData, setIsHydrated,
-    fetchUserData: (uid: string) => fetchRemoteUserData(deps, uid),
-    checkServerDateAnomaly: (lastKnown?: string, today?: string) => reportClockAnomaly(deps, lastKnown, today),
-    noteCloudSyncOutcome: notices.noteCloudSyncOutcome,
+  const updateAndPersist = createProgressPersistence(deps, {
+    profiles, notices, cloud, state: { get: () => userData, set: setUserData },
   });
-  const refreshActiveProfile = () => profiles.refresh(refresh);
-  const reloadActiveProfile = async () => {
-    if (!profiles.isManaged()) return reloadLocalOnly();
-    return refreshActiveProfile();
-  };
+  const replaceManagedProfile = createManagedProfileReplacement(profiles, updateAndPersist);
+  const { initialize, refreshActiveProfile, reloadActiveProfile } = createProfileHydration(deps, profiles, {
+    setUserData, setIsHydrated, noteCloudSyncOutcome: notices.noteCloudSyncOutcome,
+  });
+  const recordAnswer = createAnswerRecorder(deps, catalogue, {
+    canWrite: profiles.canWrite, getUserData: () => userData, updateAndPersist,
+  });
 
-  const answerTransition = createAnswerTransition(catalogue, deps.clock, deps.random);
-  const recordAnswer = (question: MeaningMatchQuestion, picked: string, xpReward: number, sessionMode: PracticeSessionMode, quality?: AnswerQualityMeta) => {
-    if (!canWriteProfile()) return;
-    const transition = answerTransition(userData, question, picked, xpReward, sessionMode, quality);
-    transition.events.forEach(event => track(event.name, event.params));
-    const user = deps.account.current();
-    updateAndPersist(() => transition.data);
-    // Never queued behind local saves: like any Firestore write it waits while offline.
-    if (user) void deps.remote.saveLearningItem(user.uid, question, transition.data, transition.isCorrect).catch(() => {});
-  };
-
-  const dismissBadgeUnlock = () => { badgeUnlockQueue = badgeUnlockQueue.slice(1); emit(); };
+  const dismissBadgeUnlock = () => { badges.dismiss(); emit(); };
 
   const learningActions = createProgressLearningActions(updateAndPersist, deps);
   const preferenceActions = createProgressPreferenceActions(updateAndPersist, deps, () => userData);
@@ -120,12 +178,9 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
       ...learningActions,
       ...preferenceActions,
       recordAnswer,
-      badgeUnlockQueue,
+      badgeUnlockQueue: badges.get(),
       dismissBadgeUnlock,
-      saveFailureNotice: notices.saveFailureNotice,
-      clearSaveFailureNotice: notices.clearSaveFailureNotice,
-      cloudSyncFailureNotice: notices.cloudSyncFailureNotice,
-      clearCloudSyncFailureNotice: notices.clearCloudSyncFailureNotice,
+      ...noticeSnapshot(notices),
     };
   }
 

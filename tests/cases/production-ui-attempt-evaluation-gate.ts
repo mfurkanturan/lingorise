@@ -1,12 +1,11 @@
-import { C } from "../../src/theme/colors";
+import { evaluateProductionResponse } from "../../src/domain/learning/production";
+import { c2Questions } from "../../src/content/questions/c2";
+import { a1Questions } from "../../src/content/questions/a1";
 import { assert } from "../support/assertions";
 
 // 69. Production UI & Attempt Evaluation Gate (Sprint Plan S9):
 console.log("\n69. Production UI & Attempt Evaluation Gate (Sprint Plan S9):");
 {
-  const { evaluateProductionResponse } = require("../../src/domain/learning/production");
-  const { c2Questions } = require("../../src/content/questions/c2");
-  const { a1Questions } = require("../../src/content/questions/a1");
 
   // A. Evaluation passes with target word, collocation, sufficient length, and terminal punctuation
   const sampleC2 = c2Questions[0]; // articulate
@@ -22,7 +21,7 @@ console.log("\n69. Production UI & Attempt Evaluation Gate (Sprint Plan S9):");
   const noTargetResponse = "The speaker explained everything very clearly to the committee.";
   const noTargetResult = evaluateProductionResponse(sampleC2, noTargetResponse);
   assert(!noTargetResult.targetUsed, "Missing target word is flagged");
-  assert(noTargetResult.feedback.some((f: string) => f.includes("Hedef sözcüğü")), "Feedback prompts for target word");
+  assert(noTargetResult.feedback.some((f) => f.includes("Hedef sözcüğü")), "Feedback prompts for target word");
 
   // C. Evaluation respects level minimum word count
   const sampleA1 = a1Questions[0];

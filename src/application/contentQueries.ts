@@ -1,6 +1,18 @@
 import { LevelCode, MeaningMatchQuestion } from "../domain/models/content";
 import { QuestionCatalogue } from "./catalogue";
 import { Clock, RandomSource } from "./ports";
+
+interface RecommendedWord {
+  word: string;
+  meaning: string;
+  level: LevelCode;
+  topic: string;
+  phonetic?: string;
+  pronunciation?: string;
+  exampleSentence?: string;
+  exampleTranslation?: string;
+}
+
 export function createContentQueries(catalogue: QuestionCatalogue, clock: Clock, random: RandomSource) {
   const { allQuestions, getCurrentLevelUnitQuestions, getQuestionsByLevel } = catalogue;
   function getNextPracticeQuestion(
@@ -35,7 +47,7 @@ export function createContentQueries(catalogue: QuestionCatalogue, clock: Clock,
   function getRecommendedWord(
     level: LevelCode,
     solvedIds: string[] = []
-  ): { word: string; meaning: string; level: LevelCode; topic: string; phonetic?: string; pronunciation?: string; exampleSentence?: string; exampleTranslation?: string } {
+  ): RecommendedWord {
     const levelPool = getQuestionsByLevel(level);
     if (!levelPool || levelPool.length === 0) {
       const q = allQuestions[0];

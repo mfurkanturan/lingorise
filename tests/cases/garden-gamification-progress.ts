@@ -1,4 +1,3 @@
-import { CONTENT_UNIT_SIZE } from "../support/bundledCatalogue";
 import { calculateGardenProgress } from "../../src/domain/gamification/xp";
 import { assert } from "../support/assertions";
 

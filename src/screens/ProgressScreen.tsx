@@ -23,6 +23,7 @@ export function ProgressScreen({
   solvedQuestionIds = [],
   practiceHistory = [],
   unlockedBadges = [],
+  learningProgress, practiceSessionSize, onPracticeGroup,
   onPracticeWord,
   onBack,
   reduceMotion,
@@ -77,6 +78,9 @@ export function ProgressScreen({
         visible={notebookVisible}
         solvedQuestionIds={solvedQuestionIds}
         onClose={() => setNotebookVisible(false)}
+        learningProgress={learningProgress}
+        practiceSessionSize={practiceSessionSize}
+        onPracticeGroup={onPracticeGroup}
         onPracticeWord={onPracticeWord}
         reduceMotion={reduceMotion}
       />

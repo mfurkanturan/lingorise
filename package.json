@@ -12,6 +12,9 @@
     "lint": "eslint src tests scripts",
     "lint:report": "eslint src tests scripts --format json --output-file .audit/quality/eslint-current.json",
     "lint:check": "node scripts/checkLintBaseline.mjs",
+    "lint:ratchet": "node scripts/checkLintBaseline.mjs --ratchet",
+    "quality:backlog": "node scripts/checkLintBaseline.mjs --backlog",
+    "check:repo": "node scripts/checkRepoRules.mjs hygiene",
     "coverage": "npm run coverage:domain && npm run coverage:application && node scripts/checkCoverageBaseline.mjs",
     "coverage:domain": "c8 --all --reporter=text --reporter=json-summary --reports-dir=coverage/domain --include=src/domain/**/*.ts ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" tests/testSuite.ts",
     "coverage:application": "c8 --all --reporter=text --reporter=json-summary --reports-dir=coverage/application --include=src/application/**/*.ts ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" tests/applicationRunner.ts",
@@ -30,7 +33,8 @@
     "check:architecture": "ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" scripts/checkArchitecture.ts",
     "check:long-function-review": "node scripts/checkLongFunctionReview.mjs",
     "score:quality": "ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" scripts/qualityScore.ts",
-    "test:application": "ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" tests/applicationRunner.ts"
+    "test:application": "ts-node -O \"{\\\"module\\\":\\\"commonjs\\\"}\" tests/applicationRunner.ts",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",

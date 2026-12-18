@@ -14,7 +14,8 @@ const NOTICE_COPY = { saveFailed: "noticeSaveFailed", saveQueueFailed: "noticeSa
 /** Shows the save and cloud-sync failure notices as toasts, once each. */
 export function useFailureNoticeToasts(userProgress: UserProgress, copy: Copy) {
   const { showToast } = useToast();
-  const { saveFailureNotice, clearSaveFailureNotice, cloudSyncFailureNotice, clearCloudSyncFailureNotice } = userProgress;
+  const { saveFailureNotice, clearSaveFailureNotice } = userProgress;
+  const { cloudSyncFailureNotice, clearCloudSyncFailureNotice } = userProgress;
 
   useEffect(() => {
     if (!saveFailureNotice) return;

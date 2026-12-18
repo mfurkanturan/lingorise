@@ -20,16 +20,9 @@ interface Props {
   reduceMotion?: boolean;
 }
 
-/**
- * The moment a level is genuinely consolidated. When the next level is not
- * ready yet it says so plainly instead of promoting someone into an empty
- * catalogue.
- */
-export function LevelPromotionModal({ copy, level, promotion, visible, onAdvance, onDismiss, reduceMotion }: Props) {
+function usePromotionShownTracking(visible: boolean, promotion: PromotionState | null, level: LevelCode) {
   const track = useTrack();
-
   const shownForLevelRef = useRef<string | null>(null);
-
   useEffect(() => {
     if (!visible || !promotion) return;
     if (shownForLevelRef.current === level) return;
@@ -39,6 +32,65 @@ export function LevelPromotionModal({ copy, level, promotion, visible, onAdvance
       nextLevelReady: promotion.isNextLevelReady,
     });
   }, [visible, promotion, level, track]);
+}
+
+interface PromotionActionsProps {
+  copy: Copy;
+  level: LevelCode;
+  /** Set only when the next level is ready to advance into. */
+  nextLevel: LevelCode | null | undefined;
+  onAdvance: (next: LevelCode) => void;
+  onDismiss: () => void;
+}
+
+function PromotionActions({ copy, level, nextLevel, onAdvance, onDismiss }: PromotionActionsProps) {
+  if (!nextLevel) {
+    return (
+      <View style={S.actions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={copy.home.promotionSoonCta}
+          style={({ pressed }) => [S.primaryBtn, pressed && S.pressed]}
+          onPress={onDismiss}
+        >
+          <Text style={S.primaryTxt}>{copy.home.promotionSoonCta}</Text>
+        </Pressable>
+      </View>
+    );
+  }
+  const nextCta = formatTemplate(copy.home.promotionNextCta, { level: nextLevel });
+  const stayCta = formatTemplate(copy.home.promotionStayCta, { level });
+  return (
+    <View style={S.actions}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={nextCta}
+        style={({ pressed }) => [S.primaryBtn, pressed && S.pressed]}
+        onPress={() => onAdvance(nextLevel)}
+      >
+        <Text style={S.primaryTxt}>{nextCta}</Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={stayCta}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={({ pressed }) => [S.ghostBtn, pressed && S.pressed]}
+        onPress={onDismiss}
+      >
+        <Text style={S.ghostTxt}>{stayCta}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/**
+ * The moment a level is genuinely consolidated. When the next level is not
+ * ready yet it says so plainly instead of promoting someone into an empty
+ * catalogue.
+ */
+export function LevelPromotionModal({ copy, level, promotion, visible, onAdvance, onDismiss, reduceMotion }: Props) {
+  const track = useTrack();
+  usePromotionShownTracking(visible, promotion, level);
 
   if (!visible || !promotion) return null;
 
@@ -93,42 +145,13 @@ export function LevelPromotionModal({ copy, level, promotion, visible, onAdvance
             </View>
           )}
 
-          <View style={S.actions}>
-            {canAdvance && nextLevel ? (
-              <>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={formatTemplate(copy.home.promotionNextCta, { level: nextLevel })}
-                  style={({ pressed }) => [S.primaryBtn, pressed && S.pressed]}
-                  onPress={() => handleAdvance(nextLevel)}
-                >
-                  <Text style={S.primaryTxt}>
-                    {formatTemplate(copy.home.promotionNextCta, { level: nextLevel })}
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={formatTemplate(copy.home.promotionStayCta, { level })}
-                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={({ pressed }) => [S.ghostBtn, pressed && S.pressed]}
-                  onPress={onDismiss}
-                >
-                  <Text style={S.ghostTxt}>
-                    {formatTemplate(copy.home.promotionStayCta, { level })}
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={copy.home.promotionSoonCta}
-                style={({ pressed }) => [S.primaryBtn, pressed && S.pressed]}
-                onPress={onDismiss}
-              >
-                <Text style={S.primaryTxt}>{copy.home.promotionSoonCta}</Text>
-              </Pressable>
-            )}
-          </View>
+          <PromotionActions
+            copy={copy}
+            level={level}
+            nextLevel={canAdvance ? nextLevel : null}
+            onAdvance={handleAdvance}
+            onDismiss={onDismiss}
+          />
         </View>
       </View>
     </Modal>

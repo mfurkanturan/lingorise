@@ -21,17 +21,21 @@ interface Props {
  * Session length and direction. Secondary to the hero card above it (CD-002:
  * config used to lead the screen, ahead of the motivating hero).
  */
-export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessionSizeChange, reverseMode, onReverseModeChange }: Props) {
+export function PracticeHubSettings({
+  copy, practiceSessionSize, onPracticeSessionSizeChange, reverseMode, onReverseModeChange,
+}: Props) {
   return (
     <View style={S.settingsCard}>
       <View style={S.settingRow}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, { backgroundColor: C.attentionSoft }]}>
+          <View style={[S.settingIcon, S.settingIconAttention]}>
             <Ionicons name="time-outline" size={22} color={C.primary} />
           </View>
           <View style={S.settingCopy}>
             <Text style={S.settingTitle}>{copy.game.hubSessionLength}</Text>
-            <Text style={S.settingHint}>{formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}</Text>
+            <Text style={S.settingHint}>
+              {formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}
+            </Text>
           </View>
         </View>
         <View style={S.segment}>
@@ -52,7 +56,7 @@ export function PracticeHubSettings({ copy, practiceSessionSize, onPracticeSessi
 
       <View style={[S.settingRow, S.settingRowDivider]}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, { backgroundColor: C.successSoft }]}>
+          <View style={[S.settingIcon, S.settingIconSuccess]}>
             <Ionicons name="swap-horizontal" size={22} color={C.primary} />
           </View>
           <View style={S.settingCopy}>

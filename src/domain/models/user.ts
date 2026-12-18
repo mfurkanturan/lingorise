@@ -85,7 +85,10 @@ export interface LearningItemProgress {
   attempts: number;
   correctCount: number;
   wrongCount: number;
-  /** Consecutive wrong answers. Mirrors `repetitions` (consecutive correct) but counts the opposite streak — resets to 0 on any correct answer. */
+  /**
+   * Consecutive wrong answers. Mirrors `repetitions` (consecutive correct)
+   * but counts the opposite streak — resets to 0 on any correct answer.
+   */
   consecutiveWrongCount?: number;
   /** Consecutive correct recalls. A wrong answer sends this back to zero. */
   repetitions: number;
@@ -167,6 +170,7 @@ export interface UserData {
   lastActiveDate: string; // YYYY-MM-DD
   dailyGoalMinutes: 2 | 5 | 10 | 15;
   practiceSessionSize: 5 | 10 | 20 | 30;
+  reminderHour?: number;
   notificationsEnabled: boolean;
   soundEnabled: boolean;
   reduceMotion: boolean;
@@ -200,6 +204,8 @@ export interface UserData {
    * "finishing" a level means and what gates promotion to the next one.
    */
   passedLevelExams: LevelCode[];
+  everydayProgress?: Record<string, number>;
+  lastSkillPracticeDate?: string;
   practiceHistory: PracticeHistoryEntry[];
   questHistory: QuestHistoryEntry[];
   activeSession?: ActiveSessionState | null;
@@ -229,6 +235,6 @@ export type LearningProgress = Pick<UserData,
   "topicAssessments" | "productionAttempts" | "passedLevelExams" | "practiceHistory" | "questHistory">;
 export type UserPreferences = Pick<UserData,
   "level" | "levelSetAt" | "locale" | "dailyGoalMinutes" | "practiceSessionSize" |
-  "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
+  "reminderHour" | "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
 export type SessionSnapshot = ActiveSessionState;
 export type PersistenceMetadata = Pick<UserData, "lastSyncSuccessAt" | "lastKnownServerDate" | "schemaVersion">;

@@ -3,15 +3,10 @@ import { Animated, AppState, AppStateStatus } from "react-native";
 import { useApplication } from "../../../context/ApplicationContext";
 import { englishSpeechText } from "../../../domain/speech/voice";
 
+type SpeechService = ReturnType<typeof useApplication>["speechService"];
 
-export function useSpeech(wordPrompt: string, pronunciationText?: string, enabled = true, reduceMotion = false) {
-  const application = useApplication();
-  const { speechService } = application;
-
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [audioError, setAudioError] = useState(false);
+function useAudioPulse(isSpeaking: boolean, reduceMotion: boolean) {
   const audioPulse = useRef(new Animated.Value(1)).current;
-
   // Pulse animation loop
   useEffect(() => {
     let pulseLoop: Animated.CompositeAnimation | null = null;
@@ -38,7 +33,10 @@ export function useSpeech(wordPrompt: string, pronunciationText?: string, enable
       pulseLoop?.stop();
     };
   }, [isSpeaking, reduceMotion, audioPulse]);
+  return audioPulse;
+}
 
+function useStopSpeechInBackground(speechService: SpeechService, setIsSpeaking: (speaking: boolean) => void) {
   // AppState background safety cleanup
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
@@ -52,7 +50,17 @@ export function useSpeech(wordPrompt: string, pronunciationText?: string, enable
       sub.remove();
       speechService.stop();
     };
-  }, [speechService]);
+  }, [speechService, setIsSpeaking]);
+}
+
+export function useSpeech(wordPrompt: string, pronunciationText?: string, enabled = true, reduceMotion = false) {
+  const application = useApplication();
+  const { speechService } = application;
+
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const audioPulse = useAudioPulse(isSpeaking, reduceMotion);
+  useStopSpeechInBackground(speechService, setIsSpeaking);
 
   // Cleanup on word change
   useEffect(() => {

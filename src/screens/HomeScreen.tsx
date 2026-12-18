@@ -1,3 +1,4 @@
+import { UnitPath } from "../features/units/UnitPath";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { HomeScreenProps, RecommendedWordData } from "../features/home/home.types";
@@ -10,19 +11,53 @@ import { QuestHistoryModal } from "../features/home/components/QuestHistoryModal
 import { HomeGreeting } from "../features/home/components/HomeGreeting";
 import { WordCollectionStrip } from "../features/home/components/WordCollectionStrip";
 
+import type { SkillMode } from "../domain/models/lessons";
+import { SkillLesson } from "../features/home/components/SkillLesson";
+
+type DailyCardProps = Pick<HomeScreenProps, "copy" | "viewModel" | "onQuestPress" | "onTabPress">;
+
+function HomeDailyCard({ copy, viewModel, onQuestPress, onTabPress }: DailyCardProps) {
+  return (
+    <GardenHeroCard
+      copy={copy}
+      level={viewModel.level}
+      streak={viewModel.streak}
+      unitNumber={viewModel.unitNumber}
+      unitCount={viewModel.unitCount}
+      practiceState={viewModel.practiceState}
+      practiceCompletedCount={viewModel.practiceCompletedCount}
+      practiceTargetCount={viewModel.practiceTargetCount}
+      dailyXpEarned={viewModel.dailyXpEarned}
+      dailyXpTarget={viewModel.dailyXpTarget}
+      isDailyCompleted={viewModel.isDailyCompleted}
+      isLevelFullyLearned={viewModel.isLevelFullyLearned}
+      onPress={onQuestPress}
+      onViewProgress={() => onTabPress("progress")}
+      onPracticeAgain={onQuestPress}
+      onGoToPracticeHub={() => onTabPress("practice")}
+    />
+  );
+}
+
 export function HomeScreen({
   copy,
   locale,
   viewModel,
+  unitPath,
+  onSkillPracticed,
   onQuestPress,
   onWordPress,
   onTabPress,
   reduceMotion,
 }: HomeScreenProps) {
+  const [skill, setSkill] = useState<SkillMode | null>(null);
   const [selectedWord, setSelectedWord] = useState<RecommendedWordData | null>(null);
   const [historyVisible, setHistoryVisible] = useState(false);
   const isNewLearner = viewModel.masteredWords === 0 && viewModel.xp === 0;
 
+  const dailyCard = (
+    <HomeDailyCard copy={copy} viewModel={viewModel} onQuestPress={onQuestPress} onTabPress={onTabPress} />
+  );
   return (
     <View style={S.shell}>
       <ScrollView
@@ -32,24 +67,7 @@ export function HomeScreen({
         <HomeGreeting copy={copy} viewModel={viewModel} isNewLearner={isNewLearner} />
 
         {/* 1. Primary Action Card (Center Deep Plum Card) */}
-        <GardenHeroCard
-          copy={copy}
-          level={viewModel.level}
-          streak={viewModel.streak}
-          unitNumber={viewModel.unitNumber}
-          unitCount={viewModel.unitCount}
-          practiceState={viewModel.practiceState}
-          practiceCompletedCount={viewModel.practiceCompletedCount}
-          practiceTargetCount={viewModel.practiceTargetCount}
-          dailyXpEarned={viewModel.dailyXpEarned}
-          dailyXpTarget={viewModel.dailyXpTarget}
-          isDailyCompleted={viewModel.isDailyCompleted}
-          isLevelFullyLearned={viewModel.isLevelFullyLearned}
-          onPress={onQuestPress}
-          onViewProgress={() => onTabPress("progress")}
-          onPracticeAgain={onQuestPress}
-          onGoToPracticeHub={() => onTabPress("practice")}
-        />
+        {unitPath ? <UnitPath {...unitPath} compact fallback={dailyCard} /> : dailyCard}
 
         {/* 2. Recently learned words */}
         <WordCollectionStrip
@@ -66,6 +84,7 @@ export function HomeScreen({
             copy={copy}
             skillProgress={viewModel.skillProgress}
             practiceTargetCount={viewModel.practiceTargetCount}
+            onSkill={setSkill}
             onTilePress={() => onTabPress("practice")}
           />
         </View>
@@ -78,6 +97,7 @@ export function HomeScreen({
         />
       </ScrollView>
 
+      {skill && <SkillLesson onPractice={onSkillPracticed} mode={skill} title={copy.home[skill]} locale={locale} level={viewModel.level === "A1" ? "A1" : "A2"} onClose={() => setSkill(null)} />}
       <QuestHistoryModal
         copy={copy}
         locale={locale}

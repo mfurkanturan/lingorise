@@ -1,0 +1,3 @@
+#!/bin/sh
+# Full test suite and coverage floor before anything leaves the machine.
+npm run -s coverage

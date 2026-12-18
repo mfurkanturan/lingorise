@@ -5,7 +5,7 @@ import { PrimaryButton } from "../../../components/PrimaryButton";
 import { Copy } from "../../../i18n/en";
 import { C, radius } from "../../../theme/colors";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles image assets through require()
 const mascot = require("../../../../assets/sprig-mascot.png");
 
 interface Props {
@@ -16,10 +16,10 @@ interface Props {
   onSkip: () => void;
 }
 
-export function GoalStep({ copy, selectedGoal = 5, onSelectGoal, onNext, onSkip }: Props) {
-  const [goal, setGoal] = useState<number>(selectedGoal);
+type GoalOptionData = ReturnType<typeof buildGoals>[number];
 
-  const goals = [
+function buildGoals(copy: Copy) {
+  return [
     {
       minutes: 2,
       title: copy.onboarding.goal2minTitle,
@@ -45,6 +45,41 @@ export function GoalStep({ copy, selectedGoal = 5, onSelectGoal, onNext, onSkip 
       icon: "earth-outline" as const,
     },
   ];
+}
+
+function GoalOption({ goal, selected, onPress }: { goal: GoalOptionData; selected: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${goal.title}, ${goal.desc}`}
+      style={[S.goal, selected && S.goalSelected]}
+      onPress={onPress}
+    >
+      <View style={[S.iconCircle, selected && S.iconCircleSelected]} accessible={false} importantForAccessibility="no">
+        <Ionicons
+          name={goal.icon}
+          size={24}
+          color={selected ? C.primary : C.muted}
+        />
+      </View>
+      <View style={S.goalCopy}>
+        <Text style={[S.goalTitle, selected && S.goalTitleSelected]}>
+          {goal.title}
+        </Text>
+        <Text style={S.goalText}>{goal.desc}</Text>
+      </View>
+      {selected && (
+        <Ionicons name="checkmark-circle" size={22} color={C.primary} accessible={false} importantForAccessibility="no" />
+      )}
+    </Pressable>
+  );
+}
+
+export function GoalStep({ copy, selectedGoal = 5, onSelectGoal, onNext, onSkip }: Props) {
+  const [goal, setGoal] = useState<number>(selectedGoal);
+
+  const goals = buildGoals(copy);
 
   const handlePick = (mins: number) => {
     setGoal(mins);
@@ -70,36 +105,9 @@ export function GoalStep({ copy, selectedGoal = 5, onSelectGoal, onNext, onSkip 
       </Text>
 
       <View style={S.goalList}>
-        {goals.map((g) => {
-          const isSelected = goal === g.minutes;
-          return (
-            <Pressable
-              key={g.minutes}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: isSelected }}
-              accessibilityLabel={`${g.title}, ${g.desc}`}
-              style={[S.goal, isSelected && S.goalSelected]}
-              onPress={() => handlePick(g.minutes)}
-            >
-              <View style={[S.iconCircle, isSelected && S.iconCircleSelected]} accessible={false} importantForAccessibility="no">
-                <Ionicons
-                  name={g.icon}
-                  size={24}
-                  color={isSelected ? C.primary : C.muted}
-                />
-              </View>
-              <View style={S.goalCopy}>
-                <Text style={[S.goalTitle, isSelected && S.goalTitleSelected]}>
-                  {g.title}
-                </Text>
-                <Text style={S.goalText}>{g.desc}</Text>
-              </View>
-              {isSelected && (
-                <Ionicons name="checkmark-circle" size={22} color={C.primary} accessible={false} importantForAccessibility="no" />
-              )}
-            </Pressable>
-          );
-        })}
+        {goals.map((g) => (
+          <GoalOption key={g.minutes} goal={g} selected={goal === g.minutes} onPress={() => handlePick(g.minutes)} />
+        ))}
       </View>
 
       <View style={S.bottom}>

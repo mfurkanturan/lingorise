@@ -9,7 +9,7 @@ export interface StreakUpdateResult {
 export function updateDailyStreak(
   lastActiveDate: string | undefined,
   currentStreak: number,
-  today: Date = new Date()
+  today: Date
 ): StreakUpdateResult {
   const todayFormatted = today.toISOString().split("T")[0];
 

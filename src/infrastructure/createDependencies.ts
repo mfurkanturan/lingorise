@@ -4,6 +4,7 @@ import { deleteUser, onAuthStateChanged, updateProfile, User } from "firebase/au
 import { Account, ApplicationDependencies } from "../application/ports";
 import { normalizeUserData } from "../domain/user/normalization";
 import { B1_WRITING_TASKS } from "../content/b1WritingPilot";
+import { LESSON_CATALOGUE } from "../content/lessonCatalogue";
 import * as clock from "../utils/clock";
 import * as account from "./auth";
 import { loadCatalogue } from "./catalogueService";
@@ -26,7 +27,8 @@ export function createDependencies(): ApplicationDependencies {
     return mapAccount(user);
   }
   return {
-    local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData, saveWritingAttempt: local.saveWritingAttempt,
+    local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData,
+      saveWritingAttempt: local.saveWritingAttempt,
       loadProfile: local.loadProfile, saveProfile: local.saveProfile, backupLegacyProfile: local.backupLegacyProfile,
       removeProfile: local.removeProfile,
       readUnassignedLegacyProfile: local.readUnassignedLegacyProfile, resolveLegacyProfile: local.resolveLegacyProfile,
@@ -63,7 +65,8 @@ export function createDependencies(): ApplicationDependencies {
         await deleteUser(user);
       },
     },
-    catalogue: { load: loadCatalogue, getWritingTask: (questionId) => B1_WRITING_TASKS[questionId] },
+    catalogue: { load: loadCatalogue, getWritingTask: (questionId) => B1_WRITING_TASKS[questionId],
+      getLessons: () => LESSON_CATALOGUE },
     clock: { now: clock.now, nowDate: clock.nowDate, todayISO: clock.todayISO, wallNow: Date.now,
       sleep: ms => new Promise(resolve => setTimeout(resolve, ms)) },
     random: { next: Math.random },

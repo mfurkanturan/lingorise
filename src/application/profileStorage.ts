@@ -2,7 +2,11 @@ import { UserData } from "../domain/models/user";
 import { normalizeUserData } from "../domain/user/normalization";
 import { mergeUserData } from "../domain/sync/progressMerge";
 
-interface Storage { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<unknown>; removeItem(key: string): Promise<unknown> }
+interface Storage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<unknown>;
+  removeItem(key: string): Promise<unknown>;
+}
 export const PROFILE_LEGACY_KEYS = ["@lingterra_user_data_v2", "@lingorise_user_data_v2", "@lingorise_user_data_v1"];
 export const PROFILE_BACKUP_KEY = "@lingterra_profile_legacy_backup_v1";
 export const PROFILE_DECISION_KEY = "@lingterra_profile_legacy_decision_v1";

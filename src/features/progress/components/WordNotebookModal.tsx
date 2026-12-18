@@ -8,15 +8,16 @@ import {
   Pressable,
   SafeAreaView,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { S } from "./WordNotebookModal.styles";
+import { NotebookHeader, NotebookSearchBox } from "./WordNotebookHeader";
 import { Ionicons } from "@expo/vector-icons";
 
 import { LevelCode, MeaningMatchQuestion } from "../../../domain/models/content";
 
 import { Copy } from "../../../i18n/en";
+import { filterNotebookWords, NOTEBOOK_STATUSES, NotebookStatus } from "../notebookFilter";
 
 interface Props {
   copy: Copy;
@@ -24,6 +25,9 @@ interface Props {
   /** A word is either learned (answered correctly at least once) or not —
    * there is no separate in-between "mastery" status any more (roadmap
    * 18-srs-flow-hardening.md "sınav" redesign, 2026-08-26). */
+  learningProgress?: import("../../../domain/models/user").UserData["learningProgress"];
+  practiceSessionSize?: number;
+  onPracticeGroup?: (questions: MeaningMatchQuestion[]) => void;
   solvedQuestionIds?: string[];
   onClose: () => void;
   onPracticeWord?: (question: MeaningMatchQuestion) => void;
@@ -32,9 +36,39 @@ interface Props {
 
 const LEVELS: (LevelCode | "ALL")[] = ["ALL", "A1", "A2", "B1", "B2", "C1", "C2"];
 
-function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
+function NotebookFilters({ copy, level, status, onLevel, onStatus }: {
+  copy: Copy; level: LevelCode | "ALL"; status: NotebookStatus;
+  onLevel: (level: LevelCode | "ALL") => void; onStatus: (status: NotebookStatus) => void;
+}) {
+  return (
+    <>
+      <View style={S.levelFilters}>
+        {LEVELS.map((lvl) => {
+          const isSel = level === lvl;
+          return (
+            <Pressable key={lvl} style={[S.filterChip, isSel && S.filterChipActive]} onPress={() => onLevel(lvl)}>
+              <Text style={[S.filterChipTxt, isSel && S.filterChipTxtActive]}>
+                {lvl === "ALL" ? copy.progress.allWords : lvl}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View style={S.levelFilters}>
+        {NOTEBOOK_STATUSES.map(key => (
+          <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: status === key }}
+            onPress={() => onStatus(key)} style={[S.filterChip, status === key && S.filterChipActive]}>
+            <Text style={[S.filterChipTxt, status === key && S.filterChipTxtActive]}>{copy.progress[key]}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+}
+
+function NotebookWordCard({ item, copy, learned, onSpeak, onSlow, onPractice }: {
   item: MeaningMatchQuestion; copy: Copy; learned: boolean;
-  onSpeak: () => void; onPractice?: () => void;
+  onSlow: () => void; onSpeak: () => void; onPractice?: () => void;
 }) {
   const word = item.word || item.prompt;
   const meaning = item.meaning || item.answer;
@@ -47,6 +81,9 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
           {item.phonetic && <Text style={S.phoneticTxt}>{item.phonetic}</Text>}
         </View>
         <View style={S.actionIcons}>
+          <Pressable accessibilityRole="button" accessibilityLabel={copy.progress.slowSpeech} style={S.iconBtn} onPress={onSlow}>
+            <Ionicons name="speedometer-outline" size={19} color={C.primary} />
+          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={`${word} seslendir`} style={S.iconBtn} onPress={onSpeak}>
             <Ionicons name="volume-medium" size={20} color={C.primary} />
           </Pressable>
@@ -65,7 +102,7 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
         {item.exampleTranslation && <Text style={S.exampleTr}>{item.exampleTranslation}</Text>}
       </View>}
       {onPractice && <Pressable style={S.practiceWordBtn} onPress={onPractice}>
-        <Text style={S.practiceWordBtnTxt}>Bu Kelimeyi Çalış →</Text>
+        <Text style={S.practiceWordBtnTxt}>{copy.progress.practiceOne} →</Text>
       </Pressable>}
     </View>
   );
@@ -74,6 +111,7 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
 export function WordNotebookModal({
   copy,
   visible,
+  learningProgress, practiceSessionSize = 20, onPracticeGroup,
   solvedQuestionIds,
   onClose,
   onPracticeWord,
@@ -85,16 +123,10 @@ export function WordNotebookModal({
   const [query, setQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LevelCode | "ALL">("ALL");
 
-  const filtered = allQuestions.filter((q) => {
-    const word = (q.word || q.prompt || "").toLowerCase();
-    const meaning = (q.meaning || q.answer || "").toLowerCase();
-    const searchMatch =
-      !query.trim() ||
-      word.includes(query.toLowerCase().trim()) ||
-      meaning.includes(query.toLowerCase().trim());
-    const levelMatch =
-      selectedLevel === "ALL" || q.level === selectedLevel;
-    return searchMatch && levelMatch;
+  const [status, setStatus] = useState<NotebookStatus>("allWords");
+  const learnedIds = new Set(solvedQuestionIds);
+  const filtered = filterNotebookWords(allQuestions, {
+    query, level: selectedLevel, status, learnedIds, learningProgress, now: Date.now(),
   });
 
   const handleSpeak = (q: MeaningMatchQuestion) => {
@@ -105,71 +137,30 @@ export function WordNotebookModal({
     <Modal visible={visible} animationType={reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
       <SafeAreaView style={S.safe}>
         <View style={S.shell}>
-          {/* Header */}
-          <View style={S.header}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={copy.home.wordDetailClose}
-              style={S.closeBtn}
-              onPress={onClose}
-            >
-              <Ionicons name="close" size={22} color={C.ink} />
+          <NotebookHeader copy={copy} count={filtered.length} onClose={onClose} />
+          <NotebookSearchBox copy={copy} query={query} onQuery={setQuery} />
+
+          <NotebookFilters copy={copy} level={selectedLevel} status={status}
+            onLevel={setSelectedLevel} onStatus={setStatus} />
+          {status !== "allWords" && filtered.length > 0 && onPracticeGroup && (
+            <Pressable style={S.practiceWordBtn} accessibilityRole="button" onPress={() => {
+              onClose();
+              onPracticeGroup(filtered.slice(0, practiceSessionSize));
+            }}>
+              <Text style={S.practiceWordBtnTxt}>
+                {copy.progress.practiceFiltered} ({Math.min(filtered.length, practiceSessionSize)})
+              </Text>
             </Pressable>
-            <Text style={S.headerTitle}>
-              {copy.progress.wordNotebookTitle}
-            </Text>
-            <View style={S.badgeCount}>
-              <Text style={S.badgeCountTxt}>{filtered.length}</Text>
-            </View>
-          </View>
-
-          {/* Search Box */}
-          <View style={S.searchBox}>
-            <Ionicons name="search" size={18} color={C.muted} />
-            <TextInput
-              style={S.searchInput}
-              placeholder={
-                copy.progress.searchWordPlaceholder
-              }
-              placeholderTextColor={C.muted}
-              value={query}
-              onChangeText={setQuery}
-              autoCapitalize="none"
-              clearButtonMode="while-editing"
-            />
-            {query.length > 0 && (
-              <Pressable onPress={() => setQuery("")}>
-                <Ionicons name="close-circle" size={16} color={C.muted} />
-              </Pressable>
-            )}
-          </View>
-
-          {/* Level Filter Chips */}
-          <View style={S.levelFilters}>
-            {LEVELS.map((lvl) => {
-              const isSel = selectedLevel === lvl;
-              return (
-                <Pressable
-                  key={lvl}
-                  style={[S.filterChip, isSel && S.filterChipActive]}
-                  onPress={() => setSelectedLevel(lvl)}
-                >
-                  <Text style={[S.filterChipTxt, isSel && S.filterChipTxtActive]}>
-                    {lvl === "ALL" ? "Tümü" : lvl}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-
-          {/* Word List */}
+          )}
           <FlatList
+            ListEmptyComponent={<Text style={S.meaningTxt}>{copy.progress.emptyFilter}</Text>}
             data={filtered}
             keyExtractor={(item) => item.id}
             contentContainerStyle={S.listContent}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => (
-              <NotebookWordCard item={item} copy={copy} learned={(solvedQuestionIds || []).includes(item.id)}
+              <NotebookWordCard item={item} copy={copy} learned={learnedIds.has(item.id)}
+                onSlow={() => speakWord(item.word || item.prompt || "", item.pronunciation, 0.675)}
                 onSpeak={() => handleSpeak(item)}
                 onPractice={onPracticeWord ? () => { onClose(); onPracticeWord(item); } : undefined} />
             )}

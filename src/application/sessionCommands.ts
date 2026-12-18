@@ -10,8 +10,14 @@ export function createSessionCommands(
   track: TelemetryPort["track"], random: RandomSource,
 ) {
   return {
-    practice(user: Parameters<typeof builder.buildDailySession>[0], custom?: MeaningMatchQuestion[], reverse?: boolean) {
-      let questions = custom && custom.length > 0 ? builder.withFreshDistractors(custom) : builder.buildDailySession(user);
+    practice(
+      user: Parameters<typeof builder.buildDailySession>[0],
+      custom?: MeaningMatchQuestion[],
+      reverse?: boolean,
+    ) {
+      let questions = custom && custom.length > 0
+        ? builder.withFreshDistractors(custom)
+        : builder.buildDailySession(user);
       if (!questions.length) return null;
       if (!custom) track("practice_session_started", { freshCount: questions.length, reverseMode: Boolean(reverse) });
       if (reverse && canUsePickTheWord(questions.length)) questions = toPickTheWordSession(questions, random.next);

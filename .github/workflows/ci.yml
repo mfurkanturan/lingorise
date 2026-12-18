@@ -17,9 +17,12 @@ jobs:
       coverage: ${{ steps.coverage.outcome }}
       firestoreRules: ${{ steps.firestore-rules.outcome }}
       diffCheck: ${{ steps.diff-check.outcome }}
+      repoRules: ${{ steps.repo-rules.outcome }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -33,6 +36,9 @@ jobs:
         run: npm run check:long-function-review
       - id: lint
         run: npm run lint:check
+      # Rule catalogue: docs/quality/rules.md (groups F-H).
+      - id: repo-rules
+        run: npm run check:repo
       - id: application-tests
         run: npm run test:application
       - id: full-tests

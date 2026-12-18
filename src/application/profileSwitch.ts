@@ -33,7 +33,10 @@ function createStateStore(initial: ProfileSwitchState) {
   const listeners = new Set<() => void>();
   return {
     get: () => state,
-    update(patch: Partial<ProfileSwitchState>) { state = { ...state, ...patch }; listeners.forEach(listener => listener()); },
+    update(patch: Partial<ProfileSwitchState>) {
+      state = { ...state, ...patch };
+      listeners.forEach(listener => listener());
+    },
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
   };
 }
@@ -62,10 +65,11 @@ function createAccountRuns(context: AccountRunContext) {
     if (choice === "merge") {
       const guest = await profiles.loadGuest();
       if (isStale(sequence, id)) return;
-      const latest = compareProfileProgress(guest, prepared.data);
+      const latest = compareProfileProgress(guest, prepared.data, context.now());
       const shown = context.lastComparison();
       if (shown && JSON.stringify(latest) !== JSON.stringify(shown)) return offerChoice(latest);
-      prepared = { ...prepared, choice, data: selectAccountProgress(guest, prepared.data, { status: "absent" }, choice, DEFAULT_USER_DATA, context.now()) };
+      const data = selectAccountProgress(guest, cacheOnly(prepared.data), choice, context.now());
+      prepared = { ...prepared, choice, data };
     }
     await finishAccount(id, prepared, sequence);
   }
@@ -92,15 +96,16 @@ function createAccountRuns(context: AccountRunContext) {
     } catch (error) {
       // Offline: open the account's copy on this device when no guest
       // progress waits for a decision. Later uploads merge with the cloud.
-      if (!(error instanceof RemoteStateUnknownError) || !cached || shouldOfferGuestMerge(guest, initial, true)) throw error;
+      const offline = error instanceof RemoteStateUnknownError && cached;
+      if (!offline || shouldOfferGuestMerge(guest, mergeSession(initial, true), undefined, context.now())) throw error;
       if (!isStale(sequence, id)) activate(`account:${id}`, cached);
       return;
     }
     if (isStale(sequence, id)) return;
-    if (shouldOfferGuestMerge(guest, initial, cached !== null, account.data, context.now())) {
+    if (shouldOfferGuestMerge(guest, mergeSession(initial, cached !== null), account.data, context.now())) {
       // An account without progress of its own has nothing to choose between.
       if (!hasLearningProgress(account.data)) return activateAccount(id, "merge", sequence);
-      return offerChoice(compareProfileProgress(guest, account.data));
+      return offerChoice(compareProfileProgress(guest, account.data, context.now()));
     }
     await finishAccount(id, account, sequence);
   }
@@ -117,6 +122,10 @@ export interface ProfileSwitchDependencies {
   closeAccount(uid: string): Promise<void>;
   now(): Date;
 }
+
+/** The account's own copy, when the cloud has nothing to add to it. */
+const cacheOnly = (cache: UserData) => ({ cache, remote: { status: "absent" } as const, empty: DEFAULT_USER_DATA });
+const mergeSession = (restoringSession: boolean, accountCached: boolean) => ({ restoringSession, accountCached });
 
 /**
  * Picks the profile that matches the signed-in account and moves the learner

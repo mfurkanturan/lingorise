@@ -1,0 +1,4 @@
+#!/bin/sh
+# Conventional Commit subject and commit size (docs/quality/rules.md, group F).
+node scripts/checkRepoRules.mjs commit-msg "$1" || exit 1
+node scripts/checkRepoRules.mjs size --staged --body "$1"

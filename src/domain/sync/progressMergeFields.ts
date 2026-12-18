@@ -109,35 +109,46 @@ export function mergeDailyQuestsSameDay(local: DailyQuest[] = [], remote: DailyQ
     byId.set(
       quest.id,
       existing
-        ? { ...existing, current: Math.max(existing.current, quest.current), completed: existing.completed || quest.completed }
+        ? {
+          ...existing,
+          current: Math.max(existing.current, quest.current),
+          completed: existing.completed || quest.completed,
+        }
         : quest
     );
   }
   return Array.from(byId.values());
 }
 
+/** A daily-scoped value and the `lastActiveDate` of the copy it came from. */
+export interface DatedValue<T> {
+  date: string;
+  value: T;
+}
+
 /**
  * Applies `sameDayMerge` only when `local`/`remote` are dated to the same
- * calendar day (via `localDate`/`remoteDate`, both `lastActiveDate` values).
+ * calendar day (via their `date`, both `lastActiveDate` values).
  * Otherwise, whichever side owns the later (more current) date wins outright
  * — the other side's daily-scoped value belongs to an already-rolled-over
  * day and must not be merged into today's, only replaced by it.
  */
 export function mergeDailyScopedValue<T>(
-  localDate: string,
-  remoteDate: string,
-  localValue: T,
-  remoteValue: T,
+  local: DatedValue<T>,
+  remote: DatedValue<T>,
   sameDayMerge: (local: T, remote: T) => T
 ): T {
-  if (localDate === remoteDate) {
-    return sameDayMerge(localValue, remoteValue);
+  if (local.date === remote.date) {
+    return sameDayMerge(local.value, remote.value);
   }
-  return laterDateString(localDate, remoteDate) === localDate ? localValue : remoteValue;
+  return laterDateString(local.date, remote.date) === local.date ? local.value : remote.value;
 }
 
 /** Unions quest-history entries by (date, questId) identity — an append-only log, never overwritten. */
-export function mergeQuestHistory(local: QuestHistoryEntry[] = [], remote: QuestHistoryEntry[] = []): QuestHistoryEntry[] {
+export function mergeQuestHistory(
+  local: QuestHistoryEntry[] = [],
+  remote: QuestHistoryEntry[] = [],
+): QuestHistoryEntry[] {
   const identity = (entry: QuestHistoryEntry) => `${entry.date}::${entry.questId}`;
   const seen = new Map<string, QuestHistoryEntry>();
   for (const entry of [...remote, ...local]) {
@@ -147,7 +158,10 @@ export function mergeQuestHistory(local: QuestHistoryEntry[] = [], remote: Quest
 }
 
 /** Merges per-day practice-history summaries: same-day entries take the richer counts, distinct days are unioned. */
-export function mergePracticeHistory(local: PracticeHistoryEntry[] = [], remote: PracticeHistoryEntry[] = []): PracticeHistoryEntry[] {
+export function mergePracticeHistory(
+  local: PracticeHistoryEntry[] = [],
+  remote: PracticeHistoryEntry[] = [],
+): PracticeHistoryEntry[] {
   const byDate = new Map<string, PracticeHistoryEntry>();
   for (const entry of remote) byDate.set(entry.date, entry);
   for (const entry of local) {
@@ -157,7 +171,10 @@ export function mergePracticeHistory(local: PracticeHistoryEntry[] = [], remote:
   return Array.from(byDate.values());
 }
 
-export function mergeProductionAttempts(local: ProductionAttempt[] = [], remote: ProductionAttempt[] = []): ProductionAttempt[] {
+export function mergeProductionAttempts(
+  local: ProductionAttempt[] = [],
+  remote: ProductionAttempt[] = [],
+): ProductionAttempt[] {
   const byId = new Map<string, ProductionAttempt>();
   for (const attempt of [...remote, ...local]) byId.set(attempt.attemptId, attempt);
   return [...byId.values()].sort((left, right) => left.createdAt - right.createdAt).slice(-500);

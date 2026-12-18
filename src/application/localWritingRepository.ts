@@ -1,7 +1,10 @@
 export const LOCAL_WRITING_KEY = "@lingterra_writing_local_v1";
 export const writingKeyForProfile = (profile?: string) => profile ? `${LOCAL_WRITING_KEY}:${encodeURIComponent(profile)}` : LOCAL_WRITING_KEY;
 export interface LocalWritingAttempt { questionId: string; response: string; createdAt: number }
-interface KeyValueStorage { getItem(key: string): Promise<string | null>; setItem(key: string, value: string): Promise<unknown> }
+interface KeyValueStorage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<unknown>;
+}
 
 /** Kept separate from UserData, which is synchronized to the account. */
 export function createLocalWritingRepository(storage: KeyValueStorage) {

@@ -9,7 +9,8 @@ export interface ConsecutiveFailureReporterOptions {
   threshold?: number;
 }
 
-export function createConsecutiveFailureReporter({ eventName, notice, track, reportNotice, threshold = 2 }: ConsecutiveFailureReporterOptions) {
+export function createConsecutiveFailureReporter(options: ConsecutiveFailureReporterOptions) {
+  const { eventName, notice, track, reportNotice, threshold = 2 } = options;
   let consecutiveFailures = 0;
   let noticeReported = false;
 

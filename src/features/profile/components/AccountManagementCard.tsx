@@ -1,13 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import type React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { LevelCode } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
 import { C } from "../../../theme/colors";
 import { S } from "./AccountManagementCard.styles";
-import { AvatarPicker } from "./AvatarPicker";
+import { AccountIdentityCard, VerificationBadge } from "./AccountIdentityCard";
 import { useAccountManagementActions } from "./useAccountManagementActions";
-import { EditableAccountName } from "./EditableAccountName";
 
 interface Props {
   copy: Copy;
@@ -24,108 +22,40 @@ interface Props {
 }
 
 
-export function AccountManagementCard({
-  copy,
-  displayName = "Lingterra Bahçıvanı",
-  avatarId = "sprig",
-  onDisplayNameChange,
-  onAvatarChange,
-  onOpenAuth,
-  onLoggedOut,
-  level,
-  xp,
-  streak,
-  onChangeLevel,
-}: Props) {
-  const { user, busy, notice, editingName, nameInput, setNameInput, setEditingName,
-    handleSaveName, handleLogout, handleSendVerification, handleResetPassword, handleDeleteAccount, currentAvatarIcon } =
-    useAccountManagementActions({ copy, displayName, avatarId, onDisplayNameChange, onLoggedOut });
-
-  const streakSuffix = copy.home.streakSuffix;
-  const identity = (name: string, extra?: React.ReactNode, badge?: React.ReactNode) => (
-    <View style={S.card}>
-      <View style={S.headerRow}>
-        <View style={S.avatarLarge}>
-          <Ionicons name={currentAvatarIcon} size={38} color={C.primary} />
-        </View>
-        <View style={S.copy}>
-          <View style={S.nameRow}>
-            <EditableAccountName
-              copy={copy}
-              name={name.trim() || copy.profile.guestName}
-              nameStyle={S.identityName}
-              editing={editingName}
-              nameInput={nameInput}
-              onNameInputChange={setNameInput}
-              onStartEdit={() => setEditingName(true)}
-              onSave={handleSaveName}
-              badge={badge}
-            />
-          </View>
-          {extra}
-          <Text style={S.identityMeta}>{level} · {xp} XP · {streak} {streakSuffix} seri</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={copy.profile.changeLevelBtn}
-            style={({ pressed }) => [S.changeLevelBtn, pressed && S.pressed]}
-            onPress={onChangeLevel}
-          >
-            <Text style={S.changeLevelTxt}>{copy.profile.changeLevelBtn}</Text>
-          </Pressable>
-        </View>
+function GuestAccountBanner({ copy, onOpenAuth }: { copy: Copy; onOpenAuth: () => void }) {
+  return (
+    <View style={S.guestCard}>
+      <Ionicons name="phone-portrait-outline" size={22} color={C.primary} />
+      <View style={S.guestCopy}>
+        <Text style={S.guestTitle}>{copy.profile.accountGuestBannerTitle}</Text>
+        <Text style={S.guestBody}>{copy.profile?.accountGuestBody}</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={copy.profile.loginRegisterBtn}
+          style={({ pressed }) => [S.authBtn, pressed && S.pressed]}
+          onPress={onOpenAuth}
+        >
+          <Text style={S.authBtnTxt}>
+            {copy.profile.loginRegisterBtn}
+          </Text>
+        </Pressable>
       </View>
-      <AvatarPicker copy={copy} avatarId={avatarId} onAvatarChange={onAvatarChange} />
     </View>
   );
+}
 
-  if (!user) {
-    return (
-      <>
-        {identity(displayName)}
+type AccountActions = ReturnType<typeof useAccountManagementActions>;
 
-        <View style={S.guestCard}>
-          <Ionicons name="phone-portrait-outline" size={22} color={C.primary} />
-          <View style={S.guestCopy}>
-            <Text style={S.guestTitle}>{copy.profile.accountGuestBannerTitle}</Text>
-            <Text style={S.guestBody}>{copy.profile?.accountGuestBody}</Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={copy.profile.loginRegisterBtn}
-              style={({ pressed }) => [S.authBtn, pressed && S.pressed]}
-              onPress={onOpenAuth}
-            >
-              <Text style={S.authBtnTxt}>
-                {copy.profile.loginRegisterBtn}
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </>
-    );
-  }
+interface SignedInActionsProps {
+  copy: Copy;
+  emailVerified: boolean;
+  actions: Pick<AccountActions, "busy" | "notice" | "handleSendVerification" | "handleResetPassword"
+    | "handleLogout" | "handleDeleteAccount">;
+}
 
+function SignedInAccountActions({ copy, emailVerified, actions }: SignedInActionsProps) {
+  const { busy, notice } = actions;
   return (
-    <>
-      {identity(
-        user.displayName || displayName,
-        <Text style={S.userEmail}>{user.email}</Text>,
-        user.emailVerified ? (
-          <View style={S.verifiedBadge}>
-            <Ionicons name="checkmark-circle" size={12} color={C.success} />
-            <Text style={S.verifiedBadgeTxt}>
-              {copy.profile.verifiedBadge}
-            </Text>
-          </View>
-        ) : (
-          <View style={S.unverifiedBadge}>
-            <Ionicons name="alert-circle" size={12} color={C.attention} />
-            <Text style={S.unverifiedBadgeTxt}>
-              {copy.profile.unverifiedBadge}
-            </Text>
-          </View>
-        ),
-      )}
-
     <View style={S.card}>
       {notice && (
         <View style={S.noticeBox}>
@@ -136,12 +66,12 @@ export function AccountManagementCard({
 
       {/* Action Buttons */}
       <View style={S.actionRow}>
-        {!user.emailVerified && (
+        {!emailVerified && (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={copy.profile.sendVerificationBtn}
             style={S.subBtn}
-            onPress={handleSendVerification}
+            onPress={actions.handleSendVerification}
             disabled={busy}
           >
             <Text style={S.subBtnTxt}>
@@ -154,7 +84,7 @@ export function AccountManagementCard({
           accessibilityRole="button"
           accessibilityLabel={copy.profile.resetPasswordBtn}
           style={S.subBtn}
-          onPress={handleResetPassword}
+          onPress={actions.handleResetPassword}
           disabled={busy}
         >
           <Text style={S.subBtnTxt}>{copy.profile.resetPasswordBtn}</Text>
@@ -164,7 +94,7 @@ export function AccountManagementCard({
           accessibilityRole="button"
           accessibilityLabel={copy.profile.logoutBtn}
           style={S.logoutBtn}
-          onPress={handleLogout}
+          onPress={actions.handleLogout}
           disabled={busy}
         >
           {busy ? (
@@ -180,7 +110,7 @@ export function AccountManagementCard({
         accessibilityRole="button"
         accessibilityLabel={copy.profile.deleteAccountBtn}
         style={S.deleteBtn}
-        onPress={handleDeleteAccount}
+        onPress={actions.handleDeleteAccount}
         disabled={busy}
       >
         <Text style={S.deleteBtnTxt}>
@@ -188,6 +118,43 @@ export function AccountManagementCard({
         </Text>
       </Pressable>
     </View>
+  );
+}
+
+export function AccountManagementCard(props: Props) {
+  const { copy, displayName = "Lingterra Bahçıvanı", avatarId = "sprig", onOpenAuth } = props;
+  const actions = useAccountManagementActions({
+    copy, displayName, avatarId, onDisplayNameChange: props.onDisplayNameChange, onLoggedOut: props.onLoggedOut,
+  });
+  const { user } = actions;
+  const identityProps = {
+    copy,
+    avatarIcon: actions.currentAvatarIcon,
+    avatarId,
+    onAvatarChange: props.onAvatarChange,
+    nameEditing: actions,
+    stats: { level: props.level, xp: props.xp, streak: props.streak },
+    onChangeLevel: props.onChangeLevel,
+  };
+
+  if (!user) {
+    return (
+      <>
+        <AccountIdentityCard {...identityProps} name={displayName} />
+        <GuestAccountBanner copy={copy} onOpenAuth={onOpenAuth} />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <AccountIdentityCard
+        {...identityProps}
+        name={user.displayName || displayName}
+        extra={<Text style={S.userEmail}>{user.email}</Text>}
+        badge={<VerificationBadge copy={copy} verified={Boolean(user.emailVerified)} />}
+      />
+      <SignedInAccountActions copy={copy} emailVerified={Boolean(user.emailVerified)} actions={actions} />
     </>
   );
 }

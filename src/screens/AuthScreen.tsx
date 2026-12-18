@@ -8,7 +8,7 @@ import { Brand } from "../components/Brand";
 import { useAuthForm } from "../features/auth/useAuthForm";
 import { Locale, copyByLocale } from "../i18n/en";
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles image assets through require()
 const sprig = require("../../assets/sprig-mascot-idle-transparent.png");
 
 interface AuthScreenProps {

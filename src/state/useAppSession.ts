@@ -13,60 +13,72 @@ export interface SessionAnswerRecord {
   xpEarned: number;
 }
 
-export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
-  const application = useApplication();
-  const { CONTENT_VERSION } = application.catalogue;
-  const { now } = application.clock;
-  const createSessionId = () => `session-${now()}-${application.random.next().toString(36).slice(2, 10)}`;
+type PersistedSession = Parameters<typeof buildActiveSession>[0] & { active: boolean };
 
-  const { restored, questions: restoredQuestions, hasRestorableSession } = restoreSession(userData, application.catalogue);
-  const [screen, setScreen] = useState<ScreenType>(hasRestorableSession ? "practice" : userData.onboardingCompleted ? "home" : "onboarding");
-  const [onboardingStep, setOnboardingStep] = useState(0);
-  const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
-  const [sessionId, setSessionId] = useState(restored?.sessionId || createSessionId());
-  const [sessionQuestions, setSessionQuestions] = useState<MeaningMatchQuestion[]>(restoredQuestions);
-  const [currentIndex, setCurrentIndex] = useState(Math.min(restored?.currentIndex || 0, Math.max(0, restoredQuestions.length - 1)));
-  const [sessionAnswers, setSessionAnswers] = useState<SessionAnswerRecord[]>(restored?.answers || []);
-  const [isSessionCompleted, setIsSessionCompleted] = useState(false);
-  const [picked, setPicked] = useState<string | null>(restored?.pickedAnswer ?? null);
-  const [submitted, setSubmitted] = useState(restored?.submitted ?? false);
-  const [writingOffer, setWritingOffer] = useState<ActiveSessionState["writingOffer"]>(restored?.writingOffer);
-
+/** Mirrors the running practice into the stored active session, or clears it when none is running. */
+function usePersistedSession(setActiveSession: ((session: ActiveSessionState | null) => void) | undefined,
+  session: PersistedSession) {
+  const { active, sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt,
+    pickedAnswer, submitted, writingOffer } = session;
   useEffect(() => {
     if (!setActiveSession) return;
-    if (screen !== "practice" || isSessionCompleted || sessionQuestions.length === 0) {
+    if (!active || questions.length === 0) {
       setActiveSession(null);
       return;
     }
     setActiveSession(buildActiveSession({
-      sessionId, catalogVersion: CONTENT_VERSION, questions: sessionQuestions, currentIndex, answers: sessionAnswers,
-      sessionMode, startedAt: restored?.startedAt || now(), pickedAnswer: picked, submitted, writingOffer,
+      sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt, pickedAnswer, submitted,
+      writingOffer,
     }));
-  }, [screen, isSessionCompleted, sessionQuestions, currentIndex, sessionAnswers, sessionMode, sessionId, picked, submitted, writingOffer, setActiveSession]);
+  }, [setActiveSession, active, sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt,
+    pickedAnswer, submitted, writingOffer]);
+}
 
-  const resetQuestionState = useCallback(() => {
-    setPicked(null);
-    setSubmitted(false);
+function initialScreen(hasRestorableSession: boolean, userData: UserData): ScreenType {
+  if (hasRestorableSession) return "practice";
+  return userData.onboardingCompleted ? "home" : "onboarding";
+}
+
+/** Which screen is shown; leaving for home also drops any finished-session state. */
+function useScreenNavigation(firstScreen: ScreenType, leaveSession: () => void) {
+  const [screen, setScreen] = useState<ScreenType>(firstScreen);
+  const [onboardingStep, setOnboardingStep] = useState(0);
+  const goToHome = useCallback(() => {
+    setScreen("home");
+    leaveSession();
+  }, [leaveSession]);
+
+  const goToPracticeHome = useCallback(() => setScreen("practiceHome"), []);
+  const goToProgress = useCallback(() => setScreen("progress"), []);
+  const goToProfile = useCallback(() => setScreen("profile"), []);
+  const goToOnboarding = useCallback((step = 0) => {
+    setOnboardingStep(step);
+    setScreen("onboarding");
   }, []);
+  return {
+    screen, setScreen, onboardingStep, setOnboardingStep,
+    goToHome, goToPracticeHome, goToProgress, goToProfile, goToOnboarding,
+  };
+}
 
-  const beginSession = useCallback(
-    (qList: MeaningMatchQuestion[], mode: SessionMode) => {
-      if (qList.length === 0) return false;
-      setSessionQuestions(qList);
-      setSessionId(createSessionId());
-      setCurrentIndex(0);
-      setSessionAnswers([]);
-      setWritingOffer(undefined);
-      setIsSessionCompleted(false);
-      setSessionMode(mode);
-      resetQuestionState();
-      setScreen("practice");
-      return true;
-    },
-    [resetQuestionState]
+type BeginSession = (qList: MeaningMatchQuestion[], mode: SessionMode) => boolean;
+
+function useSessionIdFactory() {
+  const application = useApplication();
+  const { now } = application.clock;
+  const { random } = application;
+  return useCallback(
+    () => `session-${now()}-${random.next().toString(36).slice(2, 10)}`,
+    [now, random],
   );
+}
 
-  /** Returns false (and starts nothing) when there is no session to build — the caller must not treat that as success (CORE-004). */
+function useSessionStarts(userData: UserData, beginSession: BeginSession) {
+  const application = useApplication();
+  /**
+   * Returns false (and starts nothing) when there is no session to build —
+   * the caller must not treat that as success (CORE-004).
+   */
   const startPractice = useCallback((customQuestions?: MeaningMatchQuestion[], reverseMode?: boolean): boolean => {
     const latestUser = application.progress.getSnapshot().isHydrated
       ? application.progress.getSnapshot().userData
@@ -84,6 +96,63 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     const questions = application.sessionCommands.checkpoint(level, topicId);
     return questions ? beginSession(questions, "CHECKPOINT") : false;
   }, [application, beginSession]);
+  return { startPractice, startExam, startTopicCheckpoint };
+}
+
+export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
+  const application = useApplication();
+  const { CONTENT_VERSION } = application.catalogue;
+  const { now } = application.clock;
+  const createSessionId = useSessionIdFactory();
+
+  const restoration = restoreSession(userData, application.catalogue);
+  const { restored, questions: restoredQuestions } = restoration;
+  const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
+  const [sessionId, setSessionId] = useState(() => restored?.sessionId || createSessionId());
+  const [startedAt, setStartedAt] = useState(() => restored?.startedAt || now());
+  const [sessionQuestions, setSessionQuestions] = useState<MeaningMatchQuestion[]>(restoredQuestions);
+  const lastRestoredIndex = Math.max(0, restoredQuestions.length - 1);
+  const [currentIndex, setCurrentIndex] = useState(Math.min(restored?.currentIndex || 0, lastRestoredIndex));
+  const [sessionAnswers, setSessionAnswers] = useState<SessionAnswerRecord[]>(restored?.answers || []);
+  const [isSessionCompleted, setIsSessionCompleted] = useState(false);
+  const [picked, setPicked] = useState<string | null>(restored?.pickedAnswer ?? null);
+  const [submitted, setSubmitted] = useState(restored?.submitted ?? false);
+  const [writingOffer, setWritingOffer] = useState<ActiveSessionState["writingOffer"]>(restored?.writingOffer);
+  const resetQuestionState = useCallback(() => {
+    setPicked(null);
+    setSubmitted(false);
+  }, []);
+  const leaveSession = useCallback(() => {
+    setIsSessionCompleted(false);
+    resetQuestionState();
+  }, [resetQuestionState]);
+  const navigation = useScreenNavigation(initialScreen(restoration.hasRestorableSession, userData), leaveSession);
+  const { screen, setScreen } = navigation;
+
+  usePersistedSession(setActiveSession, {
+    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: CONTENT_VERSION,
+    questions: sessionQuestions, currentIndex, answers: sessionAnswers, sessionMode, startedAt,
+    pickedAnswer: picked, submitted, writingOffer,
+  });
+
+  const beginSession = useCallback(
+    (qList: MeaningMatchQuestion[], mode: SessionMode) => {
+      if (qList.length === 0) return false;
+      setSessionQuestions(qList);
+      setSessionId(createSessionId());
+      setStartedAt(now());
+      setCurrentIndex(0);
+      setSessionAnswers([]);
+      setWritingOffer(undefined);
+      setIsSessionCompleted(false);
+      setSessionMode(mode);
+      resetQuestionState();
+      setScreen("practice");
+      return true;
+    },
+    [resetQuestionState, createSessionId, now, setScreen]
+  );
+  const starts = useSessionStarts(userData, beginSession);
 
   const recordSessionStep = useCallback((isCorrect: boolean, xpEarned: number) => {
     const currentQ = sessionQuestions[currentIndex];
@@ -101,21 +170,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
       setIsSessionCompleted(true);
       resetQuestionState();
     }
-  }, [currentIndex, sessionQuestions.length, sessionAnswers, sessionMode, resetQuestionState]);
-
-  const goToHome = useCallback(() => {
-    setScreen("home");
-    setIsSessionCompleted(false);
-    resetQuestionState();
-  }, [resetQuestionState]);
-
-  const goToPracticeHome = useCallback(() => setScreen("practiceHome"), []);
-  const goToProgress = useCallback(() => setScreen("progress"), []);
-  const goToProfile = useCallback(() => setScreen("profile"), []);
-  const goToOnboarding = useCallback((step = 0) => {
-    setOnboardingStep(step);
-    setScreen("onboarding");
-  }, []);
+  }, [application, currentIndex, sessionQuestions.length, sessionAnswers, sessionMode, resetQuestionState]);
 
   // Only ever the question the session is actually on. The old fallback to the
   // level's first question meant an empty session showed something unrelated.
@@ -123,13 +178,15 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
 
   return {
     // where the app is
-    screen, onboardingStep, setOnboardingStep,
+    screen, onboardingStep: navigation.onboardingStep, setOnboardingStep: navigation.setOnboardingStep,
     // the running session
     sessionMode, sessionQuestions, currentIndex, sessionAnswers, isSessionCompleted, currentQuestion,
     picked, submitted, writingOffer, setWritingOffer, setPicked, setSubmitted,
     resetQuestionState, recordSessionStep, nextQuestion,
     // starting sessions and moving between screens
-    startPractice, startExam, startTopicCheckpoint,
-    goToHome, goToPracticeHome, goToProgress, goToProfile, goToOnboarding,
+    ...starts,
+    goToHome: navigation.goToHome, goToPracticeHome: navigation.goToPracticeHome,
+    goToProgress: navigation.goToProgress, goToProfile: navigation.goToProfile,
+    goToOnboarding: navigation.goToOnboarding,
   };
 }

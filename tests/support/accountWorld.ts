@@ -192,7 +192,9 @@ export class Device {
     for (let i = 0; i < count; i++) {
       const question = this.world.freshQuestion();
       const before = this.view().xp;
-      this.app.progress.getSnapshot().recordAnswer(question, question.meaning || question.answer || "", 10, "PRACTICE");
+      this.app.progress.getSnapshot().recordAnswer({
+        question, picked: question.meaning || question.answer || "", xpReward: 10, sessionMode: "PRACTICE",
+      });
       this.world.record(owner, this.name, question.id, this.view().xp - before);
     }
   }
@@ -202,7 +204,9 @@ export class Device {
     const owner = this.owner();
     if (!owner || !this.isReady()) throw new Error(`${this.name} has no open profile`);
     const before = this.view().xp;
-    this.app.progress.getSnapshot().recordAnswer(question, question.meaning || question.answer || "", 10, "PRACTICE");
+    this.app.progress.getSnapshot().recordAnswer({
+      question, picked: question.meaning || question.answer || "", xpReward: 10, sessionMode: "PRACTICE",
+    });
     this.world.record(owner, this.name, question.id, this.view().xp - before);
   }
 

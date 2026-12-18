@@ -79,15 +79,17 @@ export function CardSkeleton() {
         <SkeletonLoader width={44} height={44} borderRadius={22} />
         <View style={S.textCol}>
           <SkeletonLoader width="60%" height={16} />
-          <SkeletonLoader width="40%" height={12} style={{ marginTop: 6 }} />
+          <SkeletonLoader width="40%" height={12} style={S.gapSmall} />
         </View>
       </View>
-      <SkeletonLoader width="100%" height={10} borderRadius={5} style={{ marginTop: 12 }} />
+      <SkeletonLoader width="100%" height={10} borderRadius={5} style={S.gapLarge} />
     </View>
   );
 }
 
 const S = StyleSheet.create({
+  gapSmall: { marginTop: 6 },
+  gapLarge: { marginTop: 12 },
   skeleton: {
     backgroundColor: C.line,
   },

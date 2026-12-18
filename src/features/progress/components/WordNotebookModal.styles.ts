@@ -67,6 +67,7 @@ export const S = StyleSheet.create({
     fontWeight: "600",
   },
   levelFilters: {
+    flexWrap: "wrap",
     flexDirection: "row",
     gap: 6,
     paddingHorizontal: 20,

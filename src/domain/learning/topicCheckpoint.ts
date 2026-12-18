@@ -24,17 +24,20 @@ function withProductionTask(question: MeaningMatchQuestion): MeaningMatchQuestio
  * Creates a short, mixed-difficulty check for one canonical topic. The
  * selection never leaves the topic and never pads a thin source with copies.
  */
-export function buildTopicCheckpoint(questions: MeaningMatchQuestion[], topicId: string, random: () => number = Math.random): MeaningMatchQuestion[] {
+export function buildTopicCheckpoint(
+  questions: MeaningMatchQuestion[],
+  topicId: string,
+  random: () => number = Math.random,
+): MeaningMatchQuestion[] {
   const pool = questions.filter((question) => question.topicId === topicId);
   const easy = shuffle(pool.filter((question) => (question.difficulty || 1) <= 2), random).slice(0, 4);
   const medium = shuffle(pool.filter((question) => question.difficulty === 3), random).slice(0, 3);
   const hard = shuffle(pool.filter((question) => (question.difficulty || 1) >= 4), random).slice(0, 3);
   const selected = [...easy, ...medium, ...hard];
   const selectedIds = new Set(selected.map((question) => question.id));
-  return shuffle([
-    ...selected,
-    ...shuffle(pool.filter((question) => !selectedIds.has(question.id)), random).slice(0, TOPIC_CHECKPOINT_QUESTION_COUNT - selected.length),
-  ], random).slice(0, TOPIC_CHECKPOINT_QUESTION_COUNT).map(withProductionTask);
+  const fillers = shuffle(pool.filter((question) => !selectedIds.has(question.id)), random)
+    .slice(0, TOPIC_CHECKPOINT_QUESTION_COUNT - selected.length);
+  return shuffle([...selected, ...fillers], random).slice(0, TOPIC_CHECKPOINT_QUESTION_COUNT).map(withProductionTask);
 }
 
 export function isTopicCheckpointPassed(correctCount: number, totalCount = TOPIC_CHECKPOINT_QUESTION_COUNT): boolean {

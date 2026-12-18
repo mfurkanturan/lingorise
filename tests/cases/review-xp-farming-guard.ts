@@ -21,12 +21,12 @@ export let farmState: UserData = {
   learningProgress: { [reviewQuestion.id]: { ...dueRecord, nextReviewAt: Date.now() - 1000 } },
 };
 
-farmState = applyPracticeAnswer(farmState, reviewQuestion, correctAnswer, 10);
+farmState = applyPracticeAnswer(farmState, { question: reviewQuestion, picked: correctAnswer, xpReward: 10 }, { now: Date.now() });
 export const xpAfterFirstReview = farmState.xp;
 assert(xpAfterFirstReview === 5, "Clearing a due review pays +5 XP");
 
-farmState = applyPracticeAnswer(farmState, reviewQuestion, "yanlış-cevap", 10);
-farmState = applyPracticeAnswer(farmState, reviewQuestion, correctAnswer, 10);
+farmState = applyPracticeAnswer(farmState, { question: reviewQuestion, picked: "yanlış-cevap", xpReward: 10 }, { now: Date.now() });
+farmState = applyPracticeAnswer(farmState, { question: reviewQuestion, picked: correctAnswer, xpReward: 10 }, { now: Date.now() });
 assert(farmState.xp === xpAfterFirstReview, "Repeating the same word the same day pays no further XP");
 
 // A known word that is NOT due must not pay at all
@@ -36,6 +36,6 @@ export let notDueState: UserData = {
   rewardedQuestionIds: [reviewQuestion.id],
   learningProgress: { [reviewQuestion.id]: { ...dueRecord, nextReviewAt: Date.now() + 5 * DAY_MS } },
 };
-notDueState = applyPracticeAnswer(notDueState, reviewQuestion, correctAnswer, 10);
+notDueState = applyPracticeAnswer(notDueState, { question: reviewQuestion, picked: correctAnswer, xpReward: 10 }, { now: Date.now() });
 assert(notDueState.xp === 0, "Replaying a word that is not due pays no XP");
 

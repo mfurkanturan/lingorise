@@ -54,7 +54,10 @@ export interface HomeViewModel {
   unitCount: number;
   unitLearned: number;
   unitTotal: number;
-  /** True once every word in the current level has been rewarded — buildDailySession has nothing left to draw from (CORE-004). */
+  /**
+   * True once every word in the current level has been rewarded —
+   * buildDailySession has nothing left to draw from (CORE-004).
+   */
   isLevelFullyLearned: boolean;
   /** Words recalled reliably across every level — what the garden grows on. */
   masteredWords: number;
@@ -73,6 +76,9 @@ export interface HomeViewModel {
 }
 
 export interface HomeScreenProps {
+  /** Everyday-unit card; same shape as UnitPathProps (features may not import each other). */
+  unitPath?: { locale: Locale; history: Record<string, number>; complete: (key: string) => void };
+  onSkillPracticed?: () => void;
   copy: Copy;
   locale: Locale;
   viewModel: HomeViewModel;

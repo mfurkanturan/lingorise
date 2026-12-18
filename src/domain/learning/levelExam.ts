@@ -26,7 +26,17 @@ function withProductionTask(question: MeaningMatchQuestion): MeaningMatchQuestio
   };
 }
 
-function pickFromBand(pool: MeaningMatchQuestion[], min: number, max: number, count: number, random: () => number): MeaningMatchQuestion[] {
+interface DifficultyBand {
+  min: number;
+  max: number;
+}
+
+function pickFromBand(
+  pool: MeaningMatchQuestion[],
+  { min, max }: DifficultyBand,
+  count: number,
+  random: () => number,
+): MeaningMatchQuestion[] {
   const band = pool.filter((q) => {
     const d = q.difficulty || 1;
     return d >= min && d <= max;
@@ -58,12 +68,13 @@ function pickTopicQuota(pool: MeaningMatchQuestion[], count: number, random: () 
     const mediumCount = Math.floor(quota / 3);
     const hardCount = quota - easyCount - mediumCount;
     const difficultyBalanced = [
-      ...pickFromBand(group, 1, 2, easyCount, random),
-      ...pickFromBand(group, 3, 3, mediumCount, random),
-      ...pickFromBand(group, 4, 5, hardCount, random),
+      ...pickFromBand(group, { min: 1, max: 2 }, easyCount, random),
+      ...pickFromBand(group, { min: 3, max: 3 }, mediumCount, random),
+      ...pickFromBand(group, { min: 4, max: 5 }, hardCount, random),
     ];
     const used = new Set(difficultyBalanced.map((item) => item.id));
-    selected.push(...difficultyBalanced, ...shuffle(group.filter((item) => !used.has(item.id)), random).slice(0, quota - difficultyBalanced.length));
+    const fillers = shuffle(group.filter((item) => !used.has(item.id)), random);
+    selected.push(...difficultyBalanced, ...fillers.slice(0, quota - difficultyBalanced.length));
   }
   if (selected.length < Math.min(count, pool.length)) {
     const used = new Set(selected.map((item) => item.id));
@@ -80,7 +91,10 @@ function pickTopicQuota(pool: MeaningMatchQuestion[], count: number, random: () 
  * words in some band to fill its third, the remaining slots are filled from
  * whatever's left over rather than padding with duplicate questions.
  */
-export function buildLevelExam(pool: MeaningMatchQuestion[], random: () => number = Math.random): MeaningMatchQuestion[] {
+export function buildLevelExam(
+  pool: MeaningMatchQuestion[],
+  random: () => number = Math.random,
+): MeaningMatchQuestion[] {
   return pickTopicQuota(pool, Math.min(EXAM_QUESTION_COUNT, pool.length), random);
 }
 

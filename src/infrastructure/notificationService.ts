@@ -1,6 +1,6 @@
 import { isRunningInExpoGo } from "expo";
 import { Platform } from "react-native";
-import { dailyReminderMessages, isOwnedDailyReminder } from "../domain/notifications/dailyReminders";
+import { dailyReminderPlan, isOwnedDailyReminder } from "../domain/notifications/dailyReminders";
 import { Locale } from "../domain/models/locale";
 
 const CHANNEL_ID = "lingorise-daily-reminder";
@@ -11,7 +11,7 @@ function getNotifications(): NotificationsModule | null {
   // because the module registers a remote push-token listener. Do not load the
   // module at all in Expo Go; the app remains fully testable through its QR code.
   if (isRunningInExpoGo()) return null;
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy, so Expo Go skips the native module
   return require("expo-notifications") as NotificationsModule;
 }
 
@@ -39,7 +39,35 @@ async function cancelReminders(Notifications: NotificationsModule): Promise<void
     .map(item => Notifications.cancelScheduledNotificationAsync(item.identifier)));
 }
 
-export function scheduleDailyReminder(locale: Locale = "tr", askPermission = true): Promise<boolean> {
+type ReminderPlan = ReturnType<typeof dailyReminderPlan>;
+type ReminderMessage = ReminderPlan["weekly"][number];
+
+function reminderContent(message: ReminderMessage) {
+  return { title: message.title, body: message.body, data: { kind: "daily-reminder" } };
+}
+
+async function scheduleReminderPlan(
+  Notifications: NotificationsModule, plan: ReminderPlan, hour: number,
+): Promise<void> {
+  const channel = Platform.OS === "android" ? { channelId: CHANNEL_ID } : {};
+  const types = Notifications.SchedulableTriggerInputTypes;
+  for (const message of plan.weekly) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: message.identifier,
+      content: reminderContent(message),
+      trigger: { type: types.WEEKLY, weekday: message.weekday, hour, minute: 0, ...channel },
+    });
+  }
+  for (const { date, key, message } of plan.oneShots) {
+    await Notifications.scheduleNotificationAsync({
+      identifier: message.identifier + "-" + key,
+      content: reminderContent(message),
+      trigger: { type: types.DATE, date, ...channel },
+    });
+  }
+}
+
+export function scheduleDailyReminder(locale: Locale = "tr", askPermission = true, hour = 19, lastPracticeDate?: string): Promise<boolean> {
   return queueOperation(async () => {
   try {
     const Notifications = getNotifications();
@@ -60,14 +88,7 @@ export function scheduleDailyReminder(locale: Locale = "tr", askPermission = tru
 
     await cancelReminders(Notifications);
     try {
-      for (const message of dailyReminderMessages(locale)) {
-        await Notifications.scheduleNotificationAsync({
-          identifier: message.identifier,
-          content: { title: message.title, body: message.body, data: { kind: "daily-reminder" } },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: message.weekday,
-            hour: 19, minute: 0, ...(Platform.OS === "android" ? { channelId: CHANNEL_ID } : {}) },
-        });
-      }
+      await scheduleReminderPlan(Notifications, dailyReminderPlan(locale, new Date(), hour, lastPracticeDate), hour);
     } catch (error) {
       await cancelReminders(Notifications);
       throw error;

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { C, radius } from "../../../theme/colors";
 import { copyByLocale } from "../../../i18n/en";
@@ -37,10 +37,14 @@ interface Props {
 export function BadgeUnlockCelebration({ badgeId, locale, reduceMotion = false, onDismiss }: Props) {
   const scale = useRef(new Animated.Value(0.7)).current;
   const opacity = useRef(new Animated.Value(0)).current;
-  const dynamicLevelTitle = badgeId ? levelCompleteBadgeTitle(badgeId, locale) : null;
-  const badge = badgeId
-    ? BADGES[badgeId] || (dynamicLevelTitle ? { titleTr: dynamicLevelTitle, titleEn: dynamicLevelTitle, icon: "trophy" as const } : undefined)
-    : undefined;
+  // Memoised: a new object each render would restart the animation and the dismiss timer.
+  const badge = useMemo(() => {
+    if (!badgeId) return undefined;
+    const dynamicLevelTitle = levelCompleteBadgeTitle(badgeId, locale);
+    return BADGES[badgeId] || (dynamicLevelTitle
+      ? { titleTr: dynamicLevelTitle, titleEn: dynamicLevelTitle, icon: "trophy" as const }
+      : undefined);
+  }, [badgeId, locale]);
 
   useEffect(() => {
     if (!badge) return;
@@ -55,7 +59,7 @@ export function BadgeUnlockCelebration({ badgeId, locale, reduceMotion = false, 
     entrance.start();
     const timer = setTimeout(onDismiss, 2600);
     return () => clearTimeout(timer);
-  }, [badgeId, badge, onDismiss, opacity, reduceMotion, scale]);
+  }, [badge, onDismiss, opacity, reduceMotion, scale]);
 
   if (!badge) return null;
   const title = locale === "tr" ? badge.titleTr : badge.titleEn;
@@ -84,6 +88,8 @@ const S = StyleSheet.create({
   overline: { color: C.primary, fontSize: 12, letterSpacing: 1.3, fontWeight: "800" },
   title: { color: C.ink, fontSize: 26, fontWeight: "800", marginTop: 5 },
   copy: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 20, marginTop: 8 },
-  button: { marginTop: 20, backgroundColor: C.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: radius.md },
+  button: {
+    marginTop: 20, backgroundColor: C.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: radius.md,
+  },
   buttonText: { color: C.surface, fontWeight: "800", fontSize: 15 },
 });

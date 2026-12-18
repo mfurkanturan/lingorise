@@ -3,6 +3,7 @@ import { TelemetryEvent } from "../domain/models/telemetry";
 import { UserData } from "../domain/models/user";
 import { RemoteUserDataResult } from "../domain/sync/remoteSync";
 import { WritingTask } from "../domain/learning/writing";
+import { LessonCatalogue } from "../domain/models/lessons";
 
 export interface Account {
   uid: string;
@@ -27,7 +28,10 @@ export interface LocalProgressRepository {
   load(): Promise<UserData>;
   save(data: UserData): Promise<boolean>;
   clear(): Promise<{ success: boolean; data: UserData }>;
-  saveWritingAttempt?(attempt: { questionId: string; response: string; createdAt: number }, profile?: string): Promise<boolean>;
+  saveWritingAttempt?(
+    attempt: { questionId: string; response: string; createdAt: number },
+    profile?: string,
+  ): Promise<boolean>;
   loadProfile?(profile: string): Promise<UserData | null>;
   saveProfile?(profile: string, data: UserData): Promise<void>;
   removeProfile?(profile: string): Promise<void>;
@@ -56,6 +60,7 @@ export interface CatalogueResult {
 export interface CatalogueRepository {
   load(level: LevelCode): Promise<CatalogueResult>;
   getWritingTask?(questionId: string): WritingTask | undefined;
+  getLessons?(): LessonCatalogue;
 }
 export interface Clock {
   now(): number;
@@ -72,7 +77,7 @@ export interface TelemetryPort {
   clear(): Promise<void>;
 }
 export interface NotificationPort {
-  scheduleDailyReminder(locale?: "tr" | "en", askPermission?: boolean): Promise<boolean>;
+  scheduleDailyReminder(locale?: "tr" | "en", askPermission?: boolean, hour?: number, lastPracticeDate?: string): Promise<boolean>;
   cancelDailyReminder(): Promise<void>;
 }
 export interface BackupSharePort {

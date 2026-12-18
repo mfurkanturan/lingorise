@@ -19,7 +19,11 @@ export function buildSkillProgress(copy: Copy["home"], level: LevelCode, solvedI
  * rewardedQuestionIds grows in the order words were learned, so its tail is
  * the newest; words from other levels are skipped.
  */
-export function buildCollection(levelQuestions: MeaningMatchQuestion[], rewardedIds: string[], size: number): CollectedWord[] {
+export function buildCollection(
+  levelQuestions: MeaningMatchQuestion[],
+  rewardedIds: string[],
+  size: number,
+): CollectedWord[] {
   const questionsById = new Map(levelQuestions.map((question) => [question.id, question]));
   const collection: CollectedWord[] = [];
   for (let i = rewardedIds.length - 1; i >= 0 && collection.length < size; i--) {

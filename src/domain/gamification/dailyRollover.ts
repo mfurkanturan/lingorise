@@ -15,7 +15,7 @@ const QUEST_HISTORY_LIMIT = 120;
  * Without this the quest list stays permanently completed after day one and
  * the whole daily loop — home screen included — freezes.
  */
-export function applyDailyRollover(previous: UserData, todayFormatted: string, now: number = Date.now()): UserData {
+export function applyDailyRollover(previous: UserData, todayFormatted: string, now: number): UserData {
   const closingDate = previous.lastActiveDate || todayFormatted;
   const archived = archiveDailyQuests(previous.dailyQuests || [], closingDate);
   // Only issue a review quest when the learner will actually have something
@@ -50,7 +50,7 @@ export interface RolloverResult {
  * influence canonical state: `useUserProgress`'s `init()`/`refresh()`, and
  * `AppBootstrap`'s sign-in merge.
  */
-export function rolloverToToday(data: UserData, today: Date = new Date()): RolloverResult {
+export function rolloverToToday(data: UserData, today: Date): RolloverResult {
   const streakResult = updateDailyStreak(data.lastActiveDate, data.streak, today);
   const rolled = streakResult.isNewDay ? applyDailyRollover(data, streakResult.todayFormatted, today.getTime()) : data;
   return {

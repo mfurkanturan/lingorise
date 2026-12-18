@@ -13,8 +13,13 @@ export function reviewerHasPermission(
   );
 }
 
-export function reviewerHasRole(profile: EditorialReviewerProfile | null, role: EditorialReviewRole, level?: EditorialReviewerProfile["assignedLevels"][number]): boolean {
-  return Boolean(profile?.active && profile.reviewerRoles.includes(role) && (!level || profile.assignedLevels.includes(level)));
+export function reviewerHasRole(
+  profile: EditorialReviewerProfile | null,
+  role: EditorialReviewRole,
+  level?: EditorialReviewerProfile["assignedLevels"][number],
+): boolean {
+  if (!profile?.active || !profile.reviewerRoles.includes(role)) return false;
+  return !level || profile.assignedLevels.includes(level);
 }
 
 export function canSubmitEditorialReview(

@@ -11,7 +11,10 @@ interface DialogAction {
 
 interface DialogIcon {
   name: React.ComponentProps<typeof Ionicons>["name"];
-  /** primary = plum brand tint (default). success = existing semantic success token, for confirmation/notice dialogs. */
+  /**
+   * primary = plum brand tint (default). success = existing semantic success
+   * token, for confirmation/notice dialogs.
+   */
   tone?: "primary" | "success";
 }
 
@@ -80,38 +83,54 @@ export function AppDialog({
           <Text style={appearance === "session" ? S.sessionTitle : S.title}>{title}</Text>
           <Text style={[S.message, appearance === "session" && S.sessionMessage]}>{message}</Text>
 
-          <View style={S.actions}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={primaryAction.label}
-              style={({ pressed }) => [S.primaryBtn, appearance === "session" && S.sessionPrimary, pressed && S.pressed]}
-              onPress={primaryAction.onPress}
-            >
-              <Text style={appearance === "session" ? S.sessionPrimaryText : S.primaryTxt}>{primaryAction.label}</Text>
-            </Pressable>
-
-            {secondaryAction && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={secondaryAction.label}
-                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                style={({ pressed }) => [S.secondaryBtn, pressed && S.pressed]}
-                onPress={secondaryAction.onPress}
-              >
-              <Text
-                  style={[
-                    appearance === "session" ? S.sessionSecondaryText : S.secondaryTxt,
-                    secondaryAction.destructive && S.secondaryTxtDestructive,
-                  ]}
-                >
-                  {secondaryAction.label}
-                </Text>
-              </Pressable>
-            )}
-          </View>
+          <DialogActions
+            primaryAction={primaryAction}
+            secondaryAction={secondaryAction}
+            isSession={appearance === "session"}
+          />
         </View>
       </View>
     </Modal>
+  );
+}
+
+interface DialogActionsProps {
+  primaryAction: DialogAction;
+  secondaryAction?: DialogAction;
+  isSession: boolean;
+}
+
+function DialogActions({ primaryAction, secondaryAction, isSession }: DialogActionsProps) {
+  return (
+    <View style={S.actions}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={primaryAction.label}
+        style={({ pressed }) => [S.primaryBtn, isSession && S.sessionPrimary, pressed && S.pressed]}
+        onPress={primaryAction.onPress}
+      >
+        <Text style={isSession ? S.sessionPrimaryText : S.primaryTxt}>{primaryAction.label}</Text>
+      </Pressable>
+
+      {secondaryAction && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={secondaryAction.label}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={({ pressed }) => [S.secondaryBtn, pressed && S.pressed]}
+          onPress={secondaryAction.onPress}
+        >
+          <Text
+            style={[
+              isSession ? S.sessionSecondaryText : S.secondaryTxt,
+              secondaryAction.destructive && S.secondaryTxtDestructive,
+            ]}
+          >
+            {secondaryAction.label}
+          </Text>
+        </Pressable>
+      )}
+    </View>
   );
 }
 

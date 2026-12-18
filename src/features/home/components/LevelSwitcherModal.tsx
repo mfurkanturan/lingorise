@@ -24,6 +24,24 @@ interface Props {
   reduceMotion?: boolean;
 }
 
+function LevelStatusTag({ copy, current, earned, ready }: {
+  copy: Copy; current: boolean; earned: boolean; ready: boolean;
+}) {
+  if (current) {
+    return <View style={S.tagCurrent}><Text style={S.tagCurrentTxt}>{copy.home.levelSwitchCurrent}</Text></View>;
+  }
+  if (earned) {
+    return (
+      <View style={S.tagEarned}>
+        <Ionicons name="checkmark" size={12} color={C.successText} />
+        <Text style={S.tagEarnedTxt}>{copy.home.levelSwitchEarned}</Text>
+      </View>
+    );
+  }
+  if (!ready) return <View style={S.tagSoon}><Text style={S.tagSoonTxt}>{copy.home.levelSwitchSoon}</Text></View>;
+  return null;
+}
+
 function LevelOptionRow({ entry, copy, current, ready, seen, total, earned, onPick }: {
   entry: (typeof levels)[number]; copy: Copy; current: boolean; ready: boolean;
   seen: number; total: number; earned: boolean; onPick: () => void;
@@ -40,9 +58,7 @@ function LevelOptionRow({ entry, copy, current, ready, seen, total, earned, onPi
         <Text style={S.rowTitle}>{entry.title}</Text>
         <Text style={S.rowMeta}>{ready ? `${seen} / ${total} ${copy.home.levelSwitchWordCountSuffix}` : copy.home.levelSwitchSoon}</Text>
       </View>
-      {current ? <View style={S.tagCurrent}><Text style={S.tagCurrentTxt}>{copy.home.levelSwitchCurrent}</Text></View>
-        : earned ? <View style={S.tagEarned}><Ionicons name="checkmark" size={12} color={C.successText} /><Text style={S.tagEarnedTxt}>{copy.home.levelSwitchEarned}</Text></View>
-          : !ready ? <View style={S.tagSoon}><Text style={S.tagSoonTxt}>{copy.home.levelSwitchSoon}</Text></View> : null}
+      <LevelStatusTag copy={copy} current={current} earned={earned} ready={ready} />
     </Pressable>
   );
 }

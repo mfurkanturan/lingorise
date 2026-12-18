@@ -19,7 +19,12 @@ export class PartialAccountDeletionError extends Error {
   }
 }
 
-export function createAccountService(account: AccountGateway, remote: RemoteProgressRepository, telemetry: TelemetryPort, clock: Clock) {
+export function createAccountService(
+  account: AccountGateway,
+  remote: RemoteProgressRepository,
+  telemetry: TelemetryPort,
+  clock: Clock,
+) {
   return {
     current: account.current,
     subscribe: account.subscribe,
@@ -35,7 +40,8 @@ export function createAccountService(account: AccountGateway, remote: RemoteProg
       // Check first: once the cloud data is gone, a refused credential
       // deletion would leave a half-deleted account behind.
       const signedInAt = await account.lastSignInAt(user.uid);
-      if (signedInAt === null || clock.wallNow() - signedInAt > RECENT_SIGN_IN_WINDOW_MS) throw new RecentSignInRequiredError();
+      const signInIsStale = signedInAt === null || clock.wallNow() - signedInAt > RECENT_SIGN_IN_WINDOW_MS;
+      if (signInIsStale) throw new RecentSignInRequiredError();
       await remote.delete(user.uid);
       try {
         await account.deleteCredential(user.uid);

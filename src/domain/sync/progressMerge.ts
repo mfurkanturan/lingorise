@@ -6,7 +6,7 @@ import {
   pickLevelByRecency, unionValues,
 } from "./progressMergeFields";
 import { mergeFavorites, mergeSettings } from "./lastWriteWins";
-import { mergeXp } from "./sourceCounters";
+import { mergeCounts, mergeXp } from "./sourceCounters";
 export { mergeTopicAssessments } from "./progressMergeFields";
 
 /**
@@ -95,6 +95,7 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   lastActiveDate: "LATER_DATE_STRING",
   dailyGoalMinutes: "LAST_WRITE_WINS",
   practiceSessionSize: "LAST_WRITE_WINS",
+  reminderHour: "LAST_WRITE_WINS",
   notificationsEnabled: "LAST_WRITE_WINS",
   soundEnabled: "LAST_WRITE_WINS",
   reduceMotion: "LAST_WRITE_WINS",
@@ -112,6 +113,8 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   topicAssessments: "MERGE_TOPIC_ASSESSMENTS",
   celebratedLevels: "UNION_STRING_ARRAY",
   passedLevelExams: "UNION_STRING_ARRAY",
+  everydayProgress: "LATEST_TIMESTAMP_NUMBER",
+  lastSkillPracticeDate: "LATER_DATE_STRING",
   practiceHistory: "MERGE_PRACTICE_HISTORY",
   productionAttempts: "MERGE_PRODUCTION_ATTEMPTS",
   questHistory: "MERGE_QUEST_HISTORY",
@@ -131,11 +134,25 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
  *
  * Applies every field's strategy from `PROGRESS_FIELD_STRATEGY` above.
  */
-export function mergeUserData(local: UserData, remote: UserData, today: Date = new Date()): UserData {
+export function mergeUserData(local: UserData, remote: UserData, today: Date): UserData {
   return {
     ...remote, // REMOTE_AUTHORITATIVE baseline for account-setting fields
     ...mergeXp(local, remote),
     ...mergeSettings(local, remote),
+    ...mergeProgression(local, remote, today),
+    ...mergeLearningRecords(local, remote),
+    ...mergeActivity(local, remote),
+  };
+}
+
+type FieldsOf<K extends keyof UserData> = Pick<UserData, K>;
+
+function mergeProgression(
+  local: UserData,
+  remote: UserData,
+  today: Date,
+): FieldsOf<"streak" | "lastActiveDate" | "level" | "levelSetAt"> {
+  return {
     streak: Math.max(
       normalizedStreak(local.streak || 0, local.lastActiveDate, today),
       normalizedStreak(remote.streak || 0, remote.lastActiveDate, today)
@@ -143,15 +160,25 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     lastActiveDate: laterDateString(local.lastActiveDate, remote.lastActiveDate),
     level: pickLevelByRecency(local.level, remote.level, local.levelSetAt, remote.levelSetAt),
     levelSetAt: Math.max(local.levelSetAt || 0, remote.levelSetAt || 0) || undefined,
+  };
+}
+
+type LearningRecordField =
+  | "solvedQuestionIds" | "rewardedQuestionIds" | "unlockedBadges" | "favoriteWordIds" | "favoritesChangedAt"
+  | "dailyReviewXpIds" | "celebratedLevels" | "passedLevelExams" | "learningProgress" | "topicAssessments"
+  | "dailyQuests" | "questHistory";
+
+function mergeLearningRecords(local: UserData, remote: UserData): FieldsOf<LearningRecordField> {
+  const localDay = <T>(value: T) => ({ date: local.lastActiveDate, value });
+  const remoteDay = <T>(value: T) => ({ date: remote.lastActiveDate, value });
+  return {
     solvedQuestionIds: unionValues(local.solvedQuestionIds, remote.solvedQuestionIds),
     rewardedQuestionIds: unionValues(local.rewardedQuestionIds, remote.rewardedQuestionIds),
     unlockedBadges: unionValues(local.unlockedBadges, remote.unlockedBadges),
     ...mergeFavorites(local, remote),
     dailyReviewXpIds: mergeDailyScopedValue(
-      local.lastActiveDate,
-      remote.lastActiveDate,
-      local.dailyReviewXpIds,
-      remote.dailyReviewXpIds,
+      localDay(local.dailyReviewXpIds),
+      remoteDay(remote.dailyReviewXpIds),
       unionValues
     ),
     celebratedLevels: unionValues(local.celebratedLevels, remote.celebratedLevels),
@@ -159,13 +186,22 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
     learningProgress: mergeLearningProgress(local.learningProgress || {}, remote.learningProgress || {}),
     topicAssessments: mergeTopicAssessments(local.topicAssessments || {}, remote.topicAssessments || {}),
     dailyQuests: mergeDailyScopedValue(
-      local.lastActiveDate,
-      remote.lastActiveDate,
-      local.dailyQuests,
-      remote.dailyQuests,
+      localDay(local.dailyQuests),
+      remoteDay(remote.dailyQuests),
       mergeDailyQuestsSameDay
     ),
     questHistory: mergeQuestHistory(local.questHistory, remote.questHistory),
+  };
+}
+
+type ActivityField =
+  | "everydayProgress" | "lastSkillPracticeDate" | "practiceHistory" | "productionAttempts" | "onboardingCompleted"
+  | "hasSeenGardenExplainer" | "lastSyncSuccessAt" | "activeSession" | "lastCompletedWord" | "counterSource";
+
+function mergeActivity(local: UserData, remote: UserData): FieldsOf<ActivityField> {
+  return {
+    everydayProgress: mergeCounts(local.everydayProgress ?? {}, remote.everydayProgress ?? {}),
+    lastSkillPracticeDate: laterDateString(local.lastSkillPracticeDate ?? "", remote.lastSkillPracticeDate ?? ""),
     practiceHistory: mergePracticeHistory(local.practiceHistory, remote.practiceHistory),
     productionAttempts: mergeProductionAttempts(local.productionAttempts, remote.productionAttempts),
     onboardingCompleted: Boolean(local.onboardingCompleted) || Boolean(remote.onboardingCompleted),
@@ -181,6 +217,6 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
  * What an upload stores: this device's copy with the cloud's progress from
  * other devices merged in. Settings and favourites follow their timestamps.
  */
-export function mergeForUpload(local: UserData, server: UserData, today: Date = new Date()): UserData {
+export function mergeForUpload(local: UserData, server: UserData, today: Date): UserData {
   return mergeUserData(local, server, today);
 }

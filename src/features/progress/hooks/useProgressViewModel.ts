@@ -25,13 +25,13 @@ export function useProgressViewModel(userData: UserData) {
         isReady: isLevelReady(level),
       };
     });
-    const topicBreakdown: TopicProgressItem[] = getTopicProgressSummaries(
-      userData.level,
-      solved,
-      userData.learningProgress,
-      userData.locale,
-      userData.topicAssessments,
-    ).map((topic) => ({ ...topic, topic: topic.title }));
+    const topicBreakdown: TopicProgressItem[] = getTopicProgressSummaries({
+      level: userData.level,
+      solvedIds: solved,
+      learningProgress: userData.learningProgress,
+      locale: userData.locale,
+      topicAssessments: userData.topicAssessments,
+    }).map((topic) => ({ ...topic, topic: topic.title }));
     const current = levelProgressList.find((item) => item.level === userData.level);
 
     return {

@@ -2,10 +2,11 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
   Auth,
+  connectAuthEmulator,
   getAuth,
   initializeAuth,
 } from "firebase/auth";
-import { getFirestore, initializeFirestore } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore, initializeFirestore } from "firebase/firestore";
 import { Platform } from "react-native";
 
 // These values are Firebase client configuration, not admin credentials.
@@ -33,7 +34,7 @@ const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 let authInstance: Auth;
 try {
   if (Platform.OS !== "web") {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- RN persistence is only in the RN build
     const { getReactNativePersistence } = require("firebase/auth");
     if (getReactNativePersistence) {
       authInstance = initializeAuth(app, {
@@ -59,5 +60,15 @@ try {
   firestoreInstance = getFirestore(app);
 }
 export const db = firestoreInstance;
+
+// Development builds only: EXPO_PUBLIC_FIREBASE_EMULATOR_HOST points Auth and
+// Firestore at the local Firebase emulators, so device tests create throwaway
+// accounts there instead of in the real project.
+const emulatorHost = __DEV__ ? process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST : undefined;
+if (emulatorHost) {
+  connectAuthEmulator(auth, `http://${emulatorHost}:${process.env.EXPO_PUBLIC_AUTH_EMULATOR_PORT || "9099"}`, { disableWarnings: true });
+  connectFirestoreEmulator(db, emulatorHost, Number(process.env.EXPO_PUBLIC_FIRESTORE_EMULATOR_PORT || "8080"));
+}
+
 export default app;
 

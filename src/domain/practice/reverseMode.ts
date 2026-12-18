@@ -13,7 +13,10 @@ import { MeaningMatchQuestion } from "../models/content";
  * The question id is untouched, so mastery tracking for a word answered in
  * either direction accumulates on the same learningProgress entry.
  */
-export function toPickTheWordSession(questions: MeaningMatchQuestion[], random: () => number = Math.random): MeaningMatchQuestion[] {
+export function toPickTheWordSession(
+  questions: MeaningMatchQuestion[],
+  random: () => number = Math.random,
+): MeaningMatchQuestion[] {
   const allWords = questions.map((q) => q.word || q.prompt || "").filter(Boolean);
 
   return questions.map((question) => {

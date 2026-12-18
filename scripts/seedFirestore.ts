@@ -76,7 +76,7 @@ async function getFirebaseCliToken(): Promise<string> {
   // Reuse its authenticated refresh flow so a signed-in CLI can publish.
   // `require` keeps this maintenance script independent of firebase-tools'
   // internal TypeScript declarations.
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  // eslint-disable-next-line @typescript-eslint/no-require-imports -- see the note above
   const firebaseAuth = require("firebase-tools/lib/auth") as {
     getAccessToken: (refreshToken?: string, authScopes?: string[]) => Promise<{ access_token?: string }>;
   };

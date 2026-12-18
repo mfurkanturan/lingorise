@@ -1,4 +1,4 @@
-import { MeaningMatchQuestion, LevelCode } from "../../src/domain/models/content";
+import { MeaningMatchQuestion } from "../../src/domain/models/content";
 import { AuditPriority } from "../../src/content/editorialQuality";
 
 export interface CalibrationFixture {

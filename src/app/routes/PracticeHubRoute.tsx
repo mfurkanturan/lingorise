@@ -1,22 +1,26 @@
 import { PracticeHubScreen } from "../../screens/PracticeHubScreen";
 import { MainRouteDependencies } from "../mainRoute.types";
 
-export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendingTopicCheckpoint, getNextCurriculumLesson, getTopicProgressSummaries, isExamAvailable, startPracticeSafe, startExamSafe, homeViewModel, handleTabPress, session, userProgress }: MainRouteDependencies) {
+export function PracticeHubRoute({
+  userData, copy, getQuestionsByLevel, getPendingTopicCheckpoint, getNextCurriculumLesson,
+  getTopicProgressSummaries, isExamAvailable, startPracticeSafe, startExamSafe, homeViewModel,
+  handleTabPress, session, userProgress,
+}: MainRouteDependencies) {
   const levelQuestions = getQuestionsByLevel(userData.level);
   const knownQuestionIds = Array.from(
     new Set([...(userData.solvedQuestionIds || []), ...(userData.rewardedQuestionIds || [])]),
   );
-  const checkpointArgs = [
-    userData.level,
-    knownQuestionIds,
-    userData.learningProgress,
-    userData.locale,
-    userData.topicAssessments,
-  ] as const;
-  const pendingCheckpoint = getPendingTopicCheckpoint(...checkpointArgs);
-  const nextLesson = getNextCurriculumLesson(...checkpointArgs);
+  const topicQuery = {
+    level: userData.level,
+    solvedIds: knownQuestionIds,
+    learningProgress: userData.learningProgress,
+    locale: userData.locale,
+    topicAssessments: userData.topicAssessments,
+  };
+  const pendingCheckpoint = getPendingTopicCheckpoint(topicQuery);
+  const nextLesson = getNextCurriculumLesson(topicQuery);
   const nextTopic = nextLesson
-    ? getTopicProgressSummaries(...checkpointArgs).find(topic => topic.topicId === nextLesson.topicId)
+    ? getTopicProgressSummaries(topicQuery).find(topic => topic.topicId === nextLesson.topicId)
     : undefined;
   const unrewardedLevelQuestions = levelQuestions.filter(
     question => !userData.rewardedQuestionIds.includes(question.id),
@@ -30,6 +34,7 @@ export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendi
       level={userData.level}
       xp={userData.xp}
       streak={userData.streak}
+      unitPath={["A1", "A2"].includes(userData.level) ? { locale: userData.locale, history: userData.everydayProgress ?? {}, complete: userProgress.completeEverydayStep } : undefined}
       practiceSessionSize={userData.practiceSessionSize}
       onPracticeSessionSizeChange={userProgress.setPracticeSessionSize}
       onStartDailyPractice={reverseMode => startPracticeSafe(undefined, reverseMode)}
@@ -40,7 +45,9 @@ export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendi
         remainingCount: sessionQuestionCount,
       } : null}
       onStartCurriculumPractice={reverseMode => startPracticeSafe(undefined, reverseMode)}
-      pendingCheckpoint={pendingCheckpoint ? { topicId: pendingCheckpoint.topicId, topicTitle: pendingCheckpoint.title, questionCount: 10 } : null}
+      pendingCheckpoint={pendingCheckpoint
+        ? { topicId: pendingCheckpoint.topicId, topicTitle: pendingCheckpoint.title, questionCount: 10 }
+        : null}
       onStartCheckpoint={topicId => session.startTopicCheckpoint(userData.level, topicId)}
       isExamAvailable={isExamAvailable(userData.level)}
       isExamPassed={(userData.passedLevelExams || []).includes(userData.level)}

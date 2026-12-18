@@ -106,6 +106,12 @@ export function boundaryViolation(source: string, target: string | null, specifi
     return "Presentation may read only the level display metadata from bundled content; other catalogue access belongs behind application";
   }
 
+  const sourceFeature = normalize(source).match(/^src\/features\/([^/]+)\//)?.[1];
+  const targetFeature = normalize(target ?? "").match(/^src\/features\/([^/]+)\//)?.[1];
+  if (sourceFeature && targetFeature && sourceFeature !== targetFeature) {
+    return `Feature "${sourceFeature}" may not import feature "${targetFeature}"; move shared parts to src/components`;
+  }
+
   if (sourceLayer === "presentation" && /^(?:firebase(?:\/|$)|@react-native-firebase\/|@react-native-async-storage\/|expo-(?:file-system|sharing|notifications|speech)(?:\/|$))/.test(specifier)) {
     return "Persistence, account and data SDKs belong in infrastructure";
   }

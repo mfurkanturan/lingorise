@@ -9,7 +9,10 @@ import { BranchSilhouette, CurriculumNext, PendingCheckpoint, PracticeHubHero } 
 import { PracticeHubSettings, SessionSize } from "./PracticeHubSettings";
 
 
+import { ReadingNotes, UnitPath, UnitPathProps } from "../features/units/UnitPath";
+
 interface Props {
+  unitPath?: UnitPathProps;
   copy: Copy;
   locale: Locale;
   level: LevelCode;
@@ -28,13 +31,17 @@ interface Props {
   /** Whether the current level's completion exam has already been passed. */
   isExamPassed: boolean;
   onStartExam: () => void;
-  /** True once every word in the level is learned — the daily-practice CTA has nothing left to build a session from (CORE-004). */
+  /**
+   * True once every word in the level is learned — the daily-practice CTA has
+   * nothing left to build a session from (CORE-004).
+   */
   isLevelFullyLearned: boolean;
 }
 
 export function PracticeHubScreen({
   copy,
   level,
+  unitPath,
   onStartDailyPractice,
   curriculumNext,
   onStartCurriculumPractice,
@@ -83,6 +90,8 @@ export function PracticeHubScreen({
           onStartExam={onStartExam}
           onStart={startRecommended}
         />
+
+        {unitPath && (level === "A2" ? <ReadingNotes {...unitPath} /> : <UnitPath {...unitPath} />)}
 
         <PracticeHubSettings
           copy={copy}

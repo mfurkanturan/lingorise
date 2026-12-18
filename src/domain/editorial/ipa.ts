@@ -3,6 +3,42 @@ import {
 } from "../models/content";
 import { IpaProvenance } from "./types";
 
+type IpaDialect = IpaProvenance["dialect"];
+type IpaVerificationStatus = IpaProvenance["verificationStatus"];
+
+const AUTHORITATIVE_SOURCE_MARKERS = [
+  "oxford", "cambridge", "corpus", "word list", "proficiency", "editorial review", "editorial rewrite", "cefr",
+];
+const UNTRUSTED_SOURCE_MARKERS = ["synthetic", "unverified", "template"];
+
+// Dialect heuristics
+function detectDialect(rawIpa: string, lowerSource: string): IpaDialect {
+  const hasAmEMarkers = /ɑːr|ɜːr|ɔːr|ɪr|ʊr|eər|ɝ|ɚ/.test(rawIpa) ||
+    lowerSource.includes("ame") || lowerSource.includes("american");
+  const hasBrEMarkers = /ɒ|əʊ|iə|eə/.test(rawIpa) ||
+    lowerSource.includes("bre") || lowerSource.includes("british") || lowerSource.includes("cambridge");
+
+  if (hasAmEMarkers && hasBrEMarkers) return "both";
+  if (hasAmEMarkers) return "AmE";
+  if (hasBrEMarkers) return "BrE";
+  if (lowerSource.includes("oxford") || lowerSource.includes("webster") || /^\/[^/]+\/$/.test(rawIpa)) return "both";
+  return "unknown";
+}
+
+// Requires verified source provenance
+function hasAuthoritativeSource(source: string, lowerSource: string): boolean {
+  return source.length > 0 &&
+    !UNTRUSTED_SOURCE_MARKERS.some((marker) => lowerSource.includes(marker)) &&
+    AUTHORITATIVE_SOURCE_MARKERS.some((marker) => lowerSource.includes(marker));
+}
+
+// Verification status
+function verifyIpa(rawIpa: string, source: string, lowerSource: string): IpaVerificationStatus {
+  const isValidIpaSyntax = /^[/[]?[a-zA-Z0-9ˈˌːæɑɒɔəɛɪʊʌθðʃʒŋʔɜɡ\u0250-\u02AF\u02B0-\u02FF():. \-,/\]]+[/\]]?$/.test(rawIpa);
+  if (!isValidIpaSyntax) return "failed";
+  return hasAuthoritativeSource(source, lowerSource) ? "verified" : "pending";
+}
+
 export function auditIpaProvenance(question: MeaningMatchQuestion): IpaProvenance {
   const rawIpa = (question.phonetic || "").trim();
   const source = (question.source || "").trim();
@@ -16,56 +52,11 @@ export function auditIpaProvenance(question: MeaningMatchQuestion): IpaProvenanc
     };
   }
 
-  // Dialect heuristics
-  let dialect: "AmE" | "BrE" | "both" | "unknown" = "unknown";
   const lowerSource = source.toLowerCase();
-
-  const hasAmEMarkers = /ɑːr|ɜːr|ɔːr|ɪr|ʊr|eər|ɝ|ɚ/.test(rawIpa) || lowerSource.includes("ame") || lowerSource.includes("american");
-  const hasBrEMarkers = /ɒ|əʊ|iə|eə/.test(rawIpa) || lowerSource.includes("bre") || lowerSource.includes("british") || lowerSource.includes("cambridge");
-
-  if (hasAmEMarkers && hasBrEMarkers) {
-    dialect = "both";
-  } else if (hasAmEMarkers) {
-    dialect = "AmE";
-  } else if (hasBrEMarkers) {
-    dialect = "BrE";
-  } else if (lowerSource.includes("oxford") || lowerSource.includes("webster") || /^\/[^/]+\/$/.test(rawIpa)) {
-    dialect = "both";
-  }
-
-  // Verification status
-  let verificationStatus: "verified" | "pending" | "failed";
-  const isValidIpaSyntax = /^[/[]?[a-zA-Z0-9ˈˌːæɑɒɔəɛɪʊʌθðʃʒŋʔɜɡ\u0250-\u02AF\u02B0-\u02FF():. \-,/\]]+[/\]]?$/.test(rawIpa);
-
-  if (!isValidIpaSyntax) {
-    verificationStatus = "failed";
-  } else {
-    // Requires verified source provenance
-    const hasAuthoritativeSource =
-      source.length > 0 &&
-      !lowerSource.includes("synthetic") &&
-      !lowerSource.includes("unverified") &&
-      !lowerSource.includes("template") &&
-      (lowerSource.includes("oxford") ||
-        lowerSource.includes("cambridge") ||
-        lowerSource.includes("corpus") ||
-        lowerSource.includes("word list") ||
-        lowerSource.includes("proficiency") ||
-        lowerSource.includes("editorial review") ||
-        lowerSource.includes("editorial rewrite") ||
-        lowerSource.includes("cefr"));
-
-    if (hasAuthoritativeSource) {
-      verificationStatus = "verified";
-    } else {
-      verificationStatus = "pending";
-    }
-  }
-
   return {
     value: rawIpa,
-    dialect,
+    dialect: detectDialect(rawIpa, lowerSource),
     source,
-    verificationStatus,
+    verificationStatus: verifyIpa(rawIpa, source, lowerSource),
   };
 }

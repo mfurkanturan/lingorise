@@ -70,5 +70,9 @@ export function useDataManagement(copy: Copy, onDataReset?: () => void | Promise
   };
 
 
-  return { isCloudSynced, privacyModalVisible, setPrivacyModalVisible, backupExported, setBackupExported, resetConfirmVisible, resetSuccessVisible, setResetSuccessVisible, resetErrorVisible, setResetErrorVisible, resetConfirmMsg, handleExport, handleResetData, handleConfirmReset, handleCancelReset };
+  return {
+    isCloudSynced, privacyModalVisible, setPrivacyModalVisible, backupExported, setBackupExported,
+    resetConfirmVisible, resetSuccessVisible, setResetSuccessVisible, resetErrorVisible, setResetErrorVisible,
+    resetConfirmMsg, handleExport, handleResetData, handleConfirmReset, handleCancelReset,
+  };
 }

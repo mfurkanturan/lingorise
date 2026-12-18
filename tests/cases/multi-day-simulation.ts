@@ -10,7 +10,6 @@ import { assert } from "../support/assertions";
 console.log("\n36. Multi-Day Simulation (7 days, roadmap Birim 4.2):");
 {
   const words = getQuestionsByLevel("A1").slice(0, 5);
-  const correctAnswerFor = (q: (typeof words)[number]) => q.meaning || q.answer || "";
 
   let state: UserData = { ...DEFAULT_USER_DATA, learningProgress: {} };
   const startDate = new Date("2026-01-01T09:00:00Z").getTime();

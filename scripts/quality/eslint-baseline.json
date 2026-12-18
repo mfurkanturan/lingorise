@@ -134,10 +134,6 @@
     "src/domain/editorial/ipa.ts": {
       "complexity:2": 1
     },
-    "src/domain/editorial/legacy.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
     "src/domain/editorial/publication.ts": {
       "complexity:2": 1
     },

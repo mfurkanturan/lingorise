@@ -116,7 +116,9 @@ export const S = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: typeScale.section,
   },
-  settingsCard: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 16 },
+  settingsCard: {
+    backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 16,
+  },
   settingRow: { paddingVertical: 12, gap: 10 },
   settingRowDivider: { borderTopWidth: 1, borderTopColor: C.line },
   settingHead: { flexDirection: "row", alignItems: "center", gap: 12 },

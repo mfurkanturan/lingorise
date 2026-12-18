@@ -45,5 +45,6 @@ export function OnboardingScreen({
   if (step === 2) return <LevelOnboardingPage copy={copy} level={level} onStep={onStep}
     onLevel={onLevel} backLabel={backLabel} />;
   return <ReadyOnboardingPage copy={copy} notificationsEnabled={notificationsEnabled} onStep={onStep}
-    onNotificationToggle={onNotificationToggle} onComplete={onComplete} onOpenAuth={onOpenAuth} backLabel={backLabel} />;
+    onNotificationToggle={onNotificationToggle} onComplete={onComplete} onOpenAuth={onOpenAuth}
+    backLabel={backLabel} />;
 }

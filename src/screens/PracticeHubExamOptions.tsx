@@ -6,7 +6,13 @@ import { LevelCode } from "../domain/models/content";
 import { S } from "./PracticeHubScreen.styles";
 import { formatTemplate } from "../utils/formatters";
 
-interface Props { copy: Copy; level: LevelCode; isExamPassed: boolean; showExamOptionCard: boolean; onStartExam: () => void }
+interface Props {
+  copy: Copy;
+  level: LevelCode;
+  isExamPassed: boolean;
+  showExamOptionCard: boolean;
+  onStartExam: () => void;
+}
 export function PracticeHubExamOptions({ copy, level, isExamPassed, showExamOptionCard, onStartExam }: Props) {
   return (
     <>

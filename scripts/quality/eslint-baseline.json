@@ -237,28 +237,6 @@
     "src/screens/HomeScreen.tsx": {
       "max-lines-per-function:2": 1
     },
-    "src/screens/OnboardingScreen.tsx": {
-      "max-len:2": 1
-    },
-    "src/screens/OnboardingStepScreens.tsx": {
-      "max-len:2": 4
-    },
-    "src/screens/PracticeHubExamOptions.tsx": {
-      "max-len:2": 1
-    },
-    "src/screens/PracticeHubHero.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 2
-    },
-    "src/screens/PracticeHubScreen.styles.ts": {
-      "max-len:2": 1
-    },
-    "src/screens/PracticeHubScreen.tsx": {
-      "max-len:2": 1
-    },
-    "src/screens/PracticeHubSettings.tsx": {
-      "max-len:2": 2
-    },
     "src/screens/PracticeScreen.tsx": {
       "complexity:2": 1,
       "max-len:2": 5,

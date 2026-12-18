@@ -40,3 +40,7 @@ android/.gradle/
 **/.claude/assistant-daemon-state.json
 # Firebase iOS app configuration (generated per Firebase project)
 /GoogleService-Info.plist
+
+# Firebase Android client config: CI writes it from the GOOGLE_SERVICES_JSON
+# repository variable (see .github/workflows/ci.yml); keep it out of git.
+android/app/google-services.json

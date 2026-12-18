@@ -3,10 +3,16 @@ import { deriveStatus, isLeech } from "../domain/learning/mastery";
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { TelemetryEvent } from "../domain/models/telemetry";
 import { UserData } from "../domain/models/user";
-import { applyPracticeAnswer, PracticeSessionMode } from "../domain/practice/answer";
+import { applyPracticeAnswer, PracticeAnswer, PracticeSessionMode } from "../domain/practice/answer";
 import { AnswerQualityMeta, inferQuality } from "../domain/review/qualitySignal";
 import { QuestionCatalogue } from "./catalogue";
 import { Clock, RandomSource } from "./ports";
+
+/** One submitted answer, as the session reports it. */
+export interface RecordedAnswer extends PracticeAnswer {
+  sessionMode: PracticeSessionMode;
+  quality?: AnswerQualityMeta;
+}
 
 type Track = <E extends TelemetryEvent>(name: E["name"], params: E["params"]) => void;
 
@@ -88,14 +94,8 @@ function trackCompletedQuests({ prev, next, track }: AnsweredContext) {
 
 export function createAnswerTransition(catalogue: QuestionCatalogue, clock: Clock, random: RandomSource) {
   const detectUnitJustCompleted = catalogue.detectUnitJustCompleted;
-  return (
-    prev: UserData,
-    question: MeaningMatchQuestion,
-    picked: string,
-    xpReward: number,
-    sessionMode: PracticeSessionMode,
-    quality?: AnswerQualityMeta,
-  ) => {
+  return (prev: UserData, answer: RecordedAnswer) => {
+    const { question, picked, xpReward, sessionMode, quality } = answer;
     const events: TelemetryEvent[] = [];
     const track: Track = (name, params) => { events.push({ name, params } as TelemetryEvent); };
     const next = applyPracticeAnswer(prev, { question, picked, xpReward, sessionMode }, {

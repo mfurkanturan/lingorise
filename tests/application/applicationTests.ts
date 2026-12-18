@@ -228,7 +228,9 @@ export async function runApplicationTests() {
       { now: epoch, today, random: () => 0.5 },
     );
     state.events.length = 0;
-    app.progress.getSnapshot().recordAnswer(question, question.meaning, question.xp || 10, "PRACTICE");
+    app.progress.getSnapshot().recordAnswer({
+      question, picked: question.meaning, xpReward: question.xp || 10, sessionMode: "PRACTICE",
+    });
     await settle();
     assert(JSON.stringify(app.progress.getSnapshot().userData) === JSON.stringify(expected), "Application answer preserves XP, mastery, daily quests, badges and practice history");
     const answer = state.events.find(event => event.name === "question_answered");

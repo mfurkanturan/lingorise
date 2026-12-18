@@ -64,7 +64,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
           const { sessionMode } = session;
           const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, sessionMode);
           session.recordSessionStep(isCorrect, actualXpEarned);
-          recordAnswer(question, pickedAnswer, xpReward, sessionMode, quality);
+          recordAnswer({ question, picked: pickedAnswer, xpReward, sessionMode, quality });
           const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : question.word;
           const writingTask = application.writing.getTask(question.id);
           const writingQuestion = { id: question.id, level: question.level, word: englishWord };

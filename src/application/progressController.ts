@@ -1,10 +1,7 @@
 import { detectClockAnomaly } from "../domain/sync/clockAnomaly";
-import { MeaningMatchQuestion } from "../domain/models/content";
 import { UserData } from "../domain/models/user";
-import { PracticeSessionMode } from "../domain/practice/answer";
-import { AnswerQualityMeta } from "../domain/review/qualitySignal";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
-import { createAnswerTransition } from "./answerTransition";
+import { createAnswerTransition, RecordedAnswer } from "./answerTransition";
 import { createCloudSync } from "./cloudSync";
 import { QuestionCatalogue } from "./catalogue";
 import { ApplicationDependencies } from "./ports";
@@ -95,9 +92,10 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   };
 
   const answerTransition = createAnswerTransition(catalogue, deps.clock, deps.random);
-  const recordAnswer = (question: MeaningMatchQuestion, picked: string, xpReward: number, sessionMode: PracticeSessionMode, quality?: AnswerQualityMeta) => {
+  const recordAnswer = (answer: RecordedAnswer) => {
     if (!canWriteProfile()) return;
-    const transition = answerTransition(userData, question, picked, xpReward, sessionMode, quality);
+    const { question } = answer;
+    const transition = answerTransition(userData, answer);
     transition.events.forEach(event => track(event.name, event.params));
     const user = deps.account.current();
     updateAndPersist(() => transition.data);

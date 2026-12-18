@@ -337,30 +337,6 @@
       "max-len:2": 3,
       "max-lines-per-function:2": 1
     },
-    "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
-      "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-require-imports:2": 8
-    },
-    "tests/cases/a2-functional-production-progression-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-require-imports:2": 9
-    },
-    "tests/cases/b1-contextual-production-sense-disambiguation-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 12,
-      "@typescript-eslint/no-require-imports:2": 9
-    },
-    "tests/cases/b2-reasoned-register-aware-production-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "tests/cases/c1-critical-analysis-synthesis-nuance-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "tests/cases/c2-p0-full-rewrite-and-pedagogical-quality-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 15,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
     "tests/cases/editorial-review-queue-release-gating-integrity.ts": {
       "@typescript-eslint/no-require-imports:2": 3
     },

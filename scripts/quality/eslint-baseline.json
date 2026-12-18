@@ -34,8 +34,6 @@
       "max-len:2": 1
     },
     "src/application/answerTransition.ts": {
-      "complexity:2": 1,
-      "max-len:2": 2,
       "max-params:2": 1
     },
     "src/application/catalogue.ts": {
@@ -54,7 +52,6 @@
       "max-len:2": 1
     },
     "src/application/learningCatalogue.ts": {
-      "max-len:2": 5,
       "max-params:2": 3
     },
     "src/application/profileCoordinator.ts": {

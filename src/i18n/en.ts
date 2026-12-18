@@ -1,5 +1,6 @@
 import { authEn } from "./auth";
 import { homeEn } from "./home";
+import { lessonsEn } from "./lessons";
 import { onboardingEn } from "./onboarding";
 import { practiceEn } from "./practice";
 import { progressEn } from "./progress";
@@ -13,6 +14,7 @@ export const en = {
   game: practiceEn,
   progress: progressEn,
   profile: profileEn,
+  lessons: lessonsEn,
   system: {
     errorBoundaryTitle: "Something unexpected happened",
     errorBoundarySubtitle: "Your garden is safe. You can restart to continue.",
@@ -38,6 +40,7 @@ export type Copy = {
   game: Record<keyof typeof practiceEn, string>;
   progress: Record<keyof typeof progressEn, string>;
   profile: Record<keyof typeof profileEn, string>;
+  lessons: Record<keyof typeof lessonsEn, string>;
   system: Record<keyof typeof en.system, string>;
 };
 

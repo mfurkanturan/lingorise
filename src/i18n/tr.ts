@@ -1,5 +1,6 @@
 import { authTr } from "./auth";
 import { homeTr } from "./home";
+import { lessonsTr } from "./lessons";
 import { onboardingTr } from "./onboarding";
 import { practiceTr } from "./practice";
 import { progressTr } from "./progress";
@@ -12,6 +13,7 @@ export const tr = {
   game: practiceTr,
   progress: progressTr,
   profile: profileTr,
+  lessons: lessonsTr,
   system: {
     errorBoundaryTitle: "Bir şeyler beklenmedik şekilde gelişti",
     errorBoundarySubtitle: "Bahçen güvende. Yeniden başlatarak devam edebilirsin.",

@@ -4,11 +4,12 @@ import { getDueReviewItems } from "../../src/domain/review/spacedRepetition";
 import { DAY_MS } from "../support/learningFixtures";
 import { getTopicLabel } from "../../src/features/home/topicLabel";
 import { recordLearningOutcome } from "../../src/domain/learning/mastery";
+import { LearningItemProgress } from "../../src/domain/models/user";
 import { assert } from "../support/assertions";
 
 // 32. One number, one meaning — no raw keys, no divergent counts
 console.log("\n32. Screen Consistency:");
-export const consistencyProgress: Record<string, any> = {
+export const consistencyProgress: Record<string, LearningItemProgress> = {
   a: { ...recordLearningOutcome(undefined, true, "2026-08-01", 1), nextReviewAt: Date.now() - 1000 },
   b: { ...recordLearningOutcome(undefined, true, "2026-08-01", 2), nextReviewAt: Date.now() + DAY_MS },
 };

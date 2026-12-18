@@ -1,9 +1,6 @@
 {
   "version": 1,
   "entries": {
-    "scripts/generateBaselineManifest.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
-    },
     "src/app/AppBootstrap.tsx": {
       "max-len:2": 3,
       "max-lines-per-function:2": 1
@@ -364,36 +361,18 @@
       "@typescript-eslint/no-explicit-any:2": 15,
       "@typescript-eslint/no-require-imports:2": 2
     },
-    "tests/cases/difficulty-based-new-word-ordering.ts": {
-      "@typescript-eslint/no-explicit-any:2": 2
-    },
     "tests/cases/editorial-review-queue-release-gating-integrity.ts": {
       "@typescript-eslint/no-require-imports:2": 3
     },
     "tests/cases/editorial-reviewer-workflow-rubric-validation.ts": {
       "@typescript-eslint/no-require-imports:2": 2
     },
-    "tests/cases/isolated-migration-steps.ts": {
-      "@typescript-eslint/no-explicit-any:2": 2
-    },
     "tests/cases/item-definition-of-done-delivery-form-calibration.ts": {
       "@typescript-eslint/no-explicit-any:2": 39,
       "@typescript-eslint/no-require-imports:2": 3
     },
-    "tests/cases/localization-key-parity-check.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/cases/practice-session-resume-schema.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
-    },
     "tests/cases/production-ui-attempt-evaluation-gate.ts": {
       "@typescript-eslint/no-require-imports:2": 3
-    },
-    "tests/cases/screen-consistency.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/cases/storage-schema-migration-safe-recovery.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
     }
   }
 }

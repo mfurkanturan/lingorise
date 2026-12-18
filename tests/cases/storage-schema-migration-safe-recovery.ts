@@ -4,7 +4,7 @@ import { assert } from "../support/assertions";
 
 // 16. Storage Schema Migration & Corrupted Fallback
 console.log("\n16. Storage Schema Migration & Safe Recovery:");
-export const legacyDataV1: Record<string, any> = {
+export const legacyDataV1: Partial<UserData> = {
   xp: 140,
   level: "A2",
   streak: 5,

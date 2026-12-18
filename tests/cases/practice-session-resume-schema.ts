@@ -34,7 +34,7 @@ export const normalizedBrokenSession = normalizeUserData({
     answers: [{ questionId: "q-1", isCorrect: true, xpEarned: -10 }],
     sessionMode: "EXAM",
     startedAt: Number.NaN,
-  } as any,
+  },
 });
 assert(normalizedBrokenSession.activeSession?.currentIndex === 0, "Corrupt active-session cursor is clamped during migration");
 assert(normalizedBrokenSession.activeSession?.answers[0]?.xpEarned === 0, "Corrupt active-session XP is sanitized during migration");

@@ -35,7 +35,7 @@ console.log("\n48. Isolated Migration Steps (roadmap Birim 8/20):");
   const v2Shape = migrateV2ToV3({
     practiceSessionSize: 20,
     dailyQuests: [{ id: DAILY_QUEST_PRACTICE_ID, titleKey: "x", current: 0, target: 2, xpReward: 30, completed: false }],
-  } as any);
+  });
   assert(
     v2Shape.dailyQuests?.find((q) => q.id === DAILY_QUEST_PRACTICE_ID)?.target === 20,
     "migrateV2ToV3 reissues a legacy quest set to match the real session size"
@@ -45,7 +45,7 @@ console.log("\n48. Isolated Migration Steps (roadmap Birim 8/20):");
   // to run unconditionally on every load, not just once at a version
   // boundary.
   const alreadyV3Quests = createDailyQuests(20, false);
-  const v3Shape = migrateV2ToV3({ practiceSessionSize: 20, dailyQuests: alreadyV3Quests } as any);
+  const v3Shape = migrateV2ToV3({ practiceSessionSize: 20, dailyQuests: alreadyV3Quests });
   assert(
     v3Shape.dailyQuests === alreadyV3Quests,
     "migrateV2ToV3 returns the exact same quest array reference when it is already current — a true no-op, not a reconstruction"

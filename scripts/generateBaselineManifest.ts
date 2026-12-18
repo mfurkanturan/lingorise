@@ -110,7 +110,8 @@ export function generateBaselineManifest(): BaselineManifest {
   });
 
   const levels: LevelCode[] = ["A1", "A2", "B1", "B2", "C1", "C2"];
-  const levelSummaries: BaselineManifest["levelSummaries"] = {} as any;
+  // Filled for every level by the loop below.
+  const levelSummaries = {} as BaselineManifest["levelSummaries"];
 
   for (const lvl of levels) {
     const lvlQuestions = sortedQuestions.filter((q) => q.level === lvl);

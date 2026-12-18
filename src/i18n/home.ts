@@ -158,6 +158,18 @@ export const homeEn = {
   topicHealthEmotions: "Health & Emotions",
   topicCoreVerbs: "Core Verbs",
   topicDescriptions: "Descriptions",
+  heroDuration: "5 min",
+  questAllDone: "All of today's quests are done! New quests will be here tomorrow.",
+  recommendedTitle: "Word of the Day",
+  vocabularyShort: "Vocabulary",
+  vocabularyEyebrow: "VOCABULARY",
+  wordDetailMeaning: "Turkish Meaning",
+  levelPickerHint: "Opens the level picker",
+  badgeNameFirstStep: "First Step",
+  badgeNameQuickGrow: "Quick Grow",
+  badgeNameGardenLover: "Garden Lover",
+  badgeNameStreak3: "3 Day Streak",
+  badgeNameMasterReview: "Committed Learner",
 } as const;
 
 export const homeTr = {
@@ -320,5 +332,17 @@ export const homeTr = {
   topicHealthEmotions: "Sağlık & Duygular",
   topicCoreVerbs: "Temel Fiiller",
   topicDescriptions: "Tanımlamalar",
+  heroDuration: "5 dk",
+  questAllDone: "Bugünün tüm görevleri tamamlandı! Yarın yeni görevler burada.",
+  recommendedTitle: "Günün Kelimesi",
+  vocabularyShort: "Kelime",
+  vocabularyEyebrow: "KELİME",
+  wordDetailMeaning: "Türkçe Karşılığı",
+  levelPickerHint: "Seviye seçicisini aç",
+  badgeNameFirstStep: "İlk Adım",
+  badgeNameQuickGrow: "Hızlı İlerleme",
+  badgeNameGardenLover: "Kelime Sever",
+  badgeNameStreak3: "3 Gün Seri",
+  badgeNameMasterReview: "Kararlı Öğrenci",
 } as const;
 

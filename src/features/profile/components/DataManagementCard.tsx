@@ -21,25 +21,27 @@ function DataManagementDialogs({ copy, state }: { copy: Copy; state: ReturnType<
   return (
     <>
       <AppDialog visible={resetConfirmVisible} title={copy.profile.resetDataDialogTitle}
-        message={resetConfirmMsg} primaryAction={{ label: "İptal", onPress: handleCancelReset }}
-        secondaryAction={{ label: "Sıfırla", onPress: handleConfirmReset, destructive: true }}
+        message={resetConfirmMsg} primaryAction={{ label: copy.profile.resetDataCancel, onPress: handleCancelReset }}
+        secondaryAction={{ label: copy.profile.resetDataAction, onPress: handleConfirmReset, destructive: true }}
         onRequestClose={handleCancelReset} />
-      <AppDialog visible={resetSuccessVisible} title="Başarılı" message="Yerel veriler sıfırlandı."
+      <AppDialog visible={resetSuccessVisible} title={copy.profile.successTitle}
+        message={copy.profile.resetDataSuccess}
         icon={{ name: "checkmark-circle", tone: "success" }}
-        primaryAction={{ label: "Tamam", onPress: () => setResetSuccessVisible(false) }}
+        primaryAction={{ label: copy.profile.okBtn, onPress: () => setResetSuccessVisible(false) }}
         onRequestClose={() => setResetSuccessVisible(false)} />
-      <AppDialog visible={resetErrorVisible} title="Hata" message="Yerel veriler sıfırlanamadı. Lütfen tekrar dene."
+      <AppDialog visible={resetErrorVisible} title={copy.profile.errorTitle}
+        message={copy.profile.resetDataFailed}
         icon={{ name: "alert-circle" }}
-        primaryAction={{ label: "Tamam", onPress: () => setResetErrorVisible(false) }}
+        primaryAction={{ label: copy.profile.okBtn, onPress: () => setResetErrorVisible(false) }}
         onRequestClose={() => setResetErrorVisible(false)} />
       {backupExported && <Modal visible animationType="fade" transparent onRequestClose={() => setBackupExported(null)}>
         <View style={S.jsonOverlay}><View style={S.jsonCard}>
-          <View style={S.jsonHeader}><Text style={S.jsonTitle}>Yedek Verisi (JSON)</Text>
+          <View style={S.jsonHeader}><Text style={S.jsonTitle}>{copy.profile.backupModalTitle}</Text>
             <Pressable onPress={() => setBackupExported(null)}><Ionicons name="close" size={20} color={C.ink} /></Pressable>
           </View>
           <ScrollView style={S.jsonScroll}><Text style={S.jsonTxt}>{backupExported}</Text></ScrollView>
           <Pressable style={S.jsonOkBtn} onPress={() => setBackupExported(null)}>
-            <Text style={S.jsonOkBtnTxt}>Tamam</Text>
+            <Text style={S.jsonOkBtnTxt}>{copy.profile.okBtn}</Text>
           </Pressable>
         </View></View>
       </Modal>}

@@ -136,7 +136,7 @@ function ApplicationRoot() {
   const showUpdate = updateAvailable && Boolean(onboardingCompleted) && !activeSession;
 
   return (
-    <ErrorBoundary>
+    <ErrorBoundary copy={copy.system}>
       <ToastProvider>
         <AppNavigator
           key={profileSwitch.profile}

@@ -38,6 +38,11 @@ export const authEn = {
   resetEmailSentSuccess: "Password reset link sent to your email.",
   continueAsGuest: "Continue as Guest",
   guestNotice: "Your progress will be saved safely on this device.",
+  switchForgotLead: "Back to the login screen? ",
+  switchForgotLink: "Log In",
+  switchToLoginA11y: "Already have an account? Log in",
+  switchToRegisterA11y: "Don't have an account? Sign up",
+  backToLogin: "Back to login",
 } as const;
 
 export const authTr = {
@@ -80,5 +85,10 @@ export const authTr = {
   resetEmailSentSuccess: "Şifre sıfırlama bağlantısı e-posta adresine gönderildi.",
   continueAsGuest: "Hesap Açmadan Devam Et",
   guestNotice: "İlerlemen bu cihazda güvenle saklanır.",
+  switchForgotLead: "Giriş ekranına dönmek için ",
+  switchForgotLink: "Giriş yap",
+  switchToLoginA11y: "Zaten hesabın var mı? Giriş yap",
+  switchToRegisterA11y: "Hesabın yok mu? Kayıt ol",
+  backToLogin: "Giriş ekranına dön",
 } as const;
 

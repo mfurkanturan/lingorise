@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../../../components/PrimaryButton";
 import { Copy } from "../../../i18n/en";
 import { C, radius } from "../../../theme/colors";
+import { formatTemplate } from "../../../utils/formatters";
 
 interface Props {
   copy: Copy;
@@ -37,8 +38,8 @@ export function SessionSummaryCard({
       : copy.game.examFailedTitle
     : checkpointResult
       ? checkpointResult.passed
-        ? "Konu Kontrolünü Geçtin! 🎉"
-        : "Konu Kontrolünü Tekrarla"
+        ? copy.game.checkpointPassedTitle
+        : copy.game.checkpointFailedTitle
       : copy.game.sessionSummaryTitle;
 
   const subtitle = examResult
@@ -50,8 +51,8 @@ export function SessionSummaryCard({
       )
     : checkpointResult
       ? checkpointResult.passed
-        ? "Sıradaki konu artık açıldı."
-        : `Sonraki konu için en az ${checkpointResult.passCount} doğru gerekiyor.`
+        ? copy.game.checkpointPassedSubtitle
+        : copy.game.checkpointFailedSubtitle.replace("{pass}", String(checkpointResult.passCount))
       : copy.game.sessionSummarySubtitle;
 
   return (
@@ -74,7 +75,7 @@ export function SessionSummaryCard({
         </View>
         <View style={S.statDivider} />
         <View style={S.statBox}>
-          <Text style={S.statVal}>{accuracyPercent}%</Text>
+          <Text style={S.statVal}>{formatTemplate(copy.system.percentValue, { value: accuracyPercent })}</Text>
           <Text style={S.statLbl}>{copy.game.accuracyLabel}</Text>
         </View>
         <View style={S.statDivider} />

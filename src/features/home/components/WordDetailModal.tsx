@@ -60,7 +60,7 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
           </View>
 
           <View style={S.meaningBox}>
-            <Text style={S.meaningTitle}>Türkçe Karşılığı</Text>
+            <Text style={S.meaningTitle}>{copy.home.wordDetailMeaning}</Text>
             <Text style={S.meaningTxt}>“{wordData.meaning}”</Text>
           </View>
 

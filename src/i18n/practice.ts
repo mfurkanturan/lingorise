@@ -121,6 +121,12 @@ export const practiceEn = {
     examExitConfirm: "Leave exam",
   exitCancel: "Keep Practicing",
   exitConfirm: "Exit Session",
+  feedbackXpEarned: "+{xp} XP earned · You're making great progress!",
+  collocationLabel: "Pattern:",
+  checkpointPassedTitle: "Topic Check Passed! 🎉",
+  checkpointFailedTitle: "Retake the Topic Check",
+  checkpointPassedSubtitle: "The next topic is now unlocked.",
+  checkpointFailedSubtitle: "You need at least {pass} correct to unlock the next topic.",
 } as const;
 
 export const practiceTr = {
@@ -246,4 +252,10 @@ export const practiceTr = {
     examExitConfirm: "Sınavdan çık",
   exitCancel: "Devam Et",
   exitConfirm: "Çıkış Yap",
+  feedbackXpEarned: "+{xp} XP kazanıldı · Harika ilerliyorsun!",
+  collocationLabel: "Kalıp:",
+  checkpointPassedTitle: "Konu Kontrolünü Geçtin! 🎉",
+  checkpointFailedTitle: "Konu Kontrolünü Tekrarla",
+  checkpointPassedSubtitle: "Sıradaki konu artık açıldı.",
+  checkpointFailedSubtitle: "Sonraki konu için en az {pass} doğru gerekiyor.",
 } as const;

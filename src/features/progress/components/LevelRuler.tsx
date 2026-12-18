@@ -5,6 +5,7 @@ import { LevelCode } from "../../../domain/models/content";
 import { C } from "../../../theme/colors";
 import { fonts, typeScale } from "../../../theme/typography";
 import { LevelProgressItem } from "../progress.types";
+import { formatTemplate } from "../../../utils/formatters";
 
 interface Props {
   copy: Copy;
@@ -16,7 +17,9 @@ interface Props {
 export function LevelRuler({ copy, level, levelProgressList }: Props) {
   const current = levelProgressList.find((item) => item.level === level);
   const currentPercent = current && current.total > 0 ? Math.round((current.seen / current.total) * 100) : 0;
-  const percentLabel = current && current.seen > 0 && currentPercent === 0 ? "<%1" : `%${currentPercent}`;
+  const percentLabel = current && current.seen > 0 && currentPercent === 0
+    ? copy.system.percentBelowOne
+    : formatTemplate(copy.system.percentValue, { value: currentPercent });
 
   return (
     <View style={S.section}>

@@ -10,8 +10,8 @@ export interface GlobalTopBarProps {
   level: LevelCode;
   streak: number;
   locale: Locale;
-  levelLabel?: string;
-  streakLabel?: string;
+  levelLabel: string;
+  streakLabel: string;
   onLevelPress: () => void;
   onRefresh?: () => Promise<void>;
 }
@@ -20,8 +20,8 @@ export function GlobalTopBar({
   level,
   streak,
   locale,
-  levelLabel = "Seviye",
-  streakLabel = "günlük çalışma serisi",
+  levelLabel,
+  streakLabel,
   onLevelPress,
   onRefresh,
 }: GlobalTopBarProps) {
@@ -66,7 +66,7 @@ export function GlobalTopBar({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${levelLabel}: ${level}, ${streak} ${streakLabel}`}
-          accessibilityHint="Seviye seçicisini aç"
+          accessibilityHint={copy.levelPickerHint}
           style={({ pressed }) => [S.levelPill, pressed && S.btnPre]}
           onPress={onLevelPress}
         >

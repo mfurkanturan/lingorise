@@ -122,7 +122,7 @@ function SignedInAccountActions({ copy, emailVerified, actions }: SignedInAction
 }
 
 export function AccountManagementCard(props: Props) {
-  const { copy, displayName = "Lingterra Bahçıvanı", avatarId = "sprig", onOpenAuth } = props;
+  const { copy, displayName = copy.profile.defaultDisplayName, avatarId = "sprig", onOpenAuth } = props;
   const actions = useAccountManagementActions({
     copy, displayName, avatarId, onDisplayNameChange: props.onDisplayNameChange, onLoggedOut: props.onLoggedOut,
   });

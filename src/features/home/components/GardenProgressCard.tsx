@@ -4,6 +4,7 @@ import { C } from "../../../theme/colors";
 import { Copy } from "../../../i18n/en";
 import { SkillProgress } from "../home.types";
 import { fonts, typeScale } from "../../../theme/typography";
+import { formatTemplate } from "../../../utils/formatters";
 
 import type { SkillMode } from "../../../domain/models/lessons";
 
@@ -19,7 +20,7 @@ interface Props {
 export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 20, onTilePress, onSkill }: Props) {
   const vocabSkill = skillProgress.find((s) => s.id === "skill_vocab");
   const vocabTag = vocabSkill && vocabSkill.percent > 0
-    ? `%${vocabSkill.percent}`
+    ? formatTemplate(copy.system.percentValue, { value: vocabSkill.percent })
     : `${practiceTargetCount} ${copy.home.wordCountSuffix}`;
 
   const rows: {
@@ -33,7 +34,7 @@ export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 
     {
       id: "tile_vocab",
       icon: "albums-outline",
-      title: copy.home?.vocabulary ? copy.home.vocabulary.split(" ")[0] : "Kelime",
+      title: copy.home.vocabularyShort,
       tag: vocabTag,
       tint: C.attentionSoft,
     },

@@ -18,7 +18,7 @@ export function useDataManagement(copy: Copy, onDataReset?: () => void | Promise
       const fallback = await application.data.exportBackup();
       if (fallback !== null) setBackupExported(fallback);
     } catch {
-      Alert.alert("Hata", "Veri dışa aktarılamadı.");
+      Alert.alert(copy.profile.errorTitle, copy.profile.exportDataFailed);
     }
   };
 
@@ -52,7 +52,7 @@ export function useDataManagement(copy: Copy, onDataReset?: () => void | Promise
     const { success } = await clearAllLocalData();
     if (!success) {
       if (Platform.OS === "web") {
-        Alert.alert("Hata", "Yerel veriler sıfırlanamadı. Lütfen tekrar dene.");
+        Alert.alert(copy.profile.errorTitle, copy.profile.resetDataFailed);
       } else {
         setResetErrorVisible(true);
       }
@@ -63,7 +63,7 @@ export function useDataManagement(copy: Copy, onDataReset?: () => void | Promise
     // useUserProgress.ts's `reloadLocalOnly` comment).
     if (onDataReset) await onDataReset();
     if (Platform.OS === "web") {
-      Alert.alert("Başarılı", "Yerel veriler sıfırlandı.");
+      Alert.alert(copy.profile.successTitle, copy.profile.resetDataSuccess);
     } else {
       setResetSuccessVisible(true);
     }

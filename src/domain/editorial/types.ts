@@ -156,4 +156,9 @@ export interface ItemDoDValidationResult {
   failures: string[];
 }
 
-export type FindingReporter = (priority: AuditPriority, field: MandatoryAuditField, message: string, ruleId?: string) => void;
+export type FindingReporter = (
+  priority: AuditPriority,
+  field: MandatoryAuditField,
+  message: string,
+  ruleId?: string,
+) => void;

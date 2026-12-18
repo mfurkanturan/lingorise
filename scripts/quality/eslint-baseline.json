@@ -124,15 +124,6 @@
     "src/components/LevelCard.tsx": {
       "max-len:2": 2
     },
-    "src/domain/editorial/reviewerPolicy.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/types.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/workflow.ts": {
-      "max-len:2": 4
-    },
     "src/domain/learning/cataloguePolicy.ts": {
       "max-len:2": 2
     },

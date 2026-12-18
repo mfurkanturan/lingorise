@@ -1,5 +1,12 @@
 import { Locale } from "../models/locale";
 
+import type { UserData } from "../models/user";
+
+export function latestPracticeDate(profile: Pick<UserData, "practiceHistory" | "lastSkillPracticeDate">) {
+  return (profile.practiceHistory ?? []).reduce((latest, day) =>
+    day.answers > 0 && day.date > latest ? day.date : latest, profile.lastSkillPracticeDate ?? "");
+}
+
 export const DAILY_REMINDER_PREFIX = "lingterra-daily-reminder-";
 
 export function isOwnedDailyReminder(item: { identifier: string; content: { title?: string | null; body?: string | null } }): boolean {
@@ -31,4 +38,15 @@ const messages: Record<Locale, Array<{ title: string; body: string }>> = {
 /** Weekly triggers use 1 for Sunday and 7 for Saturday. */
 export function dailyReminderMessages(locale: Locale) {
   return messages[locale].map((message, index) => ({ ...message, weekday: index + 1, identifier: `${DAILY_REMINDER_PREFIX}${index + 1}` }));
+}
+
+export function upcomingReminders(locale: Locale, now: Date, hour: number, lastPracticeDate?: string) {
+  const messages = dailyReminderMessages(locale);
+  const result = [];
+  for (let offset = 0; offset < 42; offset++) {
+    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    if (date > now && key !== lastPracticeDate) result.push({ date, key, message: messages[date.getDay()] });
+  }
+  return result;
 }

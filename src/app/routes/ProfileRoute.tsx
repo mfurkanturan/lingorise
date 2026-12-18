@@ -12,6 +12,8 @@ export function ProfileRoute({ userData, copy, userProgress, setLocale, setLevel
       unlockedBadges={userData.unlockedBadges}
       soundEnabled={userData.soundEnabled}
       reduceMotion={userData.reduceMotion}
+      reminderHour={userData.reminderHour}
+      onReminderHourChange={userProgress.setReminderHour}
       notificationsEnabled={userData.notificationsEnabled}
       displayName={userData.displayName}
       avatarId={userData.avatarId}

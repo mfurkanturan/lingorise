@@ -95,6 +95,7 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   lastActiveDate: "LATER_DATE_STRING",
   dailyGoalMinutes: "LAST_WRITE_WINS",
   practiceSessionSize: "LAST_WRITE_WINS",
+  reminderHour: "LAST_WRITE_WINS",
   notificationsEnabled: "LAST_WRITE_WINS",
   soundEnabled: "LAST_WRITE_WINS",
   reduceMotion: "LAST_WRITE_WINS",

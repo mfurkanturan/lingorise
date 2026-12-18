@@ -1,3 +1,4 @@
+import { latestPracticeDate } from "../domain/notifications/dailyReminders";
 import { stampSettingChanges, toggleFavorite } from "../domain/sync/lastWriteWins";
 import { DAILY_QUEST_PRACTICE_ID } from "../domain/gamification/badges";
 import { LevelCode } from "../domain/models/content";
@@ -39,7 +40,7 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
   const setLocale = (locale: Locale) => {
     const enabled = getUserData().notificationsEnabled;
     updateAndPersist(previous => ({ ...previous, locale }));
-    if (enabled) void deps.notifications.scheduleDailyReminder(locale, false).catch(() => {});
+    if (enabled) void deps.notifications.scheduleDailyReminder(locale, false, getUserData().reminderHour, latestPracticeDate(getUserData())).catch(() => {});
   };
 
   const setLevel = (level: LevelCode) => updateAndPersist(previous => ({
@@ -89,7 +90,7 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
       return;
     }
     try {
-      const granted = await deps.notifications.scheduleDailyReminder(getUserData().locale);
+      const granted = await deps.notifications.scheduleDailyReminder(getUserData().locale, true, getUserData().reminderHour, latestPracticeDate(getUserData()));
       updateAndPersist(previous => ({ ...previous, notificationsEnabled: granted }));
     } catch (error) {
       console.warn("Notification preference could not be updated", error);
@@ -117,6 +118,7 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
       const day = deps.clock.todayISO();
       if (getUserData().lastSkillPracticeDate !== day) updateAndPersist(previous => ({ ...previous, lastSkillPracticeDate: day }));
     },
+    setReminderHour: (hour: number) => updateAndPersist(previous => ({ ...previous, reminderHour: hour })),
     setActiveSession, setSoundEnabled, setReduceMotion, setAvatarId,
     setDisplayName, toggleFavoriteWord,
   };

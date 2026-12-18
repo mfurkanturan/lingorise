@@ -167,6 +167,7 @@ export interface UserData {
   lastActiveDate: string; // YYYY-MM-DD
   dailyGoalMinutes: 2 | 5 | 10 | 15;
   practiceSessionSize: 5 | 10 | 20 | 30;
+  reminderHour?: number;
   notificationsEnabled: boolean;
   soundEnabled: boolean;
   reduceMotion: boolean;
@@ -231,6 +232,6 @@ export type LearningProgress = Pick<UserData,
   "topicAssessments" | "productionAttempts" | "passedLevelExams" | "practiceHistory" | "questHistory">;
 export type UserPreferences = Pick<UserData,
   "level" | "levelSetAt" | "locale" | "dailyGoalMinutes" | "practiceSessionSize" |
-  "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
+  "reminderHour" | "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
 export type SessionSnapshot = ActiveSessionState;
 export type PersistenceMetadata = Pick<UserData, "lastSyncSuccessAt" | "lastKnownServerDate" | "schemaVersion">;

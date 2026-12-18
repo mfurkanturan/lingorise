@@ -8,7 +8,7 @@ import { UserData } from "../models/user";
  * setting wins and favourites are unioned.
  */
 export const TIMED_SETTINGS = [
-  "locale", "dailyGoalMinutes", "practiceSessionSize", "notificationsEnabled",
+  "locale", "dailyGoalMinutes", "practiceSessionSize", "reminderHour", "notificationsEnabled",
   "soundEnabled", "reduceMotion", "avatarId", "displayName",
 ] as const satisfies ReadonlyArray<keyof UserData>;
 

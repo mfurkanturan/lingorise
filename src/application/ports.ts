@@ -74,7 +74,7 @@ export interface TelemetryPort {
   clear(): Promise<void>;
 }
 export interface NotificationPort {
-  scheduleDailyReminder(locale?: "tr" | "en", askPermission?: boolean): Promise<boolean>;
+  scheduleDailyReminder(locale?: "tr" | "en", askPermission?: boolean, hour?: number, lastPracticeDate?: string): Promise<boolean>;
   cancelDailyReminder(): Promise<void>;
 }
 export interface BackupSharePort {

@@ -12,6 +12,7 @@ export const DEFAULT_USER_DATA: UserData = {
   lastActiveDate: "",
   dailyGoalMinutes: 5,
   practiceSessionSize: 20,
+  reminderHour: 19,
   notificationsEnabled: false,
   soundEnabled: true,
   reduceMotion: false,

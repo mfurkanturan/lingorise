@@ -1,3 +1,4 @@
+import { latestPracticeDate } from "../domain/notifications/dailyReminders";
 import { useEffect, useState } from "react";
 import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from "@expo-google-fonts/fraunces";
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold } from "@expo-google-fonts/manrope";
@@ -38,14 +39,16 @@ function ApplicationRoot() {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const userProgress = useUserProgress(false);
   const profileSwitch = useProfileSwitch();
+  const { notificationsEnabled, reminderHour, locale } = userProgress.userData;
+  const lastPracticeDate = latestPracticeDate(userProgress.userData);
   useEffect(() => {
     if (profileSwitch.stage !== "ready") return;
     if (userProgress.userData.notificationsEnabled) {
-      void application.reminders.scheduleDailyReminder(userProgress.userData.locale, false);
+      void application.reminders.scheduleDailyReminder(locale, false, reminderHour, lastPracticeDate);
     } else {
       void application.reminders.cancelDailyReminder();
     }
-  }, [profileSwitch.stage, profileSwitch.profile]);
+  }, [application, profileSwitch.stage, profileSwitch.profile, notificationsEnabled, reminderHour, locale, lastPracticeDate]);
   useEffect(() => {
     if (Platform.OS !== "android" || !NativeModules.LingterraUpdateCheck) return;
     let active = true;

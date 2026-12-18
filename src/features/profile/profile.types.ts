@@ -10,6 +10,8 @@ export interface ProfileScreenProps {
   unlockedBadges: string[];
   soundEnabled?: boolean;
   reduceMotion?: boolean;
+  reminderHour?: number;
+  onReminderHourChange?: (hour: number) => void;
   notificationsEnabled?: boolean;
   displayName?: string;
   avatarId?: string;

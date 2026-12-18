@@ -26,7 +26,9 @@ assert(mergeCounts(partial, {"meet.words":2000})["cafe.words"] === 1000, "Merge 
 assert(grammarHint("Does she walks?", {tr:"",en:""}).en.includes("base verb"), "Does + inflected verb gets a specific hint");
 assert(matchesGrammarAnswer("  this room is MORE comfortable than that room. ", ["This room is more comfortable than that room"]), "Grammar answers ignore case, spacing and final punctuation");
 
-const stored = normalizeUserData({ everydayProgress: { "meet.words": 5 }, lastSkillPracticeDate: 7 as unknown as string });
+const stored = normalizeUserData({ reminderHour: 24, everydayProgress: { "meet.words": 5 }, lastSkillPracticeDate: 7 as unknown as string });
+assert(stored.reminderHour === 19, "Out-of-range reminder hour falls back to the default evening hour");
+assert(normalizeUserData({ reminderHour: 8 }).reminderHour === 8, "A valid reminder hour is kept");
 assert(stored.everydayProgress?.["meet.words"] === 5, "Stored unit progress survives normalisation");
 assert(stored.lastSkillPracticeDate === "", "A malformed skill practice date is dropped");
 

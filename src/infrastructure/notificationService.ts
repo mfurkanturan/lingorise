@@ -1,6 +1,6 @@
 import { isRunningInExpoGo } from "expo";
 import { Platform } from "react-native";
-import { dailyReminderMessages, isOwnedDailyReminder } from "../domain/notifications/dailyReminders";
+import { upcomingReminders, isOwnedDailyReminder } from "../domain/notifications/dailyReminders";
 import { Locale } from "../domain/models/locale";
 
 const CHANNEL_ID = "lingorise-daily-reminder";
@@ -39,7 +39,7 @@ async function cancelReminders(Notifications: NotificationsModule): Promise<void
     .map(item => Notifications.cancelScheduledNotificationAsync(item.identifier)));
 }
 
-export function scheduleDailyReminder(locale: Locale = "tr", askPermission = true): Promise<boolean> {
+export function scheduleDailyReminder(locale: Locale = "tr", askPermission = true, hour = 19, lastPracticeDate?: string): Promise<boolean> {
   return queueOperation(async () => {
   try {
     const Notifications = getNotifications();
@@ -60,12 +60,11 @@ export function scheduleDailyReminder(locale: Locale = "tr", askPermission = tru
 
     await cancelReminders(Notifications);
     try {
-      for (const message of dailyReminderMessages(locale)) {
+      for (const { date, key, message } of upcomingReminders(locale, new Date(), hour, lastPracticeDate)) {
         await Notifications.scheduleNotificationAsync({
-          identifier: message.identifier,
+          identifier: message.identifier + "-" + key,
           content: { title: message.title, body: message.body, data: { kind: "daily-reminder" } },
-          trigger: { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: message.weekday,
-            hour: 19, minute: 0, ...(Platform.OS === "android" ? { channelId: CHANNEL_ID } : {}) },
+          trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date, ...(Platform.OS === "android" ? { channelId: CHANNEL_ID } : {}) },
         });
       }
     } catch (error) {

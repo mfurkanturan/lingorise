@@ -18,6 +18,7 @@ export function ProfileScreen({
   streak,
   soundEnabled = true,
   reduceMotion = false,
+  reminderHour, onReminderHourChange,
   notificationsEnabled = true,
   displayName = "Lingterra Bahçıvanı",
   avatarId = "sprig",
@@ -63,6 +64,8 @@ export function ProfileScreen({
           />
           <SoundAndMotionCard
             copy={copy}
+            reminderHour={reminderHour}
+            onReminderHourChange={onReminderHourChange}
             notificationsEnabled={notificationsEnabled}
             soundEnabled={soundEnabled}
             reduceMotion={reduceMotion}

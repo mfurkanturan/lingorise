@@ -131,11 +131,6 @@
     "src/domain/editorial/delivery.ts": {
       "complexity:2": 1
     },
-    "src/domain/editorial/fields/production.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1,
-      "max-lines-per-function:2": 1
-    },
     "src/domain/editorial/ipa.ts": {
       "complexity:2": 1
     },

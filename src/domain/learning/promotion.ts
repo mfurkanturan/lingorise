@@ -20,12 +20,17 @@ export interface PromotionState {
   shouldCelebrate: boolean;
 }
 
+/** The level after the current one and whether it has enough content to enter. */
+export interface NextLevelAvailability {
+  nextLevel: LevelCode | null;
+  isNextLevelReady: boolean;
+}
+
 export function evaluatePromotion(
   level: LevelCode,
   passedLevelExams: LevelCode[] = [],
   celebratedLevels: string[] = [],
-  nextLevel: LevelCode | null = null,
-  isNextLevelReady = false
+  { nextLevel, isNextLevelReady }: NextLevelAvailability = { nextLevel: null, isNextLevelReady: false }
 ): PromotionState {
   const isEarned = passedLevelExams.includes(level);
 

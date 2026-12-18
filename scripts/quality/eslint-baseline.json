@@ -63,7 +63,7 @@
       "max-len:2": 1
     },
     "src/application/learningCatalogue.ts": {
-      "max-len:2": 5,
+      "max-len:2": 2,
       "max-params:2": 3
     },
     "src/application/localWritingRepository.ts": {
@@ -127,10 +127,6 @@
     "src/domain/learning/cataloguePolicy.ts": {
       "max-len:2": 2
     },
-    "src/domain/learning/curriculum.ts": {
-      "max-len:2": 2,
-      "max-params:2": 3
-    },
     "src/domain/learning/levelExam.ts": {
       "max-len:2": 3,
       "max-params:2": 1
@@ -140,9 +136,6 @@
     },
     "src/domain/learning/production.ts": {
       "complexity:2": 1
-    },
-    "src/domain/learning/promotion.ts": {
-      "max-params:2": 1
     },
     "src/domain/learning/topicCheckpoint.ts": {
       "max-len:2": 2

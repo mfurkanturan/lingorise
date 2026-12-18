@@ -23,6 +23,23 @@ const SIZE_EXEMPT = /^(package-lock\.json|src\/content\/|src\/i18n\/|\.audit\/|d
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trim();
 const fail = message => { console.error(`✖ ${message}`); process.exitCode = 1; };
 
+/**
+ * The text outside HTML comments. An unclosed comment hides the rest of the
+ * text, as it does when GitHub renders the description.
+ */
+function withoutHtmlComments(text) {
+  let visible = "";
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf("<!--", from);
+    if (start < 0) return visible + text.slice(from);
+    visible += text.slice(from, start);
+    const end = text.indexOf("-->", start + 4);
+    if (end < 0) return visible;
+    from = end + 3;
+  }
+}
+
 function hygiene() {
   const files = git("ls-files", "-z").split("\0").filter(Boolean);
   const outside = [...new Set(files.map(file => file.split("/")[0]))].filter(entry => !ROOT_ALLOWLIST.has(entry));
@@ -65,8 +82,7 @@ function size(target, bodyFile) {
   const lines = changedLines(staged ? ["--cached"] : [target]);
   // HTML comments are the template's guidance, not the author's justification.
   const raw = bodyFile && fs.existsSync(bodyFile) ? fs.readFileSync(bodyFile, "utf8") : "";
-  // An unclosed comment hides the rest of the text, as it does when GitHub renders it.
-  const body = raw.replace(/<!--[\s\S]*?-->/g, "").split("<!--")[0];
+  const body = withoutHtmlComments(raw);
   const excused = /^Size-Exception: \S/m.test(body);
   const [warnAt, failAt] = staged ? [400, 800] : [400, 400];
   const label = staged ? "This commit" : "This pull request";

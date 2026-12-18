@@ -13,6 +13,27 @@ export interface SessionAnswerRecord {
   xpEarned: number;
 }
 
+type PersistedSession = Parameters<typeof buildActiveSession>[0] & { active: boolean };
+
+/** Mirrors the running practice into the stored active session, or clears it when none is running. */
+function usePersistedSession(setActiveSession: ((session: ActiveSessionState | null) => void) | undefined,
+  session: PersistedSession) {
+  const { active, sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt,
+    pickedAnswer, submitted, writingOffer } = session;
+  useEffect(() => {
+    if (!setActiveSession) return;
+    if (!active || questions.length === 0) {
+      setActiveSession(null);
+      return;
+    }
+    setActiveSession(buildActiveSession({
+      sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt, pickedAnswer, submitted,
+      writingOffer,
+    }));
+  }, [setActiveSession, active, sessionId, catalogVersion, questions, currentIndex, answers, sessionMode, startedAt,
+    pickedAnswer, submitted, writingOffer]);
+}
+
 export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
   const application = useApplication();
   const { CONTENT_VERSION } = application.catalogue;
@@ -37,18 +58,11 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
   const [submitted, setSubmitted] = useState(restored?.submitted ?? false);
   const [writingOffer, setWritingOffer] = useState<ActiveSessionState["writingOffer"]>(restored?.writingOffer);
 
-  useEffect(() => {
-    if (!setActiveSession) return;
-    if (screen !== "practice" || isSessionCompleted || sessionQuestions.length === 0) {
-      setActiveSession(null);
-      return;
-    }
-    setActiveSession(buildActiveSession({
-      sessionId, catalogVersion: CONTENT_VERSION, questions: sessionQuestions, currentIndex, answers: sessionAnswers,
-      sessionMode, startedAt, pickedAnswer: picked, submitted, writingOffer,
-    }));
-  }, [screen, isSessionCompleted, sessionQuestions, currentIndex, sessionAnswers, sessionMode, sessionId, startedAt,
-    picked, submitted, writingOffer, setActiveSession, CONTENT_VERSION]);
+  usePersistedSession(setActiveSession, {
+    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: CONTENT_VERSION,
+    questions: sessionQuestions, currentIndex, answers: sessionAnswers, sessionMode, startedAt,
+    pickedAnswer: picked, submitted, writingOffer,
+  });
 
   const resetQuestionState = useCallback(() => {
     setPicked(null);

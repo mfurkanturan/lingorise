@@ -10,6 +10,13 @@ const PRESENTATION = [
   "src/features/**/*.tsx", "src/screens/**/*.tsx", "src/state/**/*.tsx",
 ];
 
+const STYLE_PROP = "JSXAttribute[name.name=/^(style|contentContainerStyle)$/]";
+const STATIC_VALUE = ":matches(Property[value.type='Literal'], "
+  + "Property[value.type='TemplateLiteral'][value.expressions.length=0], "
+  + "Property[value.type='UnaryExpression'][value.argument.type='Literal'], "
+  + "Property[value.type='MemberExpression'][value.object.name='C'])";
+const TEXT_BRANCH = ":matches([consequent.type='Literal'], [consequent.type='TemplateLiteral'])";
+
 export default tseslint.config(
   {
     ignores: [
@@ -69,20 +76,20 @@ export default tseslint.config(
     files: PRESENTATION,
     rules: {
       "no-restricted-syntax": ["error",
+        // Only fixed values belong in StyleSheet.create. Animated values,
+        // computed sizes and data-driven colours are dynamic by nature.
         {
-          selector: "JSXAttribute[name.name=/^(style|contentContainerStyle)$/] > JSXExpressionContainer > ObjectExpression",
-          message: "Inline style object: move it into a StyleSheet.create block.",
+          selector: `${STYLE_PROP} ObjectExpression:has(> ${STATIC_VALUE})`,
+          message: "Inline style with a fixed value: move it into a StyleSheet.create block.",
         },
+        // Picking between two hard-coded strings is copy that belongs in
+        // src/i18n. Picking a localised data field (titleTr / titleEn) is not.
         {
-          selector: "JSXAttribute[name.name=/^(style|contentContainerStyle)$/] ArrayExpression > ObjectExpression",
-          message: "Inline style object: move it into a StyleSheet.create block.",
-        },
-        {
-          selector: "ConditionalExpression[test.type='Identifier'][test.name='tr']",
+          selector: `ConditionalExpression[test.type='Identifier'][test.name='tr']${TEXT_BRANCH}`,
           message: "Locale-picked text: put the copy in src/i18n and read it from copy.",
         },
         {
-          selector: "ConditionalExpression[test.type='BinaryExpression'][test.right.value='tr']",
+          selector: `ConditionalExpression[test.type='BinaryExpression'][test.right.value='tr']${TEXT_BRANCH}`,
           message: "Locale-picked text: put the copy in src/i18n and read it from copy.",
         },
       ],

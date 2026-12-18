@@ -25,8 +25,7 @@
       "max-len:2": 1
     },
     "src/app/routes/PracticeHubRoute.tsx": {
-      "max-len:2": 2,
-      "no-restricted-syntax:2": 1
+      "max-len:2": 2
     },
     "src/app/routes/ProfileRoute.tsx": {
       "max-len:2": 1
@@ -113,8 +112,7 @@
     },
     "src/components/AnswerOption.tsx": {
       "complexity:2": 1,
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 1
+      "max-len:2": 1
     },
     "src/components/AppDialog.tsx": {
       "complexity:2": 1,
@@ -123,27 +121,15 @@
     "src/components/AppHeader.tsx": {
       "max-len:2": 2
     },
-    "src/components/Brand.tsx": {
-      "no-restricted-syntax:2": 1
-    },
-    "src/components/HomeBottomNav.tsx": {
-      "no-restricted-syntax:2": 1
-    },
     "src/components/LevelCard.tsx": {
       "max-len:2": 2
     },
-    "src/components/SeedRing.tsx": {
-      "no-restricted-syntax:2": 1
-    },
     "src/components/SkeletonLoader.tsx": {
-      "no-restricted-syntax:2": 3
+      "no-restricted-syntax:2": 2
     },
     "src/components/UpdateDialog.tsx": {
       "max-len:2": 1,
       "no-restricted-syntax:2": 4
-    },
-    "src/context/ToastContext.tsx": {
-      "no-restricted-syntax:2": 1
     },
     "src/domain/editorial/catalogueValidation.ts": {
       "complexity:2": 1,
@@ -279,9 +265,6 @@
       "complexity:2": 1,
       "max-lines-per-function:2": 1
     },
-    "src/features/home/components/GardenProgressCard.tsx": {
-      "no-restricted-syntax:2": 1
-    },
     "src/features/home/components/LevelPromotionModal.tsx": {
       "max-lines-per-function:2": 1
     },
@@ -308,19 +291,17 @@
       "max-lines-per-function:2": 1
     },
     "src/features/practice/components/BadgeUnlockCelebration.tsx": {
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 3
+      "max-len:2": 1
     },
     "src/features/practice/components/FeedbackCard.tsx": {
       "complexity:2": 1,
       "max-len:2": 1
     },
     "src/features/practice/components/PracticeHeader.tsx": {
-      "max-len:2": 1,
-      "no-restricted-syntax:2": 1
+      "max-len:2": 1
     },
     "src/features/practice/components/PracticeMascot.tsx": {
-      "no-restricted-syntax:2": 3
+      "no-restricted-syntax:2": 1
     },
     "src/features/practice/components/ProductionForm.tsx": {
       "max-len:2": 4
@@ -328,8 +309,7 @@
     "src/features/practice/components/WordPrompt.tsx": {
       "complexity:2": 1,
       "max-len:2": 4,
-      "max-lines-per-function:2": 1,
-      "no-restricted-syntax:2": 2
+      "max-lines-per-function:2": 1
     },
     "src/features/practice/hooks/usePracticeFeedback.ts": {
       "max-lines-per-function:2": 1
@@ -359,9 +339,6 @@
     "src/features/profile/components/EditableAccountName.tsx": {
       "max-len:2": 1
     },
-    "src/features/profile/components/SettingsRow.tsx": {
-      "no-restricted-syntax:2": 1
-    },
     "src/features/profile/components/SoundAndMotionCard.tsx": {
       "no-restricted-syntax:2": 3
     },
@@ -370,18 +347,6 @@
     },
     "src/features/profile/hooks/useDataManagement.ts": {
       "max-len:2": 1
-    },
-    "src/features/progress/components/ActivityHeatmap.tsx": {
-      "no-restricted-syntax:2": 2
-    },
-    "src/features/progress/components/LevelRuler.tsx": {
-      "no-restricted-syntax:2": 1
-    },
-    "src/features/progress/components/ProgressAnalyticsCard.tsx": {
-      "no-restricted-syntax:2": 1
-    },
-    "src/features/progress/components/TopicBreakdownCard.tsx": {
-      "no-restricted-syntax:2": 1
     },
     "src/features/progress/components/WordNotebookModal.tsx": {
       "max-len:2": 1,

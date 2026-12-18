@@ -49,8 +49,8 @@ Mevcut ihlaller `scripts/quality/eslint-baseline.json` dosyasında dosya ve kura
 
 ## D. React / React Native
 18. `react-hooks/rules-of-hooks` ve `react-hooks/exhaustive-deps` hatadır.
-19. Satır içi stil objesi yasak; stiller `StyleSheet.create` içindedir.
-20. Arayüzde `tr ? "…" : "…"` ya da `locale === "tr" ? …` ile metin seçilmez; metin `copy` üzerinden gelir.
+19. Sabit stil değeri (`12`, `"row"`, `C.surface`) satır içinde yazılmaz, `StyleSheet.create` içindedir. Animasyon değeri, hesaplanan ölçü ve veriden gelen renk satır içinde kalabilir.
+20. Arayüzde `tr ? "…" : "…"` ya da `locale === "tr" ? "…" : …` ile sabit metin seçilmez; metin `copy` üzerinden gelir. Yerelleştirilmiş veri alanı seçmek (`titleTr` / `titleEn`) serbesttir.
 
 ## E. Testler
 21. Domain ve application coverage'ı `scripts/quality/coverage-baseline.json` altına düşmez (pre-push ve CI).

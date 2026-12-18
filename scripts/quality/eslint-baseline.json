@@ -211,16 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/home/home.types.ts": {
-      "max-len:2": 1
-    },
-    "src/features/home/homeViewModelParts.ts": {
-      "max-len:2": 1
-    },
-    "src/features/home/hooks/useHomeViewModel.ts": {
-      "complexity:2": 1,
-      "max-lines-per-function:2": 2
-    },
     "src/features/onboarding/components/GoalStep.tsx": {
       "max-lines-per-function:2": 1
     },

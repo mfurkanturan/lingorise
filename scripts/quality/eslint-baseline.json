@@ -230,15 +230,6 @@
     "src/infrastructure/storage.ts": {
       "max-len:2": 2
     },
-    "src/screens/PracticeScreen.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 5,
-      "max-lines-per-function:2": 1
-    },
-    "src/screens/PracticeScreenParts.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 2
-    },
     "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
       "@typescript-eslint/no-explicit-any:2": 10,
       "@typescript-eslint/no-require-imports:2": 8

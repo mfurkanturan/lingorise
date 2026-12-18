@@ -1,5 +1,3 @@
-import { useApplication } from "../context/ApplicationContext";
-import { useEffect, useState } from "react";
 import { ScrollView, StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Copy, Locale } from "../i18n/en";
@@ -11,11 +9,9 @@ import { usePracticeFeedback } from "../features/practice/hooks/usePracticeFeedb
 import { usePracticeExit } from "../features/practice/hooks/usePracticeExit";
 
 import { ActiveSessionState } from "../domain/models/user";
-import { AppDialog } from "../components/AppDialog";
 import { PracticeHeader } from "../features/practice/components/PracticeHeader";
 import { S } from "../features/practice/practice.styles";
-import { evaluateWriting, isWritingTaskReady, WritingCheck } from "../domain/learning/writing";
-import { ProductionForm } from "../features/practice/components/ProductionForm";
+import { PracticeExitDialog, useWritingOffer } from "./PracticeWritingOffer";
 import { CompletedPracticeSummary, PracticeQuestionContent, usePracticeKeyboardShortcuts } from "./PracticeScreenParts";
 
 interface Props {
@@ -41,71 +37,49 @@ interface Props {
   reduceMotion?: boolean;
 }
 
-export function PracticeScreen({
-  copy,
-  question,
-  index,
-  totalQuestions,
-  sessionMode,
-  locale,
-  writingOffer,
-  onWritingOfferChange,
-  picked,
-  submitted,
-  isSessionCompleted = false,
-  sessionAnswers = [],
-  onPick,
-  onCheck,
-  onRetry,
-  onNext,
-  onRemindLater,
-  onBack,
-  soundEnabled = true,
-  reduceMotion = false,
-}: Props) {
-  const application = useApplication();
-
+/** The answer to check against and the English word to speak for this question. */
+function questionWords(question: MeaningMatchQuestion) {
   const correctAnswer = question.meaning || question.answer || "";
   const wordPrompt = question.word || question.prompt || "";
+  const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : wordPrompt;
+  return { correctAnswer, englishWord };
+}
+
+export function PracticeScreen(props: Props) {
+  const { copy, question, index, totalQuestions, sessionMode, picked, submitted, onPick, onNext, onBack } = props;
+  const { isSessionCompleted = false, sessionAnswers = [], soundEnabled = true, reduceMotion = false } = props;
+
+  const { correctAnswer, englishWord } = questionWords(question);
   const isCorrect = submitted && picked === correctAnswer;
   const isLastQuestion = index + 1 >= totalQuestions;
 
-  const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : wordPrompt;
   const speech = useSpeech(englishWord, question.pronunciation, soundEnabled, reduceMotion);
-  const session = usePracticeSession(question, correctAnswer, onCheck);
+  const session = usePracticeSession(question, correctAnswer, props.onCheck);
   const feedback = usePracticeFeedback(submitted, isCorrect, reduceMotion);
-  const [productionResponse, setProductionResponse] = useState("");
-  const [productionResult, setProductionResult] = useState<WritingCheck | null>(null);
-  const [writingSaving, setWritingSaving] = useState(false);
-  const [writingSaveError, setWritingSaveError] = useState(false);
-  const task = application.writing.getTask(question.id);
-  const activeOffer = submitted && isCorrect && sessionMode === "PRACTICE" && writingOffer?.questionId === question.id && writingOffer.status !== "done" && isWritingTaskReady(task, question.id, question.level, englishWord) ? writingOffer : undefined;
-
-  useEffect(() => {
-    setProductionResponse("");
-    setProductionResult(null);
-    setWritingSaveError(false);
-  }, [question.id]);
-
-  const submitProduction = async () => {
-    if (!task || !productionResponse.trim() || writingSaving) return;
-    setProductionResult(evaluateWriting(task, productionResponse));
-    setWritingSaving(true);
-    const saved = await application.data.saveWritingAttempt({ questionId: question.id, response: productionResponse.trim(), createdAt: Date.now() });
-    setWritingSaveError(!saved);
-    setWritingSaving(false);
-  };
+  const { activeOffer, content: writingContent } = useWritingOffer({
+    copy, locale: props.locale, question, englishWord,
+    eligible: submitted && isCorrect && sessionMode === "PRACTICE",
+    writingOffer: props.writingOffer, onWritingOfferChange: props.onWritingOfferChange,
+  });
 
   const exit = usePracticeExit({ copy, completed: isSessionCompleted, answeredCount: sessionAnswers.length,
     totalQuestions, onBack, isExam: sessionMode === "EXAM" });
 
   const advance = () => {
-    if (activeOffer) onWritingOfferChange({ ...activeOffer, status: "done" });
+    if (activeOffer) props.onWritingOfferChange({ ...activeOffer, status: "done" });
     onNext();
   };
-  usePracticeKeyboardShortcuts({ question, submitted, picked, onPick, onNext: advance, canAdvance: !activeOffer, handleCheck: session.handleCheck });
+  usePracticeKeyboardShortcuts({
+    question, submitted, picked, onPick, onNext: advance, canAdvance: !activeOffer, handleCheck: session.handleCheck,
+  });
 
-  if (isSessionCompleted) return <CompletedPracticeSummary copy={copy} sessionMode={sessionMode} answers={sessionAnswers} totalQuestions={totalQuestions} onBack={onBack} />;
+  if (isSessionCompleted) {
+    return (
+      <CompletedPracticeSummary
+        copy={copy} sessionMode={sessionMode} answers={sessionAnswers} totalQuestions={totalQuestions} onBack={onBack}
+      />
+    );
+  }
 
   const recordedCurrentAnswer = [...sessionAnswers].reverse().find((answer) => answer.questionId === question.id);
   const displayedXpEarned = recordedCurrentAnswer?.xpEarned ?? session.xpReward;
@@ -127,36 +101,14 @@ export function PracticeScreen({
             copy={copy} question={question} session={session} speech={speech} feedback={feedback}
             correctAnswer={correctAnswer} picked={picked} submitted={submitted} isCorrect={isCorrect}
             isLastQuestion={isLastQuestion} displayedXpEarned={displayedXpEarned}
-            writingContent={activeOffer && task ? <ProductionForm copy={copy} locale={locale} task={task} status={activeOffer.status as "offered" | "open"}
-              response={productionResponse} result={productionResult} saving={writingSaving} saveError={writingSaveError}
-              onStart={() => onWritingOfferChange({ ...activeOffer, status: "open" })}
-              onSkip={() => onWritingOfferChange({ ...activeOffer, status: "done" })}
-              onChange={(value) => { setProductionResponse(value); setProductionResult(null); setWritingSaveError(false); }}
-              onSubmit={() => { void submitProduction(); }} /> : null}
-            onPick={onPick} onNext={advance} onRetry={onRetry} onRemindLater={onRemindLater}
+            writingContent={writingContent}
+            onPick={onPick} onNext={advance} onRetry={props.onRetry} onRemindLater={props.onRemindLater}
             sessionMode={sessionMode} onCheckAnswer={() => session.handleCheck(picked, submitted)}
           />
         </ScrollView>
       </View>
 
-      <AppDialog
-        visible={exit.dialogVisible}
-        title={exit.title}
-        message={exit.message}
-        appearance="session"
-        icon={{ name: sessionMode === "EXAM" ? "school-outline" : "leaf-outline" }}
-        primaryAction={{
-          label: sessionMode === "EXAM" ? copy.game.examExitCancel : copy.game.exitCancel,
-          onPress: exit.cancelExit,
-        }}
-        secondaryAction={{
-          label: sessionMode === "EXAM" ? copy.game.examExitConfirm : copy.game.exitConfirm,
-          onPress: exit.confirmExit,
-          destructive: true,
-        }}
-        onRequestClose={exit.cancelExit}
-        reduceMotion={reduceMotion}
-      />
+      <PracticeExitDialog copy={copy} exit={exit} sessionMode={sessionMode} reduceMotion={reduceMotion} />
     </SafeAreaView>
   );
 }

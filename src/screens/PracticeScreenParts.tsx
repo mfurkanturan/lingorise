@@ -39,7 +39,23 @@ export function CompletedPracticeSummary({ copy, sessionMode, answers, totalQues
   );
 }
 
-export function usePracticeKeyboardShortcuts({ question, submitted, picked, onPick, onNext, canAdvance, handleCheck }: {
+/** Keys typed into a field or on a focused control belong to that element, not to the shortcuts. */
+function isInteractiveTarget(target: EventTarget | null): boolean {
+  if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) return true;
+  if (!(target instanceof HTMLElement)) return false;
+  return Boolean(target.isContentEditable || target.closest('button, a, [role="button"]'));
+}
+
+/** Keys 1-4 pick the matching answer option, when there is one. */
+function optionForKey(question: MeaningMatchQuestion, key: string): string | undefined {
+  if (!/^[1-4]$/.test(key)) return undefined;
+  const options = question.options ?? [question.meaning, ...question.wrongOptions];
+  return options[Number(key) - 1] || undefined;
+}
+
+export function usePracticeKeyboardShortcuts({
+  question, submitted, picked, onPick, onNext, canAdvance, handleCheck,
+}: {
   question: MeaningMatchQuestion;
   submitted: boolean;
   picked: string | null;
@@ -51,12 +67,10 @@ export function usePracticeKeyboardShortcuts({ question, submitted, picked, onPi
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      const target = event.target;
-      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || (target instanceof HTMLElement && (target.isContentEditable || target.closest('button, a, [role="button"]')))) return;
+      if (isInteractiveTarget(event.target)) return;
       if (submitted && !canAdvance) return;
-      const options = question.options ?? [question.meaning, ...question.wrongOptions];
-      const selectedOption = options[Number(event.key) - 1];
-      if (/^[1-4]$/.test(event.key) && selectedOption) onPick(selectedOption);
+      const selectedOption = optionForKey(question, event.key);
+      if (selectedOption) onPick(selectedOption);
       else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (!submitted && picked) handleCheck(picked, submitted);
@@ -78,10 +92,12 @@ interface PracticeQuestionContentProps {
   sessionMode: SessionMode; onCheckAnswer: () => void;
 }
 
-export function PracticeQuestionContent({ copy, question, session, speech, feedback, correctAnswer, picked, submitted, isCorrect,
+export function PracticeQuestionContent({
+  copy, question, session, speech, feedback, correctAnswer, picked, submitted, isCorrect,
   isLastQuestion, displayedXpEarned, writingContent,
   onPick, onNext, onRetry, onRemindLater,
-  sessionMode, onCheckAnswer }: PracticeQuestionContentProps) {
+  sessionMode, onCheckAnswer,
+}: PracticeQuestionContentProps) {
   return (
     <>
       <WordPrompt copy={copy} question={question} dynamicFontSize={28} isCompactScreen={false}
@@ -103,7 +119,8 @@ export function PracticeQuestionContent({ copy, question, session, speech, feedb
       {submitted && <PracticeMascot correct={isCorrect} isMotionReduced={feedback.isMotionReduced}
         leafAnim={feedback.leafAnim} mascotBounce={feedback.mascotBounce} />}
       {onRemindLater && <Pressable accessibilityRole="button" accessibilityLabel={copy.game.remindLater}
-        style={S.remindBtn} hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }} onPress={() => onRemindLater(question)}>
+        style={S.remindBtn} hitSlop={{ top: 8, bottom: 8, left: 12, right: 12 }}
+        onPress={() => onRemindLater(question)}>
         <Ionicons name="bookmark-outline" size={14} color={C.primary} />
         <Text style={S.remindBtnTxt}>{copy.game.remindLater}</Text>
       </Pressable>}

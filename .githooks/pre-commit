@@ -3,6 +3,17 @@
 node scripts/checkRepoRules.mjs branch || exit 1
 node scripts/checkRepoRules.mjs hygiene || exit 1
 
+# The checks below read the working tree, so the code they read must be what is being committed.
+gated="src tests scripts package.json tsconfig.json eslint.config.mjs"
+# shellcheck disable=SC2086 # the path list is split on purpose
+pending=$( { git diff --name-only -- $gated; git ls-files --others --exclude-standard -- $gated; } | sort -u)
+if [ -n "$pending" ]; then
+  echo "✖ These files differ from what is staged, so the checks would not test this commit:"
+  echo "$pending" | sed 's/^/    /'
+  echo "  Stage them, or set them aside with: git stash push --keep-index --include-untracked"
+  exit 1
+fi
+
 tmp=$(mktemp -d)
 npx --no-install tsc --noEmit > "$tmp/typecheck" 2>&1 & p1=$!
 npm run -s check:architecture > "$tmp/architecture" 2>&1 & p2=$!

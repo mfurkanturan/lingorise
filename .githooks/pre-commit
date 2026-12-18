@@ -1,0 +1,21 @@
+#!/bin/sh
+# Quality gate before every commit (docs/quality/rules.md). Runs the checks in parallel.
+node scripts/checkRepoRules.mjs branch || exit 1
+node scripts/checkRepoRules.mjs hygiene || exit 1
+
+tmp=$(mktemp -d)
+npx --no-install tsc --noEmit > "$tmp/typecheck" 2>&1 & p1=$!
+npm run -s check:architecture > "$tmp/architecture" 2>&1 & p2=$!
+node scripts/checkLintBaseline.mjs --no-metrics > "$tmp/lint" 2>&1 & p3=$!
+
+status=0
+for job in "typecheck:$p1" "architecture:$p2" "lint:$p3"; do
+  name=${job%%:*}; pid=${job#*:}
+  if ! wait "$pid"; then
+    status=1
+    echo "✖ $name failed:"; tail -n 25 "$tmp/$name"; echo
+  fi
+done
+rm -f "$tmp/typecheck" "$tmp/architecture" "$tmp/lint"; rmdir "$tmp"
+[ $status -eq 0 ] && echo "✔ typecheck, architecture and lint passed."
+exit $status

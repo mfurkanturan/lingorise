@@ -1,120 +1,581 @@
 {
   "version": 1,
   "entries": {
-    "tests/fixtures/editorialAuditCalibration.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/level-units.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/c2-p0-full-rewrite-and-pedagogical-quality-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 15,
-      "@typescript-eslint/no-unused-vars:2": 2,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "src/features/practice/components/BadgeUnlockCelebration.tsx": {
-      "react-hooks/exhaustive-deps:1": 1
-    },
-    "tests/cases/dictionary-completeness.ts": {
-      "@typescript-eslint/no-unused-vars:2": 2
-    },
-    "tests/cases/b2-reasoned-register-aware-production-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-unused-vars:2": 2,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "src/features/practice/hooks/usePracticeExit.ts": {
-      "react-hooks/exhaustive-deps:1": 1
-    },
-    "tests/cases/multi-day-rollover-chain.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
-    "tests/cases/localization-key-parity-check.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/cases/item-definition-of-done-delivery-form-calibration.ts": {
-      "@typescript-eslint/no-explicit-any:2": 39,
-      "@typescript-eslint/no-unused-vars:2": 3,
-      "@typescript-eslint/no-require-imports:2": 3
-    },
     "scripts/generateBaselineManifest.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
     },
-    "tests/cases/canonical-progress-merge-field-merge-regression-matrix.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1
-    },
     "src/app/AppBootstrap.tsx": {
-      "react-hooks/exhaustive-deps:1": 2
+      "max-len:2": 3,
+      "max-lines-per-function:2": 1,
+      "react-hooks/exhaustive-deps:2": 2
     },
-    "tests/cases/garden-gamification-progress.ts": {
+    "src/app/AppNavigator.tsx": {
+      "max-len:2": 3,
+      "max-lines-per-function:2": 1
+    },
+    "src/app/ProfileSwitchDialog.tsx": {
+      "max-len:2": 1
+    },
+    "src/app/SessionRoute.tsx": {
+      "max-len:2": 3
+    },
+    "src/app/navigatorHooks.ts": {
+      "max-len:2": 1
+    },
+    "src/app/routes/HomeRoute.tsx": {
+      "max-len:2": 1
+    },
+    "src/app/routes/PracticeHubRoute.tsx": {
+      "max-len:2": 2,
+      "no-restricted-syntax:2": 1
+    },
+    "src/app/routes/ProfileRoute.tsx": {
+      "max-len:2": 1
+    },
+    "src/app/routes/ProgressRoute.tsx": {
+      "max-len:2": 1
+    },
+    "src/application/account.ts": {
+      "max-len:2": 2
+    },
+    "src/application/answerTransition.ts": {
+      "complexity:2": 1,
+      "max-len:2": 2,
+      "max-params:2": 1
+    },
+    "src/application/catalogue.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/application/cloudSync.ts": {
+      "max-len:2": 1
+    },
+    "src/application/consecutiveFailureReporter.ts": {
+      "max-len:2": 1
+    },
+    "src/application/contentQueries.ts": {
+      "max-len:2": 1
+    },
+    "src/application/createApplication.ts": {
+      "max-len:2": 8,
+      "max-lines-per-function:2": 1
+    },
+    "src/application/dataManagement.ts": {
+      "max-len:2": 1
+    },
+    "src/application/learningCatalogue.ts": {
+      "max-len:2": 5,
+      "max-params:2": 3
+    },
+    "src/application/localWritingRepository.ts": {
+      "max-len:2": 1
+    },
+    "src/application/ports.ts": {
+      "max-len:2": 1
+    },
+    "src/application/profileCoordinator.ts": {
+      "max-len:2": 2
+    },
+    "src/application/profileStorage.ts": {
+      "max-len:2": 1
+    },
+    "src/application/profileSwitch.ts": {
+      "max-len:2": 3,
+      "max-lines-per-function:2": 1
+    },
+    "src/application/progressController.ts": {
+      "max-len:2": 4,
+      "max-lines-per-function:2": 1,
+      "max-params:2": 1
+    },
+    "src/application/progressLearningActions.ts": {
+      "max-len:2": 1
+    },
+    "src/application/progressPersistence.ts": {
+      "max-params:2": 1
+    },
+    "src/application/progressPreferenceActions.ts": {
+      "max-len:2": 5,
+      "max-lines-per-function:2": 1
+    },
+    "src/application/progressProfiles.ts": {
+      "complexity:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/application/sessionCommands.ts": {
+      "max-len:2": 2
+    },
+    "src/application/sessionRestoration.ts": {
+      "max-len:2": 2
+    },
+    "src/application/synchronization.ts": {
+      "max-len:2": 1
+    },
+    "src/components/AnswerOption.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 1
+    },
+    "src/components/AppDialog.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/components/AppHeader.tsx": {
+      "max-len:2": 2
+    },
+    "src/components/Brand.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/components/HomeBottomNav.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/components/LevelCard.tsx": {
+      "max-len:2": 2
+    },
+    "src/components/SeedRing.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/components/SkeletonLoader.tsx": {
+      "no-restricted-syntax:2": 3
+    },
+    "src/components/UpdateDialog.tsx": {
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 4
+    },
+    "src/context/ToastContext.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/domain/editorial/catalogueValidation.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/delivery.ts": {
+      "complexity:2": 1
+    },
+    "src/domain/editorial/fields/collocation.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/example.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/identity.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/metadata.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/options.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/phonetic.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/production.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/domain/editorial/fields/publication.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/fields/translation.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/editorial/ipa.ts": {
+      "complexity:2": 1
+    },
+    "src/domain/editorial/legacy.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/editorial/publication.ts": {
+      "complexity:2": 1
+    },
+    "src/domain/editorial/reviewerPolicy.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/editorial/types.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/editorial/workflow.ts": {
+      "max-len:2": 4
+    },
+    "src/domain/gamification/dailyRollover.ts": {
+      "no-restricted-syntax:2": 2
+    },
+    "src/domain/gamification/streak.ts": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/domain/learning/cataloguePolicy.ts": {
+      "max-len:2": 2
+    },
+    "src/domain/learning/curriculum.ts": {
+      "max-len:2": 2,
+      "max-params:2": 3
+    },
+    "src/domain/learning/levelExam.ts": {
+      "max-len:2": 3,
+      "max-params:2": 1
+    },
+    "src/domain/learning/mastery.ts": {
+      "max-params:2": 1
+    },
+    "src/domain/learning/production.ts": {
+      "complexity:2": 1
+    },
+    "src/domain/learning/promotion.ts": {
+      "max-params:2": 1
+    },
+    "src/domain/learning/topicCheckpoint.ts": {
+      "max-len:2": 2
+    },
+    "src/domain/learning/writing.ts": {
+      "max-len:2": 4,
+      "max-params:2": 1
+    },
+    "src/domain/models/user.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/notifications/dailyReminders.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/practice/answer.ts": {
+      "complexity:2": 1,
+      "max-len:2": 2,
+      "max-params:2": 2,
+      "no-restricted-syntax:2": 2
+    },
+    "src/domain/practice/reverseMode.ts": {
+      "max-len:2": 1
+    },
+    "src/domain/review/spacedRepetition.ts": {
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 3
+    },
+    "src/domain/sync/lastWriteWins.ts": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/domain/sync/profileTransition.ts": {
+      "max-len:2": 4,
+      "max-params:2": 2,
+      "no-restricted-syntax:2": 2
+    },
+    "src/domain/sync/progressMerge.ts": {
+      "complexity:2": 1,
+      "no-restricted-syntax:2": 2
+    },
+    "src/domain/sync/progressMergeFields.ts": {
+      "max-len:2": 4,
+      "max-params:2": 1
+    },
+    "src/domain/sync/remoteSync.ts": {
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 1
+    },
+    "src/domain/sync/sourceCounters.ts": {
+      "max-len:2": 5
+    },
+    "src/domain/user/migrations.ts": {
+      "complexity:2": 1
+    },
+    "src/domain/user/normalization.ts": {
+      "complexity:2": 2,
+      "max-len:2": 2
+    },
+    "src/features/home/components/GardenHeroCard.tsx": {
+      "complexity:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/features/home/components/GardenProgressCard.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/home/components/LevelPromotionModal.tsx": {
+      "max-lines-per-function:2": 1
+    },
+    "src/features/home/components/LevelSwitcherModal.tsx": {
+      "max-len:2": 1
+    },
+    "src/features/home/components/QuestHistoryModal.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/home/components/SkillLesson.tsx": {
+      "complexity:2": 2,
+      "max-len:2": 3,
+      "max-lines-per-function:2": 1,
+      "no-restricted-syntax:2": 29
+    },
+    "src/features/home/components/WordDetailModal.tsx": {
+      "max-len:2": 4
+    },
+    "src/features/home/home.types.ts": {
+      "max-len:2": 1
+    },
+    "src/features/home/homeViewModelParts.ts": {
+      "max-len:2": 1
+    },
+    "src/features/home/hooks/useHomeViewModel.ts": {
+      "complexity:2": 1,
+      "max-lines-per-function:2": 2
+    },
+    "src/features/onboarding/components/GoalStep.tsx": {
+      "max-lines-per-function:2": 1
+    },
+    "src/features/practice/components/BadgeUnlockCelebration.tsx": {
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 3,
+      "react-hooks/exhaustive-deps:2": 1
+    },
+    "src/features/practice/components/FeedbackCard.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 1
+    },
+    "src/features/practice/components/PracticeHeader.tsx": {
+      "max-len:2": 1,
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/practice/components/PracticeMascot.tsx": {
+      "no-restricted-syntax:2": 3
+    },
+    "src/features/practice/components/ProductionForm.tsx": {
+      "max-len:2": 4
+    },
+    "src/features/practice/components/WordPrompt.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 4,
+      "max-lines-per-function:2": 1,
+      "no-restricted-syntax:2": 2
+    },
+    "src/features/practice/hooks/usePracticeExit.ts": {
+      "react-hooks/exhaustive-deps:2": 1
+    },
+    "src/features/practice/hooks/usePracticeFeedback.ts": {
+      "max-lines-per-function:2": 1
+    },
+    "src/features/practice/hooks/useSpeech.ts": {
+      "max-lines-per-function:2": 1
+    },
+    "src/features/practice/practice.styles.ts": {
+      "max-len:2": 1
+    },
+    "src/features/profile/components/AccountManagementCard.styles.ts": {
+      "max-lines:2": 1
+    },
+    "src/features/profile/components/AccountManagementCard.tsx": {
+      "max-len:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/features/profile/components/AvatarPicker.tsx": {
+      "max-len:2": 1
+    },
+    "src/features/profile/components/DataManagementCard.tsx": {
+      "max-len:2": 1
+    },
+    "src/features/profile/components/DevClockCard.tsx": {
+      "max-len:2": 1
+    },
+    "src/features/profile/components/EditableAccountName.tsx": {
+      "max-len:2": 1
+    },
+    "src/features/profile/components/SettingsRow.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/profile/components/SoundAndMotionCard.tsx": {
+      "no-restricted-syntax:2": 3
+    },
+    "src/features/profile/components/useAccountManagementActions.ts": {
+      "max-len:2": 1
+    },
+    "src/features/profile/hooks/useDataManagement.ts": {
+      "max-len:2": 1
+    },
+    "src/features/progress/components/ActivityHeatmap.tsx": {
+      "no-restricted-syntax:2": 2
+    },
+    "src/features/progress/components/LevelRuler.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/progress/components/ProgressAnalyticsCard.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/progress/components/TopicBreakdownCard.tsx": {
+      "no-restricted-syntax:2": 1
+    },
+    "src/features/progress/components/WordNotebookModal.tsx": {
+      "max-len:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/features/units/UnitPath.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 11,
+      "no-restricted-syntax:2": 27
+    },
+    "src/infrastructure/catalogueService.ts": {
+      "max-len:2": 1
+    },
+    "src/infrastructure/createDependencies.ts": {
+      "max-len:2": 1
+    },
+    "src/infrastructure/editorialReviewService.ts": {
+      "max-len:2": 1
+    },
+    "src/infrastructure/firestore.ts": {
+      "complexity:2": 1,
+      "max-len:2": 2
+    },
+    "src/infrastructure/speechService.ts": {
+      "max-len:2": 1
+    },
+    "src/infrastructure/storage.ts": {
+      "max-len:2": 2
+    },
+    "src/screens/AuthScreenBody.tsx": {
+      "complexity:2": 1,
+      "max-lines-per-function:2": 1
+    },
+    "src/screens/HomeScreen.tsx": {
+      "max-lines-per-function:2": 1
+    },
+    "src/screens/OnboardingScreen.tsx": {
+      "max-len:2": 1
+    },
+    "src/screens/OnboardingStepScreens.tsx": {
+      "max-len:2": 4
+    },
+    "src/screens/PracticeHubExamOptions.tsx": {
+      "max-len:2": 1
+    },
+    "src/screens/PracticeHubHero.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 2
+    },
+    "src/screens/PracticeHubScreen.styles.ts": {
+      "max-len:2": 1
+    },
+    "src/screens/PracticeHubScreen.tsx": {
+      "max-len:2": 1
+    },
+    "src/screens/PracticeHubSettings.tsx": {
+      "max-len:2": 2,
+      "no-restricted-syntax:2": 2
+    },
+    "src/screens/PracticeScreen.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 5,
+      "max-lines-per-function:2": 1
+    },
+    "src/screens/PracticeScreenParts.tsx": {
+      "complexity:2": 1,
+      "max-len:2": 2
+    },
+    "src/state/useAppSession.ts": {
+      "complexity:2": 1,
+      "max-len:2": 4,
+      "max-lines-per-function:2": 1,
+      "react-hooks/exhaustive-deps:2": 3
+    },
+    "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
+      "@typescript-eslint/no-explicit-any:2": 10,
+      "@typescript-eslint/no-require-imports:2": 8,
       "@typescript-eslint/no-unused-vars:2": 1
     },
     "tests/cases/a2-functional-production-progression-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-unused-vars:2": 1,
-      "@typescript-eslint/no-require-imports:2": 9
+      "@typescript-eslint/no-require-imports:2": 9,
+      "@typescript-eslint/no-unused-vars:2": 1
     },
-    "src/state/useAppSession.ts": {
-      "react-hooks/exhaustive-deps:1": 3
-    },
-    "tests/cases/editorial-reviewer-workflow-rubric-validation.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "tests/cases/multi-day-simulation.ts": {
+    "tests/cases/automated-accessibility-scanner-reducemotion-audit.ts": {
       "@typescript-eslint/no-unused-vars:2": 1
     },
     "tests/cases/b1-contextual-production-sense-disambiguation-gates.ts": {
       "@typescript-eslint/no-explicit-any:2": 12,
-      "@typescript-eslint/no-unused-vars:2": 1,
-      "@typescript-eslint/no-require-imports:2": 9
+      "@typescript-eslint/no-require-imports:2": 9,
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/b2-reasoned-register-aware-production-gates.ts": {
+      "@typescript-eslint/no-explicit-any:2": 4,
+      "@typescript-eslint/no-require-imports:2": 2,
+      "@typescript-eslint/no-unused-vars:2": 2
+    },
+    "tests/cases/c1-critical-analysis-synthesis-nuance-gates.ts": {
+      "@typescript-eslint/no-explicit-any:2": 4,
+      "@typescript-eslint/no-require-imports:2": 2,
+      "@typescript-eslint/no-unused-vars:2": 2
+    },
+    "tests/cases/c2-p0-full-rewrite-and-pedagogical-quality-gates.ts": {
+      "@typescript-eslint/no-explicit-any:2": 15,
+      "@typescript-eslint/no-require-imports:2": 2,
+      "@typescript-eslint/no-unused-vars:2": 2
+    },
+    "tests/cases/canonical-progress-merge-field-merge-regression-matrix.ts": {
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/dictionary-completeness.ts": {
+      "@typescript-eslint/no-unused-vars:2": 2
     },
     "tests/cases/difficulty-based-new-word-ordering.ts": {
       "@typescript-eslint/no-explicit-any:2": 2
     },
-    "tests/cases/storage-schema-migration-safe-recovery.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1
+    "tests/cases/editorial-review-queue-release-gating-integrity.ts": {
+      "@typescript-eslint/no-require-imports:2": 3,
+      "@typescript-eslint/no-unused-vars:2": 2
     },
-    "tests/cases/screen-consistency.ts": {
-      "@typescript-eslint/no-explicit-any:2": 1,
+    "tests/cases/editorial-reviewer-workflow-rubric-validation.ts": {
+      "@typescript-eslint/no-require-imports:2": 2,
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/garden-gamification-progress.ts": {
       "@typescript-eslint/no-unused-vars:2": 1
     },
     "tests/cases/isolated-migration-steps.ts": {
       "@typescript-eslint/no-explicit-any:2": 2,
       "@typescript-eslint/no-unused-vars:2": 1
     },
-    "tests/cases/production-ui-attempt-evaluation-gate.ts": {
-      "@typescript-eslint/no-unused-vars:2": 1,
-      "@typescript-eslint/no-require-imports:2": 3
+    "tests/cases/item-definition-of-done-delivery-form-calibration.ts": {
+      "@typescript-eslint/no-explicit-any:2": 39,
+      "@typescript-eslint/no-require-imports:2": 3,
+      "@typescript-eslint/no-unused-vars:2": 3
     },
     "tests/cases/level-exhausted-terminal-state.ts": {
       "@typescript-eslint/no-unused-vars:2": 2
     },
-    "tests/cases/practice-session-resume-schema.ts": {
+    "tests/cases/level-units.ts": {
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/localization-key-parity-check.ts": {
       "@typescript-eslint/no-explicit-any:2": 1
-    },
-    "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
-      "@typescript-eslint/no-explicit-any:2": 10,
-      "@typescript-eslint/no-unused-vars:2": 1,
-      "@typescript-eslint/no-require-imports:2": 8
-    },
-    "tests/cases/editorial-review-queue-release-gating-integrity.ts": {
-      "@typescript-eslint/no-unused-vars:2": 2,
-      "@typescript-eslint/no-require-imports:2": 3
-    },
-    "tests/cases/c1-critical-analysis-synthesis-nuance-gates.ts": {
-      "@typescript-eslint/no-explicit-any:2": 4,
-      "@typescript-eslint/no-unused-vars:2": 2,
-      "@typescript-eslint/no-require-imports:2": 2
-    },
-    "scripts/seedFirestore.ts": {
-      "parse:1": 1,
-      "@typescript-eslint/no-require-imports:2": 1
     },
     "tests/cases/migration-schema-versioning.ts": {
       "@typescript-eslint/no-unused-vars:2": 1
     },
-    "tests/cases/automated-accessibility-scanner-reducemotion-audit.ts": {
+    "tests/cases/multi-day-rollover-chain.ts": {
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/multi-day-simulation.ts": {
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/practice-session-resume-schema.ts": {
+      "@typescript-eslint/no-explicit-any:2": 1
+    },
+    "tests/cases/production-ui-attempt-evaluation-gate.ts": {
+      "@typescript-eslint/no-require-imports:2": 3,
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/screen-consistency.ts": {
+      "@typescript-eslint/no-explicit-any:2": 1,
+      "@typescript-eslint/no-unused-vars:2": 1
+    },
+    "tests/cases/storage-schema-migration-safe-recovery.ts": {
+      "@typescript-eslint/no-explicit-any:2": 1
+    },
+    "tests/fixtures/editorialAuditCalibration.ts": {
       "@typescript-eslint/no-unused-vars:2": 1
     }
   }

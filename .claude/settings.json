@@ -14,7 +14,13 @@
       "PowerShell(git reset --hard *)",
       "PowerShell(git clean *)",
       "PowerShell(git push --force *)",
-      "PowerShell(git push -f *)"
+      "PowerShell(git push -f *)",
+      "Bash(git commit --no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(git push --no-verify*)",
+      "PowerShell(git commit --no-verify*)",
+      "PowerShell(git commit -n *)",
+      "PowerShell(git push --no-verify*)"
     ]
   },
   "hooks": {
@@ -26,6 +32,18 @@
             "type": "command",
             "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PROJECT_DIR}/.claude/hooks/block-destructive-delete.ps1\"",
             "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-edited-file.mjs\"",
+            "timeout": 60
           }
         ]
       }

@@ -44,6 +44,10 @@ npm run build:android:preview / :production   # eas build
 - Önce en dar evidence yolunu kullan, ihtiyaç oluşursa genişlet.
 - Non-trivial implementation öncesinde `project-scope-gate` skill'ini uygula.
 
+## Quality Gates
+- Kurallar: `docs/quality/rules.md`; bilinçli kararlar: `docs/quality/decisions.md`; Claude özeti: `.claude/rules/quality-gates.md`.
+- Commit/push hook'ları (`.githooks/`) ve dosya yazımı sonrası lint hook'u bu kuralları zorlar; atlanmaz.
+
 ## Verification
 Kod değişikliğinden sonra minimum:
 ```bash

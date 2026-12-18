@@ -4,10 +4,6 @@
     "src/application/createApplication.ts": {
       "max-len:2": 7,
       "max-lines-per-function:2": 1
-    },
-    "src/application/progressProfiles.ts": {
-      "complexity:2": 1,
-      "max-lines-per-function:2": 1
     }
   }
 }

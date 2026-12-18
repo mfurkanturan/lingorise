@@ -38,6 +38,9 @@ export interface ProgressScreenProps {
   levelWordCount: number;
   levelProgressList: LevelProgressItem[];
   topicBreakdown: TopicProgressItem[];
+  learningProgress?: import("../../domain/models/user").UserData["learningProgress"];
+  practiceSessionSize?: number;
+  onPracticeGroup?: (questions: MeaningMatchQuestion[]) => void;
   solvedQuestionIds?: string[];
   lastActiveDate?: string;
   practiceHistory?: PracticeHistoryEntry[];

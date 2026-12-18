@@ -24,6 +24,9 @@ interface Props {
   /** A word is either learned (answered correctly at least once) or not —
    * there is no separate in-between "mastery" status any more (roadmap
    * 18-srs-flow-hardening.md "sınav" redesign, 2026-08-26). */
+  learningProgress?: import("../../../domain/models/user").UserData["learningProgress"];
+  practiceSessionSize?: number;
+  onPracticeGroup?: (questions: MeaningMatchQuestion[]) => void;
   solvedQuestionIds?: string[];
   onClose: () => void;
   onPracticeWord?: (question: MeaningMatchQuestion) => void;
@@ -32,9 +35,9 @@ interface Props {
 
 const LEVELS: (LevelCode | "ALL")[] = ["ALL", "A1", "A2", "B1", "B2", "C1", "C2"];
 
-function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
+function NotebookWordCard({ item, copy, learned, onSpeak, onSlow, onPractice }: {
   item: MeaningMatchQuestion; copy: Copy; learned: boolean;
-  onSpeak: () => void; onPractice?: () => void;
+  onSlow: () => void; onSpeak: () => void; onPractice?: () => void;
 }) {
   const word = item.word || item.prompt;
   const meaning = item.meaning || item.answer;
@@ -47,6 +50,9 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
           {item.phonetic && <Text style={S.phoneticTxt}>{item.phonetic}</Text>}
         </View>
         <View style={S.actionIcons}>
+          <Pressable accessibilityRole="button" accessibilityLabel={copy.progress.slowSpeech} style={S.iconBtn} onPress={onSlow}>
+            <Ionicons name="speedometer-outline" size={19} color={C.primary} />
+          </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel={`${word} seslendir`} style={S.iconBtn} onPress={onSpeak}>
             <Ionicons name="volume-medium" size={20} color={C.primary} />
           </Pressable>
@@ -65,7 +71,7 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
         {item.exampleTranslation && <Text style={S.exampleTr}>{item.exampleTranslation}</Text>}
       </View>}
       {onPractice && <Pressable style={S.practiceWordBtn} onPress={onPractice}>
-        <Text style={S.practiceWordBtnTxt}>Bu Kelimeyi Çalış →</Text>
+        <Text style={S.practiceWordBtnTxt}>{copy.progress.practiceOne} →</Text>
       </Pressable>}
     </View>
   );
@@ -74,6 +80,7 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onPractice }: {
 export function WordNotebookModal({
   copy,
   visible,
+  learningProgress, practiceSessionSize = 20, onPracticeGroup,
   solvedQuestionIds,
   onClose,
   onPracticeWord,
@@ -85,6 +92,9 @@ export function WordNotebookModal({
   const [query, setQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<LevelCode | "ALL">("ALL");
 
+  const [status, setStatus] = useState<"allWords" | "statusLearned" | "mistakes" | "dueWords">("allWords");
+  const learnedIds = new Set(solvedQuestionIds);
+  const now = Date.now();
   const filtered = allQuestions.filter((q) => {
     const word = (q.word || q.prompt || "").toLowerCase();
     const meaning = (q.meaning || q.answer || "").toLowerCase();
@@ -94,7 +104,12 @@ export function WordNotebookModal({
       meaning.includes(query.toLowerCase().trim());
     const levelMatch =
       selectedLevel === "ALL" || q.level === selectedLevel;
-    return searchMatch && levelMatch;
+    const item = learningProgress?.[q.id];
+    const statusMatch = status === "allWords" ||
+      (status === "statusLearned" && learnedIds.has(q.id)) ||
+      (status === "mistakes" && !!item && item.wrongCount > 0 && item.repetitions === 0) ||
+      (status === "dueWords" && !!item && item.attempts > 0 && item.nextReviewAt > 0 && item.nextReviewAt <= now);
+    return searchMatch && levelMatch && statusMatch;
   });
 
   const handleSpeak = (q: MeaningMatchQuestion) => {
@@ -155,21 +170,38 @@ export function WordNotebookModal({
                   onPress={() => setSelectedLevel(lvl)}
                 >
                   <Text style={[S.filterChipTxt, isSel && S.filterChipTxtActive]}>
-                    {lvl === "ALL" ? "Tümü" : lvl}
+                    {lvl === "ALL" ? copy.progress.allWords : lvl}
                   </Text>
                 </Pressable>
               );
             })}
           </View>
 
-          {/* Word List */}
+          <View style={S.levelFilters}>
+            {(["allWords", "statusLearned", "mistakes", "dueWords"] as const).map(key => (
+              <Pressable key={key} accessibilityRole="button" accessibilityState={{ selected: status === key }}
+                onPress={() => setStatus(key)} style={[S.filterChip, status === key && S.filterChipActive]}>
+                <Text style={[S.filterChipTxt, status === key && S.filterChipTxtActive]}>{copy.progress[key]}</Text>
+              </Pressable>
+            ))}
+          </View>
+          {status !== "allWords" && filtered.length > 0 && onPracticeGroup && (
+            <Pressable style={S.practiceWordBtn} accessibilityRole="button" onPress={() => {
+              onClose();
+              onPracticeGroup(filtered.slice(0, practiceSessionSize));
+            }}>
+              <Text style={S.practiceWordBtnTxt}>{copy.progress.practiceFiltered} ({Math.min(filtered.length, practiceSessionSize)})</Text>
+            </Pressable>
+          )}
           <FlatList
+            ListEmptyComponent={<Text style={S.meaningTxt}>{copy.progress.emptyFilter}</Text>}
             data={filtered}
             keyExtractor={(item) => item.id}
             contentContainerStyle={S.listContent}
             showsVerticalScrollIndicator={false}
             renderItem={({ item }) => (
-              <NotebookWordCard item={item} copy={copy} learned={(solvedQuestionIds || []).includes(item.id)}
+              <NotebookWordCard item={item} copy={copy} learned={learnedIds.has(item.id)}
+                onSlow={() => speakWord(item.word || item.prompt || "", item.pronunciation, 0.675)}
                 onSpeak={() => handleSpeak(item)}
                 onPractice={onPracticeWord ? () => { onClose(); onPracticeWord(item); } : undefined} />
             )}

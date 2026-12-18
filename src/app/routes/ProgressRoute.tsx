@@ -22,6 +22,9 @@ export function ProgressRoute({ userData, copy, homeViewModel, startPracticeSafe
       lastActiveDate={userData.lastActiveDate}
       practiceHistory={userData.practiceHistory}
       unlockedBadges={userData.unlockedBadges}
+      learningProgress={userData.learningProgress}
+      practiceSessionSize={userData.practiceSessionSize}
+      onPracticeGroup={questions => startPracticeSafe(questions)}
       onPracticeWord={question => startPracticeSafe([question])}
       onBack={session.goToHome}
       onTabPress={handleTabPress}

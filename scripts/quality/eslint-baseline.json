@@ -1,9 +1,4 @@
 {
   "version": 1,
-  "entries": {
-    "src/application/createApplication.ts": {
-      "max-len:2": 7,
-      "max-lines-per-function:2": 1
-    }
-  }
+  "entries": {}
 }

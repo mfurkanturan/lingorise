@@ -20,14 +20,7 @@
       "buildNumber": "7"
     },
     "plugins": [
-      [
-        "@react-native-firebase/app",
-        {
-          "ios": {
-            "disableSPM": true
-          }
-        }
-      ],
+      "@react-native-firebase/app",
       "expo-asset",
       "expo-notifications",
       "expo-font",
@@ -37,16 +30,7 @@
         "expo-build-properties",
         {
           "ios": {
-            "extraPods": [
-              {
-                "name": "GoogleUtilities",
-                "modular_headers": true
-              },
-              {
-                "name": "RecaptchaInterop",
-                "modular_headers": true
-              }
-            ]
+            "useFrameworks": "dynamic"
           }
         }
       ]

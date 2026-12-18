@@ -124,26 +124,10 @@
     "src/components/LevelCard.tsx": {
       "max-len:2": 2
     },
-    "src/domain/learning/cataloguePolicy.ts": {
-      "max-len:2": 2
-    },
-    "src/domain/learning/levelExam.ts": {
-      "max-len:2": 3,
-      "max-params:2": 1
-    },
-    "src/domain/learning/production.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/learning/topicCheckpoint.ts": {
-      "max-len:2": 2
-    },
     "src/domain/models/user.ts": {
       "max-len:2": 1
     },
     "src/domain/notifications/dailyReminders.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/practice/reverseMode.ts": {
       "max-len:2": 1
     },
     "src/domain/review/spacedRepetition.ts": {

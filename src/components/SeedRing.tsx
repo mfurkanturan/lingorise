@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
-import { C } from "../../../theme/colors";
-import { fonts } from "../../../theme/typography";
+import { C } from "../theme/colors";
+import { fonts } from "../theme/typography";
 
 const SIZE = 96;
 const DOT = 8;

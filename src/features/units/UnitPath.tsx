@@ -6,7 +6,7 @@ import { nextUnitStage, recommendedUnit, reviewDue, stageKey } from "../../domai
 import { grammarHint, matchesGrammarAnswer } from "../../domain/learning/grammarFeedback";
 import { EverydayUnit, LessonText, ReadingNote, unitStages, UnitStage } from "../../domain/models/lessons";
 import { useApplication } from "../../context/ApplicationContext";
-import { SeedRing } from "../home/components/SeedRing";
+import { SeedRing } from "../../components/SeedRing";
 import { fonts, typeScale } from "../../theme/typography";
 import { C } from "../../theme/colors";
 

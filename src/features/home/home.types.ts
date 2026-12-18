@@ -73,7 +73,8 @@ export interface HomeViewModel {
 }
 
 export interface HomeScreenProps {
-  unitPath?: import("../units/UnitPath").UnitPathProps;
+  /** Everyday-unit card; same shape as UnitPathProps (features may not import each other). */
+  unitPath?: { locale: Locale; history: Record<string, number>; complete: (key: string) => void };
   onSkillPracticed?: () => void;
   copy: Copy;
   locale: Locale;

@@ -5,7 +5,7 @@ import { Copy } from "../../../i18n/en";
 import { LevelCode } from "../../../domain/models/content";
 import { PracticeState } from "../home.types";
 import { createGardenHeroModel } from "../gardenHeroModel";
-import { SeedRing } from "./SeedRing";
+import { SeedRing } from "../../../components/SeedRing";
 import { fonts } from "../../../theme/typography";
 
 const removeTrailingArrow = (label: string) => label.replace(/\s*→\s*$/, "");

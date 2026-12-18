@@ -211,10 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/progress/components/WordNotebookModal.tsx": {
-      "max-len:2": 1,
-      "max-lines-per-function:2": 1
-    },
     "src/infrastructure/catalogueService.ts": {
       "max-len:2": 1
     },

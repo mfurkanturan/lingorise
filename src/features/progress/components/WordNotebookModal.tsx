@@ -8,10 +8,10 @@ import {
   Pressable,
   SafeAreaView,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { S } from "./WordNotebookModal.styles";
+import { NotebookHeader, NotebookSearchBox } from "./WordNotebookHeader";
 import { Ionicons } from "@expo/vector-icons";
 
 import { LevelCode, MeaningMatchQuestion } from "../../../domain/models/content";
@@ -137,44 +137,8 @@ export function WordNotebookModal({
     <Modal visible={visible} animationType={reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
       <SafeAreaView style={S.safe}>
         <View style={S.shell}>
-          {/* Header */}
-          <View style={S.header}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={copy.home.wordDetailClose}
-              style={S.closeBtn}
-              onPress={onClose}
-            >
-              <Ionicons name="close" size={22} color={C.ink} />
-            </Pressable>
-            <Text style={S.headerTitle}>
-              {copy.progress.wordNotebookTitle}
-            </Text>
-            <View style={S.badgeCount}>
-              <Text style={S.badgeCountTxt}>{filtered.length}</Text>
-            </View>
-          </View>
-
-          {/* Search Box */}
-          <View style={S.searchBox}>
-            <Ionicons name="search" size={18} color={C.muted} />
-            <TextInput
-              style={S.searchInput}
-              placeholder={
-                copy.progress.searchWordPlaceholder
-              }
-              placeholderTextColor={C.muted}
-              value={query}
-              onChangeText={setQuery}
-              autoCapitalize="none"
-              clearButtonMode="while-editing"
-            />
-            {query.length > 0 && (
-              <Pressable onPress={() => setQuery("")}>
-                <Ionicons name="close-circle" size={16} color={C.muted} />
-              </Pressable>
-            )}
-          </View>
+          <NotebookHeader copy={copy} count={filtered.length} onClose={onClose} />
+          <NotebookSearchBox copy={copy} query={query} onQuery={setQuery} />
 
           <NotebookFilters copy={copy} level={selectedLevel} status={status}
             onLevel={setSelectedLevel} onStatus={setStatus} />
@@ -183,7 +147,9 @@ export function WordNotebookModal({
               onClose();
               onPracticeGroup(filtered.slice(0, practiceSessionSize));
             }}>
-              <Text style={S.practiceWordBtnTxt}>{copy.progress.practiceFiltered} ({Math.min(filtered.length, practiceSessionSize)})</Text>
+              <Text style={S.practiceWordBtnTxt}>
+                {copy.progress.practiceFiltered} ({Math.min(filtered.length, practiceSessionSize)})
+              </Text>
             </Pressable>
           )}
           <FlatList

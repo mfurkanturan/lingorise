@@ -59,15 +59,18 @@ const COMMON_IRREGULARS: Record<string, string[]> = {
   build: ["built"],
 };
 
+function matchesProgressiveOrIrregular(candidate: string, target: string): boolean {
+  if (candidate === `${target}ing` || (target.endsWith("e") && candidate === `${target.slice(0, -1)}ing`)) return true;
+  return Boolean(COMMON_IRREGULARS[target]?.includes(candidate));
+}
+
 function matchesTokenForm(candidate: string, target: string): boolean {
   if (candidate === target) return true;
   if (candidate === `${target}s` || candidate === `${target}es`) return true;
   if (candidate === `${target}er` || candidate === `${target}est`) return true;
   if (target.endsWith("y") && (candidate === `${target.slice(0, -1)}ies` || candidate === `${target.slice(0, -1)}ied`)) return true;
   if (candidate === `${target}d` || candidate === `${target}ed`) return true;
-  if (candidate === `${target}ing` || (target.endsWith("e") && candidate === `${target.slice(0, -1)}ing`)) return true;
-  if (COMMON_IRREGULARS[target]?.includes(candidate)) return true;
-  return false;
+  return matchesProgressiveOrIrregular(candidate, target);
 }
 
 function containsTarget(response: string, target: string): boolean {

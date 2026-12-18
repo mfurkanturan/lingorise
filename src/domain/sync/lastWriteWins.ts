@@ -18,7 +18,8 @@ type TimedSettings = Pick<UserData, (typeof TIMED_SETTINGS)[number]>;
 export function stampSettingChanges(previous: UserData, next: UserData, at: number): UserData {
   const changed = TIMED_SETTINGS.filter(key => previous[key] !== next[key]);
   if (!changed.length) return next;
-  return { ...next, settingsChangedAt: { ...next.settingsChangedAt, ...Object.fromEntries(changed.map(key => [key, at])) } };
+  const stamps = Object.fromEntries(changed.map(key => [key, at]));
+  return { ...next, settingsChangedAt: { ...next.settingsChangedAt, ...stamps } };
 }
 
 export function mergeSettings(local: UserData, remote: UserData): TimedSettings & Pick<UserData, "settingsChangedAt"> {
@@ -42,6 +43,16 @@ export function toggleFavorite(data: UserData, wordId: string, at: number): Pick
   return { favoriteWordIds, favoritesChangedAt: { ...data.favoritesChangedAt, [wordId]: at } };
 }
 
+/** Untimed favourites are unioned; timed ones follow the newer side. */
+function isFavoriteAfterMerge(local: UserData, remote: UserData, id: string): boolean {
+  const localAt = local.favoritesChangedAt?.[id];
+  const remoteAt = remote.favoritesChangedAt?.[id];
+  if (localAt === undefined && remoteAt === undefined) {
+    return local.favoriteWordIds.includes(id) || remote.favoriteWordIds.includes(id);
+  }
+  return ((localAt ?? -1) >= (remoteAt ?? -1) ? local : remote).favoriteWordIds.includes(id);
+}
+
 export function mergeFavorites(local: UserData, remote: UserData): Pick<UserData, "favoriteWordIds" | "favoritesChangedAt"> {
   const ids = new Set([
     ...local.favoriteWordIds, ...remote.favoriteWordIds,
@@ -52,10 +63,7 @@ export function mergeFavorites(local: UserData, remote: UserData): Pick<UserData
   for (const id of ids) {
     const localAt = local.favoritesChangedAt?.[id];
     const remoteAt = remote.favoritesChangedAt?.[id];
-    const marked = localAt === undefined && remoteAt === undefined
-      ? local.favoriteWordIds.includes(id) || remote.favoriteWordIds.includes(id)
-      : ((localAt ?? -1) >= (remoteAt ?? -1) ? local : remote).favoriteWordIds.includes(id);
-    if (marked) favoriteWordIds.push(id);
+    if (isFavoriteAfterMerge(local, remote, id)) favoriteWordIds.push(id);
     if (localAt !== undefined || remoteAt !== undefined) favoritesChangedAt[id] = Math.max(localAt ?? 0, remoteAt ?? 0);
   }
   return { favoriteWordIds, favoritesChangedAt };

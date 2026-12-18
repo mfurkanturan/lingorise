@@ -9,7 +9,7 @@
     },
     "src/application/answerTransition.ts": {
       "complexity:2": 1,
-      "max-len:2": 2,
+      "max-len:2": 1,
       "max-params:2": 1
     },
     "src/application/catalogue.ts": {
@@ -34,7 +34,7 @@
       "max-len:2": 1
     },
     "src/application/learningCatalogue.ts": {
-      "max-len:2": 5,
+      "max-len:2": 2,
       "max-params:2": 3
     },
     "src/application/localWritingRepository.ts": {
@@ -43,15 +43,11 @@
     "src/application/ports.ts": {
       "max-len:2": 1
     },
-    "src/application/profileCoordinator.ts": {
-      "max-len:2": 2
-    },
     "src/application/profileStorage.ts": {
       "max-len:2": 1
     },
     "src/application/profileSwitch.ts": {
-      "max-len:2": 2,
-      "max-lines-per-function:2": 1
+      "max-len:2": 1
     },
     "src/application/progressController.ts": {
       "max-len:2": 4,
@@ -80,136 +76,6 @@
     },
     "src/application/synchronization.ts": {
       "max-len:2": 1
-    },
-    "src/domain/editorial/catalogueValidation.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/delivery.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/editorial/fields/collocation.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/example.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/identity.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/metadata.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/options.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/phonetic.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/production.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1,
-      "max-lines-per-function:2": 1
-    },
-    "src/domain/editorial/fields/publication.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/fields/translation.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/ipa.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/editorial/legacy.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/editorial/publication.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/editorial/reviewerPolicy.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/types.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/editorial/workflow.ts": {
-      "max-len:2": 4
-    },
-    "src/domain/learning/cataloguePolicy.ts": {
-      "max-len:2": 2
-    },
-    "src/domain/learning/curriculum.ts": {
-      "max-len:2": 2,
-      "max-params:2": 3
-    },
-    "src/domain/learning/levelExam.ts": {
-      "max-len:2": 3,
-      "max-params:2": 1
-    },
-    "src/domain/learning/mastery.ts": {
-      "max-params:2": 1
-    },
-    "src/domain/learning/production.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/learning/promotion.ts": {
-      "max-params:2": 1
-    },
-    "src/domain/learning/topicCheckpoint.ts": {
-      "max-len:2": 2
-    },
-    "src/domain/learning/writing.ts": {
-      "max-len:2": 4,
-      "max-params:2": 1
-    },
-    "src/domain/models/user.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/notifications/dailyReminders.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/practice/answer.ts": {
-      "complexity:2": 1,
-      "max-len:2": 2,
-      "max-params:2": 2
-    },
-    "src/domain/practice/reverseMode.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/review/spacedRepetition.ts": {
-      "max-len:2": 1
-    },
-    "src/domain/sync/lastWriteWins.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/domain/sync/profileTransition.ts": {
-      "max-len:2": 4,
-      "max-params:2": 2
-    },
-    "src/domain/sync/progressMerge.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/sync/progressMergeFields.ts": {
-      "max-len:2": 4,
-      "max-params:2": 1
-    },
-    "src/domain/sync/sourceCounters.ts": {
-      "max-len:2": 5
-    },
-    "src/domain/user/migrations.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/user/normalization.ts": {
-      "complexity:2": 2,
-      "max-len:2": 2
     },
     "src/infrastructure/catalogueService.ts": {
       "max-len:2": 1

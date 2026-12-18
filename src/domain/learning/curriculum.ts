@@ -50,6 +50,9 @@ export function enrichQuestionsWithCurriculum(questions: MeaningMatchQuestion[])
   });
 }
 
+const topicRank = (topicOrder: Map<string, number>, topicId: string): number =>
+  topicOrder.get(topicId) || Number.MAX_SAFE_INTEGER;
+
 export function getCurriculumUnits(level: LevelCode, questions: MeaningMatchQuestion[]): CurriculumUnit[] {
   const topicOrder = new Map(getCurriculumTopics(level).map((topic) => [topic.id, topic.order]));
   const groups = new Map<string, MeaningMatchQuestion[]>();
@@ -67,7 +70,7 @@ export function getCurriculumUnits(level: LevelCode, questions: MeaningMatchQues
       titleEn: `Unit ${id.split(".u")[1]}`,
       questionIds: items.sort((a, b) => (a.order || 0) - (b.order || 0)).map((item) => item.id),
     }))
-    .sort((a, b) => (topicOrder.get(a.topicId) || Number.MAX_SAFE_INTEGER) - (topicOrder.get(b.topicId) || Number.MAX_SAFE_INTEGER) || a.order - b.order);
+    .sort((a, b) => topicRank(topicOrder, a.topicId) - topicRank(topicOrder, b.topicId) || a.order - b.order);
 }
 
 export function getCurriculumLessons(level: LevelCode, questions: MeaningMatchQuestion[]): CurriculumLesson[] {
@@ -90,14 +93,24 @@ export function getCurriculumLessons(level: LevelCode, questions: MeaningMatchQu
     .sort((a, b) => a.order - b.order);
 }
 
-export function getTopicProgressSummaries(
-  level: LevelCode,
-  questions: MeaningMatchQuestion[],
-  solvedIds: string[],
-  learningProgress: Record<string, LearningItemProgress> | undefined,
-  locale: "tr" | "en",
-  topicAssessments: Record<string, TopicAssessmentProgress> | undefined = {}
-): TopicProgressSummary[] {
+/** Learner state needed to place each curriculum topic on the progression path. */
+export interface TopicProgressQuery {
+  level: LevelCode;
+  questions: MeaningMatchQuestion[];
+  solvedIds: string[];
+  learningProgress?: Record<string, LearningItemProgress>;
+  locale?: "tr" | "en";
+  topicAssessments?: Record<string, TopicAssessmentProgress>;
+}
+
+export function getTopicProgressSummaries({
+  level,
+  questions,
+  solvedIds,
+  learningProgress,
+  locale = "tr",
+  topicAssessments = {},
+}: TopicProgressQuery): TopicProgressSummary[] {
   const solved = new Set(solvedIds);
   const topics = getCurriculumTopics(level);
   let previousCompleted = true;
@@ -138,36 +151,29 @@ export function getTopicProgressSummaries(
 }
 
 /** The first unfinished curriculum lesson, used by the primary learning CTA. */
-export function getNextCurriculumLesson(
-  level: LevelCode,
-  questions: MeaningMatchQuestion[],
-  solvedIds: string[],
-  learningProgress?: Record<string, LearningItemProgress>,
-  locale: "tr" | "en" = "tr",
-  topicAssessments?: Record<string, TopicAssessmentProgress>
-): CurriculumLesson | null {
-  const solved = new Set(solvedIds);
+export function getNextCurriculumLesson(query: TopicProgressQuery): CurriculumLesson | null {
+  const solved = new Set(query.solvedIds);
   const openTopicIds = new Set(
-    getTopicProgressSummaries(level, questions, solvedIds, learningProgress, locale, topicAssessments)
+    getTopicProgressSummaries(query)
       .filter((topic) => topic.state === "available" || topic.state === "in_progress")
       .map((topic) => topic.topicId)
   );
-  return getCurriculumLessons(level, questions).find(
+  return getCurriculumLessons(query.level, query.questions).find(
     (lesson) => openTopicIds.has(lesson.topicId) && lesson.questionIds.some((id) => !solved.has(id))
   ) || null;
 }
 
 /** First fully-seen topic that still needs its short mastery checkpoint. */
-export function getPendingTopicCheckpoint(
-  level: LevelCode,
-  questions: MeaningMatchQuestion[],
-  solvedIds: string[],
-  learningProgress?: Record<string, LearningItemProgress>,
-  locale: "tr" | "en" = "tr",
-  topicAssessments?: Record<string, TopicAssessmentProgress>
-): TopicProgressSummary | null {
-  return getTopicProgressSummaries(level, questions, solvedIds, learningProgress, locale, topicAssessments)
+export function getPendingTopicCheckpoint(query: TopicProgressQuery): TopicProgressSummary | null {
+  return getTopicProgressSummaries(query)
     .find((topic) => topic.state === "assessment_due") || null;
+}
+
+function hasRequiredMetadata(question: MeaningMatchQuestion): boolean {
+  return Boolean(
+    question.word && question.meaning && question.exampleSentence &&
+    question.exampleTranslation && question.hint && question.pronunciation
+  );
 }
 
 /** Content quality gate used by CI and editorial reviews for an authored level. */
@@ -180,7 +186,7 @@ export function auditCurriculumLevel(level: LevelCode, questions: MeaningMatchQu
       unitCount: new Set(items.map((question) => question.unitId)).size,
       lessonCount: new Set(items.map((question) => question.lessonId)).size,
       missingRequiredMetadataIds: items
-        .filter((question) => !question.word || !question.meaning || !question.exampleSentence || !question.exampleTranslation || !question.hint || !question.pronunciation)
+        .filter((question) => !hasRequiredMetadata(question))
         .map((question) => question.id),
     };
   });

@@ -92,7 +92,9 @@ export function validateReviewerEligibility(
   return { valid: true };
 }
 
-export function validateRubricEvaluation(evaluation: EditorialRubricEvaluation): { valid: boolean; failures: string[] } {
+export function validateRubricEvaluation(
+  evaluation: EditorialRubricEvaluation,
+): { valid: boolean; failures: string[] } {
   const failures: string[] = [];
   if (!evaluation.englishNaturalness) failures.push("englishNaturalness");
   if (!evaluation.turkishMeaningFidelity) failures.push("turkishMeaningFidelity");
@@ -115,7 +117,8 @@ const NON_HUMAN_REVIEWER_MARKERS = ["ai", "codex", "system", "queue", "remediati
 
 export function isAccountableHumanReviewerId(reviewerId: string): boolean {
   const normalized = reviewerId.trim().toLocaleLowerCase("en-US");
-  return normalized.length >= 3 && !NON_HUMAN_REVIEWER_MARKERS.some((marker) => normalized === marker || normalized.includes(marker));
+  return normalized.length >= 3 &&
+    !NON_HUMAN_REVIEWER_MARKERS.some((marker) => normalized === marker || normalized.includes(marker));
 }
 
 export interface EditorialReviewQueueItem {
@@ -155,10 +158,12 @@ export function applyEditorialReviewRecord(
   question: MeaningMatchQuestion,
   record: EditorialReviewRecord
 ): MeaningMatchQuestion {
-  if (!record.reviewId || !record.reviewerId || !record.rubricVersion || !isAccountableHumanReviewerId(record.reviewerId)) {
+  const hasIdentity = Boolean(record.reviewId && record.reviewerId && record.rubricVersion);
+  if (!hasIdentity || !isAccountableHumanReviewerId(record.reviewerId)) {
     throw new Error("Editorial review record requires reviewId, reviewerId and rubricVersion.");
   }
-  const records = [...(question.editorialReviews || []).filter((existing) => existing.reviewId !== record.reviewId), record];
+  const otherRecords = (question.editorialReviews || []).filter((existing) => existing.reviewId !== record.reviewId);
+  const records = [...otherRecords, record];
   const allRolesApproved = EDITORIAL_REVIEW_ROLES.every((role) =>
     records.some((entry) => entry.role === role && entry.decision === "approved" && entry.reviewerId && entry.reviewedAt)
   );

@@ -14,12 +14,28 @@ export interface LevelUnitInfo {
   learnedInUnit: number;
 }
 
+function hasCurriculumPlacement(question: MeaningMatchQuestion): boolean {
+  return Boolean(question.topicId && question.unitId && question.lessonId);
+}
+
+function hasLearningSupport(question: MeaningMatchQuestion): boolean {
+  return Boolean(
+    question.exampleSentence && question.exampleTranslation && question.contextNote &&
+    question.hint && question.pronunciation
+  );
+}
+
+function hasReviewEvidence(question: MeaningMatchQuestion): boolean {
+  const review = question.editorialReview;
+  return Boolean(review?.reviewId && review.reviewerId && review.reviewedAt && review.rubricVersion);
+}
+
 /** A learner-selectable level must meet both the reviewed release threshold and item-shape requirements. */
 export function isLevelReady(level: LevelCode, questions: MeaningMatchQuestion[]): boolean {
   if (EDITORIAL_HOLD_LEVELS.has(level)) return false;
   return questions.length >= LEVEL_READY_MIN_QUESTIONS && questions.every((question) =>
     question.status === "published" &&
-    Boolean(question.topicId && question.unitId && question.lessonId && question.exampleSentence && question.exampleTranslation && question.contextNote && question.hint && question.pronunciation)
+    hasCurriculumPlacement(question) && hasLearningSupport(question)
   );
 }
 
@@ -27,7 +43,7 @@ export function isLevelReady(level: LevelCode, questions: MeaningMatchQuestion[]
 export function isLevelEditoriallyApproved(questions: MeaningMatchQuestion[]): boolean {
   return questions.length >= LEVEL_READY_MIN_QUESTIONS && questions.every((question) =>
     question.editorialStatus === "approved" &&
-    Boolean(question.editorialReview?.reviewId && question.editorialReview.reviewerId && question.editorialReview.reviewedAt && question.editorialReview.rubricVersion)
+    hasReviewEvidence(question)
   );
 }
 

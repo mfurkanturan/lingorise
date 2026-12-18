@@ -32,15 +32,26 @@ assert(Boolean(stampedQuestions[0]?.unitId?.startsWith("a1.")), "Unit ids are na
 export const a1Topics = getCurriculumTopics("A1");
 export const a2Topics = getCurriculumTopics("A2");
 assert(a1Topics.length === 8 && a2Topics.length === 7, "A1 and A2 each expose their authored canonical topic maps");
-export const freshTopicProgress = getTopicProgressSummaries("A1", stampedQuestions, [], {}, "tr");
+export const freshTopicProgress = getTopicProgressSummaries({
+  level: "A1", questions: stampedQuestions, solvedIds: [], learningProgress: {}, locale: "tr",
+});
 assert(freshTopicProgress[0].state === "available", "The first A1 topic is available to a new learner");
 assert(freshTopicProgress.slice(1).every((topic) => topic.state === "locked"), "Later A1 topics are sequenced behind the first topic");
 export const completedFirstTopicIds = stampedQuestions.filter((q) => q.topicId === freshTopicProgress[0].topicId).map((q) => q.id);
-export const waitingForAssessment = getTopicProgressSummaries("A1", stampedQuestions, completedFirstTopicIds, {}, "tr");
+export const waitingForAssessment = getTopicProgressSummaries({
+  level: "A1", questions: stampedQuestions, solvedIds: completedFirstTopicIds, learningProgress: {}, locale: "tr",
+});
 assert(waitingForAssessment[0].state === "assessment_due", "A completed topic requires its short checkpoint before progression");
-assert(getPendingTopicCheckpoint("A1", stampedQuestions, completedFirstTopicIds, {}, "tr")?.topicId === freshTopicProgress[0].topicId, "The completed topic is offered as the pending checkpoint");
-export const unlockedTopicProgress = getTopicProgressSummaries("A1", stampedQuestions, completedFirstTopicIds, {}, "tr", {
-  [freshTopicProgress[0].topicId]: { attempts: 1, bestScore: 8, passed: true },
+assert(getPendingTopicCheckpoint({
+  level: "A1", questions: stampedQuestions, solvedIds: completedFirstTopicIds, learningProgress: {}, locale: "tr",
+})?.topicId === freshTopicProgress[0].topicId, "The completed topic is offered as the pending checkpoint");
+export const unlockedTopicProgress = getTopicProgressSummaries({
+  level: "A1",
+  questions: stampedQuestions,
+  solvedIds: completedFirstTopicIds,
+  learningProgress: {},
+  locale: "tr",
+  topicAssessments: { [freshTopicProgress[0].topicId]: { attempts: 1, bestScore: 8, passed: true } },
 });
 assert(unlockedTopicProgress[1].state === "available", "Completing a topic unlocks the next topic");
 assert(getCurrentLevelUnitQuestions("A1", []).every((q) => q.unitId === freshUnit.questions[0].unitId), "Daily practice uses the current semantic unit");

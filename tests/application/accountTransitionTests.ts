@@ -8,22 +8,25 @@ import { allQuestions } from "../support/bundledCatalogue";
 import { assert } from "../support/assertions";
 
 const epoch = Date.parse("2026-10-05T12:00:00Z");
-const user: Account = { uid: "u1", email: "u1@example.test", displayName: "U", emailVerified: false };
+export const user: Account = { uid: "u1", email: "u1@example.test", displayName: "U", emailVerified: false };
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
-const tick = () => new Promise<void>(resolve => setTimeout(resolve, 5));
+export const tick = () => new Promise<void>(resolve => setTimeout(resolve, 5));
 
 /** A full application over in-memory profile storage, a scriptable cloud and a scriptable account. */
-function world() {
+export function world() {
   const state = {
     profiles: new Map<string, UserData>(),
     signedIn: null as Account | null,
     remote: { status: "absent" } as Awaited<ReturnType<ApplicationDependencies["remote"]["fetch"]>>,
-    hangUploads: false, uploadDelayMs: 0, failCredential: false,
+    hangUploads: false, uploadDelayMs: 0, failCredential: false, failUploads: 0, instantSleep: false,
+    remoteByUid: {} as Record<string, Awaited<ReturnType<ApplicationDependencies["remote"]["fetch"]>>>,
+    pending: new Map<string, { uid: string; data: UserData; choice: "merge" | "account" }>(),
     calls: [] as string[],
     listener: null as ((account: Account | null) => void) | null,
   };
   const upload = (name: string) => async () => {
     state.calls.push(name);
+    if (state.failUploads > 0 && name === "remote.profile") { state.failUploads--; throw Object.assign(new Error("offline"), { code: "unavailable" }); }
     if (state.hangUploads) await new Promise(() => {});
     if (state.uploadDelayMs) await new Promise(resolve => setTimeout(resolve, state.uploadDelayMs));
   };
@@ -36,9 +39,12 @@ function world() {
       async removeProfile(profile: string) { state.calls.push(`remove:${profile}`); state.profiles.delete(profile); },
       async clearWritingAttempts(profile?: string) { state.calls.push(`writing:${profile}`); },
       async backupLegacyProfile() { return false; },
+      async loadPending(uid: string) { return state.pending.has(uid) ? clone(state.pending.get(uid)!) : null; },
+      async savePending(pending: { uid: string; data: UserData; choice: "merge" | "account" }) { state.pending.set(pending.uid, clone(pending)); },
+      async clearPending(uid: string) { state.calls.push(`clearPending:${uid}`); state.pending.delete(uid); },
     },
     remote: {
-      async fetch() { return state.remote; },
+      async fetch(uid: string) { return state.remoteByUid[uid] ?? state.remote; },
       saveProfile: upload("remote.profile"), saveProgress: upload("remote.progress"),
       saveLearningItem: upload("remote.item"), async delete() { state.calls.push("remote.delete"); },
     },
@@ -55,7 +61,7 @@ function world() {
       },
     },
     catalogue: { async load(level: string) { return { questions: allQuestions.filter(q => q.level === level), version: "test", source: "bundled" }; } },
-    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => "2026-10-05", wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)) },
+    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => "2026-10-05", wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, state.instantSleep ? 0 : ms).unref(); }) },
     random: { next: () => 0.5 },
     telemetry: { track() {}, async clear() {} },
     notifications: { async scheduleDailyReminder() { return true; }, async cancelDailyReminder() {} },
@@ -66,7 +72,7 @@ function world() {
   return { app, state, signIn(account: Account | null) { state.signedIn = account; state.listener?.(account); } };
 }
 
-async function until(check: () => boolean, budgetMs = 500) {
+export async function until(check: () => boolean, budgetMs = 500) {
   for (let waited = 0; waited < budgetMs && !check(); waited += 5) await tick();
 }
 

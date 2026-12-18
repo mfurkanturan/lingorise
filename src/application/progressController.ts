@@ -77,7 +77,8 @@ export function createProgressController(deps: ApplicationDependencies, catalogu
   const updateAndPersist = createProgressPersistence(deps, profiles, notices, cloud, { get: () => userData, set: setUserData });
   async function replaceManagedProfile(data: UserData): Promise<boolean> {
     if (!profiles.isManaged() || !canWriteProfile()) return false;
-    updateAndPersist(() => data);
+    const counted = profiles.withCounterSource(data);
+    updateAndPersist(() => counted);
     return profiles.settle();
   }
 

@@ -18,9 +18,13 @@ for (const task of tasks) {
 }
 const task = tasks[0];
 const question = { id: task.questionId, level: "B1", word: task.target };
-assert(shouldOfferWriting(task, question, "PRACTICE", true, false), "Correct B1 practice can offer writing");
-assert(!shouldOfferWriting(task, question, "EXAM", true, false) && !shouldOfferWriting(task, question, "CHECKPOINT", true, false), "Exam and checkpoint do not offer writing");
-assert(!shouldOfferWriting(task, question, "PRACTICE", false, false) && !shouldOfferWriting(task, question, "PRACTICE", true, true), "Wrong answers and already offered sessions do not offer writing");
+assert(shouldOfferWriting(task, question, { mode: "PRACTICE", isCorrect: true, alreadyOffered: false }), "Correct B1 practice can offer writing");
+assert(
+  !shouldOfferWriting(task, question, { mode: "EXAM", isCorrect: true, alreadyOffered: false })
+    && !shouldOfferWriting(task, question, { mode: "CHECKPOINT", isCorrect: true, alreadyOffered: false }), "Exam and checkpoint do not offer writing");
+assert(
+  !shouldOfferWriting(task, question, { mode: "PRACTICE", isCorrect: false, alreadyOffered: false })
+    && !shouldOfferWriting(task, question, { mode: "PRACTICE", isCorrect: true, alreadyOffered: true }), "Wrong answers and already offered sessions do not offer writing");
 assert(!isWritingTaskReady(task, task.questionId, "A2", task.target), "A2 does not offer writing");
 assert(!isWritingTaskReady({ ...task, instruction: { ...task.instruction, tr: "" } }, task.questionId, "B1", task.target), "Missing localized instruction blocks writing");
 const phraseTask: WritingTask = { ...task, target: "take part", acceptedForms: ["take part", "took part"], requiredPhrase: ["take part in"] };

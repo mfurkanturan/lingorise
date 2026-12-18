@@ -50,7 +50,7 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
       async deleteCredential() { state.calls.push("account.delete"); if (state.failDelete) throw new Error("recent-login-required"); state.signedIn = false; },
     },
     catalogue: { async load(level) { return { questions: allQuestions.filter(q => q.level === level), version: "2.3.0", source: "bundled" }; } },
-    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms)) },
+    clock: { now: () => epoch, nowDate: () => new Date(epoch), todayISO: () => today, wallNow: () => epoch, sleep: (ms: number) => new Promise<void>(resolve => { setTimeout(resolve, ms).unref(); }) },
     random: { next: () => 0.5 },
     telemetry: { track(name, params) { state.events.push({ name, params }); }, async clear() { } },
     notifications: {
@@ -222,7 +222,11 @@ export async function runApplicationTests() {
     await app.progress.hydrate();
     const question = allQuestions[0];
     const before = clone(app.progress.getSnapshot().userData);
-    const expected = applyPracticeAnswer(before, question, question.meaning, question.xp || 10, "PRACTICE", epoch, today, () => 0.5);
+    const expected = applyPracticeAnswer(
+      before,
+      { question, picked: question.meaning, xpReward: question.xp || 10, sessionMode: "PRACTICE" },
+      { now: epoch, today, random: () => 0.5 },
+    );
     state.events.length = 0;
     app.progress.getSnapshot().recordAnswer(question, question.meaning, question.xp || 10, "PRACTICE");
     await settle();

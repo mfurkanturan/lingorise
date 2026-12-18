@@ -1,8 +1,14 @@
 import { MeaningMatchQuestion } from "../domain/models/content";
-import { calculatePracticeAnswerXp } from "../domain/practice/answer";
+import { calculatePracticeAnswerXp, PracticeAnswer } from "../domain/practice/answer";
 
 /** Answer XP arguments without the clock, which the application supplies. */
-type AnswerXpArgs = Parameters<typeof calculatePracticeAnswerXp> extends [...infer Head, number] ? Head : never;
+type AnswerXpArgs = [
+  previous: Parameters<typeof calculatePracticeAnswerXp>[0],
+  question: PracticeAnswer["question"],
+  picked: PracticeAnswer["picked"],
+  xpReward: PracticeAnswer["xpReward"],
+  sessionMode?: PracticeAnswer["sessionMode"],
+];
 import { createAccountService, PartialAccountDeletionError } from "./account";
 import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
@@ -51,7 +57,9 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
     await deps.local.removeProfile?.(`account:${uid}`);
     await deps.local.clearWritingAttempts?.(`account:${uid}`);
     await deps.local.clearPending?.(uid);
-    try { await deps.account.deleteCredential(uid); } catch { await account.logout(); }
+    // An interrupted deletion may have left cloud data behind its marker: finish
+    // it first, and keep the credential until it is gone so the next sign-in retries.
+    try { await deps.remote.delete(uid); await deps.account.deleteCredential(uid); } catch { await account.logout(); }
   }
   const profileSwitch = profiles
     ? createProfileSwitch({ account: deps.account, profiles, progress, signOut: signOutProfile, closeAccount: closeDeletedAccount, now: deps.clock.nowDate })
@@ -98,8 +106,8 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
     sessionCommands: createSessionCommands(sessions, learning, deps.telemetry.track, deps.random),
     content: createContentQueries(catalogue, deps.clock, deps.random),
     progress,
-    calculateAnswerXp: (...[previous, question, picked, xpReward, mode]: AnswerXpArgs) =>
-      calculatePracticeAnswerXp(previous, question, picked, xpReward, mode, deps.clock.now()),
+    calculateAnswerXp: (...[previous, question, picked, xpReward, sessionMode]: AnswerXpArgs) =>
+      calculatePracticeAnswerXp(previous, { question, picked, xpReward, sessionMode }, deps.clock.now()),
     createResultRecorder: () => createSessionResultRecorder(deps.telemetry.track, progress.getSnapshot().markLevelExamPassed, progress.getSnapshot().recordTopicAssessment),
     account,
     synchronization,

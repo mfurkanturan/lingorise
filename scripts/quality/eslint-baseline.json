@@ -211,12 +211,6 @@
       "complexity:2": 2,
       "max-len:2": 2
     },
-    "src/features/practice/hooks/usePracticeFeedback.ts": {
-      "max-lines-per-function:2": 1
-    },
-    "src/features/practice/hooks/useSpeech.ts": {
-      "max-lines-per-function:2": 1
-    },
     "src/features/profile/components/AccountManagementCard.styles.ts": {
       "max-lines:2": 1
     },

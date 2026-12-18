@@ -17,14 +17,17 @@ export function hasLearningProgress(data: UserData): boolean {
   return Boolean(Object.keys(data.everydayProgress ?? {}).length || data.xp > 0 || data.solvedQuestionIds.length ||
     data.rewardedQuestionIds.length || data.favoriteWordIds.length || data.unlockedBadges.length ||
     data.passedLevelExams.length || Object.keys(data.learningProgress).length ||
-    Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length);
+    Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length ||
+    data.lastSkillPracticeDate);
 }
 
 /** Only skip the prompt on restoring an already established account session. */
 export function shouldOfferGuestMerge(guest: UserData, restoringSession: boolean, accountCached: boolean, account?: UserData, now = new Date()): boolean {
   if (!hasLearningProgress(guest) || (restoringSession && accountCached)) return false;
   if (!account) return true;
-  const fields: Array<keyof UserData> = ["everydayProgress", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds", "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory", "questHistory", "productionAttempts", "dailyQuests"];
+  const fields: Array<keyof UserData> = ["everydayProgress", "lastSkillPracticeDate", "xp", "streak", "solvedQuestionIds",
+    "rewardedQuestionIds", "favoriteWordIds", "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams",
+    "practiceHistory", "questHistory", "productionAttempts", "dailyQuests"];
   const canonical = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(canonical).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
     if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([key, entry]) => [key, canonical(entry)]));

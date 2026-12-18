@@ -34,13 +34,54 @@ function syncPracticeQuestTarget(quests: UserData["dailyQuests"], target: 5 | 10
   });
 }
 
-export function createProgressPreferenceActions(persist: UpdateAndPersist, deps: Pick<ApplicationDependencies, "clock" | "notifications">, getUserData: () => UserData) {
+function celebrateLevel(previous: UserData, level: LevelCode): UserData {
+  if (previous.celebratedLevels?.includes(level)) return previous;
+  const badgeId = `badge_level_${level.toLowerCase()}_complete`;
+  return {
+    ...previous,
+    celebratedLevels: [...(previous.celebratedLevels || []), level],
+    unlockedBadges: previous.unlockedBadges.includes(badgeId)
+      ? previous.unlockedBadges
+      : [...previous.unlockedBadges, badgeId],
+  };
+}
+
+function applyDailyGoalMinutes(previous: UserData, minutes: 2 | 5 | 10 | 15): UserData {
+  const practiceSessionSize = GOAL_MINUTES_TO_SESSION_SIZE[minutes] || previous.practiceSessionSize;
+  return {
+    ...previous,
+    dailyGoalMinutes: minutes,
+    practiceSessionSize,
+    dailyQuests: syncPracticeQuestTarget(previous.dailyQuests, practiceSessionSize),
+  };
+}
+
+function applyPracticeSessionSize(previous: UserData, practiceSessionSize: 5 | 10 | 20 | 30): UserData {
+  return {
+    ...previous,
+    practiceSessionSize,
+    dailyGoalMinutes: SESSION_SIZE_TO_GOAL_MINUTES[practiceSessionSize] || previous.dailyGoalMinutes,
+    dailyQuests: syncPracticeQuestTarget(previous.dailyQuests, practiceSessionSize),
+  };
+}
+
+export function createProgressPreferenceActions(
+  persist: UpdateAndPersist,
+  deps: Pick<ApplicationDependencies, "clock" | "notifications">,
+  getUserData: () => UserData,
+) {
   // Every setting changed here is stamped, so the latest change wins on other devices.
-  const updateAndPersist: UpdateAndPersist = updater => persist(previous => stampSettingChanges(previous, updater(previous), deps.clock.wallNow()));
+  const updateAndPersist: UpdateAndPersist = updater =>
+    persist(previous => stampSettingChanges(previous, updater(previous), deps.clock.wallNow()));
+  const scheduleReminder = (locale: Locale, requestPermission: boolean) => {
+    const user = getUserData();
+    const lastPractice = latestPracticeDate(user);
+    return deps.notifications.scheduleDailyReminder(locale, requestPermission, user.reminderHour, lastPractice);
+  };
   const setLocale = (locale: Locale) => {
     const enabled = getUserData().notificationsEnabled;
     updateAndPersist(previous => ({ ...previous, locale }));
-    if (enabled) void deps.notifications.scheduleDailyReminder(locale, false, getUserData().reminderHour, latestPracticeDate(getUserData())).catch(() => {});
+    if (enabled) void scheduleReminder(locale, false).catch(() => {});
   };
 
   const setLevel = (level: LevelCode) => updateAndPersist(previous => ({
@@ -50,38 +91,17 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
   }));
 
   const markLevelCelebrated = (level: LevelCode) => {
-    updateAndPersist(previous => {
-      if (previous.celebratedLevels?.includes(level)) return previous;
-      const badgeId = `badge_level_${level.toLowerCase()}_complete`;
-      return {
-        ...previous,
-        celebratedLevels: [...(previous.celebratedLevels || []), level],
-        unlockedBadges: previous.unlockedBadges.includes(badgeId)
-          ? previous.unlockedBadges
-          : [...previous.unlockedBadges, badgeId],
-      };
-    });
+    updateAndPersist(previous => celebrateLevel(previous, level));
   };
 
   const markGardenExplainerSeen = () => updateAndPersist(previous =>
     previous.hasSeenGardenExplainer ? previous : { ...previous, hasSeenGardenExplainer: true }
   );
 
-  const setDailyGoalMinutes = (minutes: 2 | 5 | 10 | 15) => updateAndPersist(previous => {
-    const practiceSessionSize = GOAL_MINUTES_TO_SESSION_SIZE[minutes] || previous.practiceSessionSize;
-    return {
-      ...previous,
-      dailyGoalMinutes: minutes,
-      practiceSessionSize,
-      dailyQuests: syncPracticeQuestTarget(previous.dailyQuests, practiceSessionSize),
-    };
-  });
-  const setPracticeSessionSize = (practiceSessionSize: 5 | 10 | 20 | 30) => updateAndPersist(previous => ({
-    ...previous,
-    practiceSessionSize,
-    dailyGoalMinutes: SESSION_SIZE_TO_GOAL_MINUTES[practiceSessionSize] || previous.dailyGoalMinutes,
-    dailyQuests: syncPracticeQuestTarget(previous.dailyQuests, practiceSessionSize),
-  }));
+  const setDailyGoalMinutes = (minutes: 2 | 5 | 10 | 15) =>
+    updateAndPersist(previous => applyDailyGoalMinutes(previous, minutes));
+  const setPracticeSessionSize = (practiceSessionSize: 5 | 10 | 20 | 30) =>
+    updateAndPersist(previous => applyPracticeSessionSize(previous, practiceSessionSize));
 
   const setNotificationsEnabled = async (enabled: boolean) => {
     if (!enabled) {
@@ -90,7 +110,7 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
       return;
     }
     try {
-      const granted = await deps.notifications.scheduleDailyReminder(getUserData().locale, true, getUserData().reminderHour, latestPracticeDate(getUserData()));
+      const granted = await scheduleReminder(getUserData().locale, true);
       updateAndPersist(previous => ({ ...previous, notificationsEnabled: granted }));
     } catch (error) {
       console.warn("Notification preference could not be updated", error);
@@ -98,7 +118,8 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
     }
   };
 
-  const setActiveSession = (activeSession: ActiveSessionState | null) => updateAndPersist(previous => ({ ...previous, activeSession }));
+  const setActiveSession = (activeSession: ActiveSessionState | null) =>
+    updateAndPersist(previous => ({ ...previous, activeSession }));
   const setSoundEnabled = (soundEnabled: boolean) => updateAndPersist(previous => ({ ...previous, soundEnabled }));
   const setReduceMotion = (reduceMotion: boolean) => updateAndPersist(previous => ({ ...previous, reduceMotion }));
   const setAvatarId = (avatarId: string) => updateAndPersist(previous => ({ ...previous, avatarId }));
@@ -116,7 +137,8 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
     })),
     markSkillPracticed: () => {
       const day = deps.clock.todayISO();
-      if (getUserData().lastSkillPracticeDate !== day) updateAndPersist(previous => ({ ...previous, lastSkillPracticeDate: day }));
+      if (getUserData().lastSkillPracticeDate === day) return;
+      updateAndPersist(previous => ({ ...previous, lastSkillPracticeDate: day }));
     },
     setReminderHour: (hour: number) => updateAndPersist(previous => ({ ...previous, reminderHour: hour })),
     setActiveSession, setSoundEnabled, setReduceMotion, setAvatarId,

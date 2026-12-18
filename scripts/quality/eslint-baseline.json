@@ -36,11 +36,6 @@
     "src/application/answerTransition.ts": {
       "max-params:2": 1
     },
-    "src/application/catalogue.ts": {
-      "complexity:2": 1,
-      "max-len:2": 1,
-      "max-lines-per-function:2": 1
-    },
     "src/application/cloudSync.ts": {
       "max-len:2": 1
     },
@@ -68,10 +63,6 @@
     },
     "src/application/progressPersistence.ts": {
       "max-params:2": 1
-    },
-    "src/application/progressPreferenceActions.ts": {
-      "max-len:2": 5,
-      "max-lines-per-function:2": 1
     },
     "src/application/progressProfiles.ts": {
       "complexity:2": 1,

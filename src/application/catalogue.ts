@@ -1,50 +1,65 @@
 import * as cataloguePolicy from "../domain/learning/cataloguePolicy";
 import { enrichQuestionsWithCurriculum } from "../domain/learning/curriculum";
 import { LevelCode, MeaningMatchQuestion } from "../domain/models/content";
+
+/** Teaching-enrichment fields backfilled from the bundled item when the remote one lacks them. */
+const BACKFILLED_FIELDS = [
+  "exampleSentence", "exampleTranslation", "contextNote", "hint", "phonetic", "pronunciation",
+  "partOfSpeech", "cefr", "senseId", "learningItemKind", "register", "source", "reviewer",
+  "reviewedAt", "editorialReview", "editorialStatus",
+] as const satisfies readonly (keyof MeaningMatchQuestion)[];
+
+function backfillFromBundled(remote: MeaningMatchQuestion, bundled: MeaningMatchQuestion): MeaningMatchQuestion {
+  const merged: MeaningMatchQuestion = { ...remote };
+  for (const field of BACKFILLED_FIELDS) {
+    Object.assign(merged, { [field]: remote[field] || bundled[field] });
+  }
+  return merged;
+}
+
+// Remote content overrides the matching bundled item. Keeping other bundled
+// levels available preserves overdue review sessions while only the active
+// level has been downloaded and cached for this launch.
+//
+// Teaching-enrichment fields (example sentences, hints, context notes, ...)
+// are backfilled from the bundled item when the remote one lacks them —
+// the published Firestore catalogue has lagged behind bundled content
+// enrichment before, and a thin remote row should never blank out a
+// hand-written example sentence that already ships in the app.
+function mergeRemoteQuestions(
+  bundled: MeaningMatchQuestion[],
+  remote: MeaningMatchQuestion[],
+): MeaningMatchQuestion[] {
+  const remoteById = new Map(remote.map((question) => [question.id, question]));
+  const merged = bundled.map((question) => {
+    const remoteQuestion = remoteById.get(question.id);
+    return remoteQuestion ? backfillFromBundled(remoteQuestion, question) : question;
+  });
+  const remoteOnly = remote.filter((question) => !bundled.some((fallback) => fallback.id === question.id));
+  return enrichQuestionsWithCurriculum([...merged, ...remoteOnly]);
+}
+
+function matchesWord(question: MeaningMatchQuestion, norm: string): boolean {
+  return Boolean(
+    (question.word && question.word.toLowerCase().trim() === norm) ||
+    (question.prompt && question.prompt.toLowerCase().trim() === norm)
+  );
+}
+
+function matchesQuery(question: MeaningMatchQuestion, norm: string): boolean {
+  return Boolean(
+    (question.word && question.word.toLowerCase().includes(norm)) ||
+    (question.meaning && question.meaning.toLowerCase().includes(norm)) ||
+    (question.prompt && question.prompt.toLowerCase().includes(norm)) ||
+    (question.topic && question.topic.toLowerCase().includes(norm))
+  );
+}
+
 export function createQuestionCatalogue(allQuestions: MeaningMatchQuestion[], contentVersion: string) {
   let activeQuestions: MeaningMatchQuestion[] = allQuestions;
 
   function setRuntimeQuestions(questions: MeaningMatchQuestion[]): void {
-    if (questions.length === 0) {
-      activeQuestions = allQuestions;
-      return;
-    }
-
-    // Remote content overrides the matching bundled item. Keeping other bundled
-    // levels available preserves overdue review sessions while only the active
-    // level has been downloaded and cached for this launch.
-    //
-    // Teaching-enrichment fields (example sentences, hints, context notes, ...)
-    // are backfilled from the bundled item when the remote one lacks them —
-    // the published Firestore catalogue has lagged behind bundled content
-    // enrichment before, and a thin remote row should never blank out a
-    // hand-written example sentence that already ships in the app.
-    const remoteById = new Map(questions.map((question) => [question.id, question]));
-    const merged = allQuestions.map((question) => {
-      const remote = remoteById.get(question.id);
-      if (!remote) return question;
-      return {
-        ...remote,
-        exampleSentence: remote.exampleSentence || question.exampleSentence,
-        exampleTranslation: remote.exampleTranslation || question.exampleTranslation,
-        contextNote: remote.contextNote || question.contextNote,
-        hint: remote.hint || question.hint,
-        phonetic: remote.phonetic || question.phonetic,
-        pronunciation: remote.pronunciation || question.pronunciation,
-        partOfSpeech: remote.partOfSpeech || question.partOfSpeech,
-        cefr: remote.cefr || question.cefr,
-        senseId: remote.senseId || question.senseId,
-        learningItemKind: remote.learningItemKind || question.learningItemKind,
-        register: remote.register || question.register,
-        source: remote.source || question.source,
-        reviewer: remote.reviewer || question.reviewer,
-        reviewedAt: remote.reviewedAt || question.reviewedAt,
-        editorialReview: remote.editorialReview || question.editorialReview,
-        editorialStatus: remote.editorialStatus || question.editorialStatus,
-      };
-    });
-    const remoteOnly = questions.filter((question) => !allQuestions.some((fallback) => fallback.id === question.id));
-    activeQuestions = enrichQuestionsWithCurriculum([...merged, ...remoteOnly]);
+    activeQuestions = questions.length === 0 ? allQuestions : mergeRemoteQuestions(allQuestions, questions);
   }
 
   function getAllQuestions(): MeaningMatchQuestion[] {
@@ -73,24 +88,14 @@ export function createQuestionCatalogue(allQuestions: MeaningMatchQuestion[], co
 
   function findQuestionByWord(word: string): MeaningMatchQuestion | undefined {
     const norm = word.toLowerCase().trim();
-    return activeQuestions.find(
-      (q) =>
-        (q.word && q.word.toLowerCase().trim() === norm) ||
-        (q.prompt && q.prompt.toLowerCase().trim() === norm)
-    );
+    return activeQuestions.find((q) => matchesWord(q, norm));
   }
 
   function searchQuestions(query: string, level?: LevelCode): MeaningMatchQuestion[] {
     const norm = query.toLowerCase().trim();
     const pool = level ? getQuestionsByLevel(level) : activeQuestions;
     if (!norm) return pool;
-    return pool.filter(
-      (q) =>
-        (q.word && q.word.toLowerCase().includes(norm)) ||
-        (q.meaning && q.meaning.toLowerCase().includes(norm)) ||
-        (q.prompt && q.prompt.toLowerCase().includes(norm)) ||
-        (q.topic && q.topic.toLowerCase().includes(norm))
-    );
+    return pool.filter((q) => matchesQuery(q, norm));
   }
 
   function getQuestionsByLevel(level: LevelCode): MeaningMatchQuestion[] {
@@ -142,6 +147,11 @@ export function createQuestionCatalogue(allQuestions: MeaningMatchQuestion[], co
     return pool.filter((q) => q.topic.toLowerCase() === topic.toLowerCase());
   }
 
-  return { allQuestions, setRuntimeQuestions, getAllQuestions, questionsByLevel, CONTENT_VERSION, getQuestionById, findQuestionByWord, searchQuestions, getQuestionsByLevel, LEVEL_READY_MIN_QUESTIONS, isLevelReady, isLevelEditoriallyApproved, getNextLevel, getLevelOrder, getLevelUnitInfo, detectUnitJustCompleted, getCurrentLevelUnitQuestions, getQuestionsByTopic };
+  return {
+    allQuestions, setRuntimeQuestions, getAllQuestions, questionsByLevel, CONTENT_VERSION,
+    getQuestionById, findQuestionByWord, searchQuestions, getQuestionsByLevel, LEVEL_READY_MIN_QUESTIONS,
+    isLevelReady, isLevelEditoriallyApproved, getNextLevel, getLevelOrder, getLevelUnitInfo,
+    detectUnitJustCompleted, getCurrentLevelUnitQuestions, getQuestionsByTopic,
+  };
 }
 export type QuestionCatalogue = ReturnType<typeof createQuestionCatalogue>;

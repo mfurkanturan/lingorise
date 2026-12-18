@@ -268,10 +268,6 @@
       "complexity:2": 1,
       "max-len:2": 2
     },
-    "src/state/useAppSession.ts": {
-      "max-len:2": 3,
-      "max-lines-per-function:2": 1
-    },
     "tests/cases/a1-basic-production-collocations-distractor-matching.ts": {
       "@typescript-eslint/no-explicit-any:2": 10,
       "@typescript-eslint/no-require-imports:2": 8

@@ -1,0 +1,117 @@
+import type { GrammarStep } from "../domain/models/lessons";
+const t = (tr: string, en: string) => ({ tr, en });
+
+export const grammarSteps = {
+  be: [
+    {
+      heading: t("Türkçedeki ek İngilizcede bir kelime olur", "English needs a linking verb"),
+      teaching: t("“Öğrenciyim” derken -yim eki kim olduğumu anlatır. İngilizcede bunu ayrı bir kelimeyle söylerim: I am a student. Aynı yapı bir durumu da anlatır. “Hazırım” derken önce I, sonra am, sonra ready gelir.", "In Turkish, an ending can say who you are. In English, put am between I and the description. Use the same pattern for a feeling or state."),
+      example: "I am a student. → I am ready.",
+      task: t("ready yerine tired kullanarak “Yorgunum” yaz.", "Replace ready with tired to say how you feel."),
+      hint: t("Önce kim? I. Sonra bağlayan fiil am. En sona durum gelir.", "Start with I, add am, then the feeling."),
+      answers: ["I am tired", "I'm tired"],
+    },
+    {
+      heading: t("Kimden söz ediyorsun?", "Who is the subject?"),
+      teaching: t("Tek bir kişiden ya da şeyden söz ederken he, she, it veya bir isimle is kullan. We ve they ile are gelir. You tek kişiyi de anlatsa are alır. Değişen şey ready kelimesi değil, özneyi ona bağlayan fiildir.", "Use is with he, she, it or one name. Use are with we and they. You also takes are, even when it means one person. The description ready stays the same."),
+      example: "Mina is ready. → Mina and Ali are ready.",
+      task: t("Mina is ready cümlesini you ile yeniden yaz.", "Rewrite Mina is ready with you as the subject."),
+      hint: t("Karşındaki tek kişiye seslensen bile You are ile başla.", "Even for one listener, start with You are."),
+      answers: ["You are ready", "You're ready"],
+    },
+    {
+      heading: t("Olumsuzu fiilden sonra kur", "Put not after the verb"),
+      teaching: t("“Mina okulda” ile “Mina okulda değil” arasındaki farkı İngilizcede not gösterir. Özne ve is yerinde kalır. Not kelimesini is ile yer bildiren ifade arasına koy. Konuşurken is not genellikle isn’t olur.", "To change a statement into a negative, keep the subject and is in place. Insert not directly after is. In conversation, is not often becomes isn’t."),
+      example: "Mina is at school. → Mina is not at school.",
+      task: t("“We are at home” cümlesini olumsuz yap.", "Make “We are at home” negative."),
+      hint: t("We are ile başla; at home ifadesinden önce not ekle.", "Keep We are and add not before at home."),
+      answers: ["We are not at home", "We aren't at home", "We're not at home"],
+    },
+    {
+      heading: t("Soru sorarken sırayı değiştir", "Move the verb to ask a question"),
+      teaching: t("Türkçede “hazır mı?” derken mı ekleriz. İngilizcede evet/hayır sorusu için am, is veya are öznenin önüne geçer. Kısa cevapta da aynı fiil kullanılır: Is Mina ready? — Yes, she is.", "For a yes/no question, move am, is or are in front of the subject. Use the same verb in a short reply: Is Mina ready? — Yes, she is."),
+      example: "They are ready. → Are they ready?",
+      task: t("“Your friends are at school” cümlesini evet/hayır sorusuna çevir.", "Turn “Your friends are at school” into a yes/no question."),
+      hint: t("Are ile başla, ardından your friends ve yer bilgisini getir.", "Start with Are, then add your friends and the place."),
+      answers: ["Are your friends at school"],
+    },
+  ],
+  routines: [
+    {
+      heading: t("Bir alışkanlığı anlat", "Describe a habit"),
+      teaching: t("Her gün tekrarlanan bir eylemi anlatırken zamanı her defasında fiile eklemen gerekmez. I ile fiilin sözlük biçimini kullan. Every morning gibi zaman ifadeleri ne sıklıkla yaptığını söyler.", "For a repeated action, use the base verb with I. A time expression such as every morning tells your listener when it usually happens."),
+      example: "I walk to school every morning.",
+      task: t("Örnekteki walk yerine cycle kullan. Cümlenin kalanını koru.", "Replace walk with cycle and keep the rest of the sentence."),
+      hint: t("I ile cycle yalın kalır. Sonra to school every morning gelir.", "Use I cycle, followed by the destination and the time."),
+      answers: ["I cycle to school every morning"],
+    },
+    {
+      heading: t("Özne değişince fiili kontrol et", "Check the verb when the subject changes"),
+      teaching: t("She, he ve tek bir isimle alışkanlık anlatırken fiil çoğunlukla -s alır. Watch gibi -ch ile biten fiillerde araya e girer. İki kişi için they kullanınca ek düşer.", "For one person such as Ada, add -s to most verbs. With watch, add -es. With they, go back to the base form."),
+      example: "Ada watches TV. → They watch TV.",
+      task: t("“I watch TV after school” cümlesini Ada hakkında yaz.", "Rewrite “I watch TV after school” about Ada."),
+      hint: t("Ada tek kişi. Watch fiilinin sonuna -es getir.", "Ada is one person. Add -es to watch."),
+      answers: ["Ada watches TV after school"],
+    },
+    {
+      heading: t("Does gelince ana fiil yalınlaşır", "After does, use the base verb"),
+      teaching: t("Alışkanlık sorusunda he/she için does, diğer özneler için do kullan. Does zaten kişinin bilgisini taşır; watches tekrar watch olur. Olumsuzda da aynı mantık geçerlidir: She doesn’t watch TV.", "Start a habit question with does for he/she/it, or do for I/you/we/they. After does, use watch. The negative works the same way: She doesn’t watch TV."),
+      example: "She watches TV. → Does she watch TV?",
+      task: t("“Ada walks to school” cümlesini soruya çevir.", "Make a question from “Ada walks to school”."),
+      hint: t("Does + Ada + walk sırasını kullan.", "Use Does + Ada + walk."),
+      answers: ["Does Ada walk to school"],
+    },
+  ],
+  past: [
+    {
+      heading: t("Olayın zamanını belirle", "Locate the event in time"),
+      teaching: t("Last Sunday bitmiş bir zamanı gösterir. Ziyaret tamamlandığı için visit fiiline -ed gelir. Özne we veya she olduğunda geçmiş biçim değişmez.", "Last Sunday refers to finished time. Add -ed to visit for the completed visit. The past form stays the same with we or she."),
+      example: "We visit Izmir every year. → We visited Izmir last Sunday.",
+      task: t("“I visit Ada” cümlesini yesterday ile biten bir geçmiş zaman cümlesi yap.", "Change “I visit Ada” into a past sentence ending with yesterday."),
+      hint: t("Visit → visited. Yesterday en sona gelir.", "Visit becomes visited. Put yesterday at the end."),
+      answers: ["I visited Ada yesterday"],
+    },
+    {
+      heading: t("Düzensiz fiili tanı", "Recognise irregular forms"),
+      teaching: t("Bazı fiiller -ed almaz. Go ve went aynı eylemin iki zamanıdır. Bir yolculuk dün bittiyse went kullan. Did ve didn’t geldiğinde ise yeniden go kullanacaksın.", "Some verbs change form instead of taking -ed. Go becomes went in a past statement, and returns to go after did or didn’t."),
+      example: "I go home at six. → I went home at six yesterday.",
+      task: t("“They go to school” cümlesini yesterday ile bitirerek geçmişe taşı.", "Rewrite “They go to school” in the past, ending with yesterday."),
+      hint: t("They ile de go fiilinin geçmiş biçimi went olur.", "Go becomes went with they too."),
+      answers: ["They went to school yesterday"],
+    },
+    {
+      heading: t("Bir anıyı soruya dönüştür", "Ask about a past event"),
+      teaching: t("Geçmişteki eylemi sormak için did başa gelir. Geçmiş zaman bir kez gösterilir: Did she go? Olumsuz cevabı She didn’t go olur. Did she went biçimi zamanı iki kez işaretler.", "Start a past question with did. Did carries the tense, so use the base form: Did she go? The negative answer follows the same pattern: She didn’t go."),
+      example: "Ada visited us. → Did Ada visit us?",
+      task: t("“They went home” cümlesini soruya çevir.", "Turn “They went home” into a question."),
+      hint: t("Did they ile başla. Went yerine yalın biçimi getir.", "Start with Did they and use the base form of went."),
+      answers: ["Did they go home"],
+    },
+  ],
+  comparisons: [
+    {
+      heading: t("Karşılaştırmanın yönünü seç", "Choose the direction of comparison"),
+      teaching: t("Önce hangi şeyi tarif ettiğini belirle. Otobüs yavaş, tren hızlıysa “otobüs trenden daha yavaş” derken otobüs başa gelir. Slow kısa bir sıfattır; slower olur. Than ikinci şeyi tanıtır.", "Put the thing you describe first. If the bus is slow and the train is fast, describe the bus with slower. Than introduces the thing you compare it with."),
+      example: "The bus is slower than the train.",
+      task: t("Aynı durumu bu kez The train ve faster kullanarak yaz.", "Describe the same situation starting with The train and using faster."),
+      hint: t("Tren daha hızlı. Than sonrasında the bus gelmeli.", "The train is faster. Put the bus after than."),
+      answers: ["The train is faster than the bus"],
+    },
+    {
+      heading: t("Busy neden busier olur?", "Why does busy become busier?"),
+      teaching: t("Ünsüzden sonra y ile biten busy ve heavy gibi sıfatlarda -er eklemeden önce y, i olur. Heavy → heavier. Sıfatın bu biçimi zaten “daha” anlamını taşır.", "With adjectives like busy and heavy, change the consonant + y ending to -ier. Heavy becomes heavier. This form already means more heavy."),
+      example: "busy → busier · heavy → heavier",
+      task: t("Boşluğa tek kelime yaz: My bag is ___ than yours. (heavy)", "Write one word: My bag is ___ than yours. (heavy)"),
+      hint: t("Heavy sözcüğünün sonundaki y yerine -ier yaz.", "Replace the final y in heavy with -ier."),
+      answers: ["heavier"],
+    },
+    {
+      heading: t("Uzun sıfatı more ile kullan", "Compare with a longer adjective"),
+      teaching: t("Expensive gibi uzun sıfatları karşılaştırırken sıfatın önüne more getir. Sıfat aynı kalır. İki fiyat etiketi düşün: pahalı olan bilet başa, karşılaştırdığın bilet than sonrasına gelir.", "Use more before longer adjectives such as expensive. Keep the adjective itself unchanged. Name the pricier ticket first and place the other ticket after than."),
+      example: "This ticket is more expensive than that ticket.",
+      task: t("“This room is quiet” cümlesindeki quiet yerine comfortable kullan. “O odadan daha rahat” demek için than that room ile bitir.", "Start with This room is. Use comfortable to compare it with that room, ending with than that room."),
+      hint: t("İskelet: This room is + more comfortable + than that room.", "Use This room is + more comfortable + than that room."),
+      answers: ["This room is more comfortable than that room"],
+    },
+  ],
+} satisfies Record<string, GrammarStep[]>;

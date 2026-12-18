@@ -1,3 +1,4 @@
+import { UnitPath } from "../features/units/UnitPath";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { HomeScreenProps, RecommendedWordData } from "../features/home/home.types";
@@ -10,29 +11,27 @@ import { QuestHistoryModal } from "../features/home/components/QuestHistoryModal
 import { HomeGreeting } from "../features/home/components/HomeGreeting";
 import { WordCollectionStrip } from "../features/home/components/WordCollectionStrip";
 
+import type { SkillMode } from "../domain/models/lessons";
+import { SkillLesson } from "../features/home/components/SkillLesson";
+
 export function HomeScreen({
   copy,
   locale,
   viewModel,
+  unitPath,
+  onSkillPracticed,
   onQuestPress,
   onWordPress,
   onTabPress,
   reduceMotion,
 }: HomeScreenProps) {
+  const [skill, setSkill] = useState<SkillMode | null>(null);
   const [selectedWord, setSelectedWord] = useState<RecommendedWordData | null>(null);
   const [historyVisible, setHistoryVisible] = useState(false);
   const isNewLearner = viewModel.masteredWords === 0 && viewModel.xp === 0;
 
-  return (
-    <View style={S.shell}>
-      <ScrollView
-        contentContainerStyle={S.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <HomeGreeting copy={copy} viewModel={viewModel} isNewLearner={isNewLearner} />
-
-        {/* 1. Primary Action Card (Center Deep Plum Card) */}
-        <GardenHeroCard
+  const dailyCard = (
+    <GardenHeroCard
           copy={copy}
           level={viewModel.level}
           streak={viewModel.streak}
@@ -50,6 +49,17 @@ export function HomeScreen({
           onPracticeAgain={onQuestPress}
           onGoToPracticeHub={() => onTabPress("practice")}
         />
+  );
+  return (
+    <View style={S.shell}>
+      <ScrollView
+        contentContainerStyle={S.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <HomeGreeting copy={copy} viewModel={viewModel} isNewLearner={isNewLearner} />
+
+        {/* 1. Primary Action Card (Center Deep Plum Card) */}
+        {unitPath ? <UnitPath {...unitPath} compact fallback={dailyCard} /> : dailyCard}
 
         {/* 2. Recently learned words */}
         <WordCollectionStrip
@@ -66,6 +76,7 @@ export function HomeScreen({
             copy={copy}
             skillProgress={viewModel.skillProgress}
             practiceTargetCount={viewModel.practiceTargetCount}
+            onSkill={setSkill}
             onTilePress={() => onTabPress("practice")}
           />
         </View>
@@ -78,6 +89,7 @@ export function HomeScreen({
         />
       </ScrollView>
 
+      {skill && <SkillLesson onPractice={onSkillPracticed} mode={skill} title={copy.home[skill]} locale={locale} level={viewModel.level === "A1" ? "A1" : "A2"} onClose={() => setSkill(null)} />}
       <QuestHistoryModal
         copy={copy}
         locale={locale}

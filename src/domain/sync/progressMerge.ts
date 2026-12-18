@@ -6,7 +6,7 @@ import {
   pickLevelByRecency, unionValues,
 } from "./progressMergeFields";
 import { mergeFavorites, mergeSettings } from "./lastWriteWins";
-import { mergeXp } from "./sourceCounters";
+import { mergeCounts, mergeXp } from "./sourceCounters";
 export { mergeTopicAssessments } from "./progressMergeFields";
 
 /**
@@ -112,6 +112,8 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   topicAssessments: "MERGE_TOPIC_ASSESSMENTS",
   celebratedLevels: "UNION_STRING_ARRAY",
   passedLevelExams: "UNION_STRING_ARRAY",
+  everydayProgress: "LATEST_TIMESTAMP_NUMBER",
+  lastSkillPracticeDate: "LATER_DATE_STRING",
   practiceHistory: "MERGE_PRACTICE_HISTORY",
   productionAttempts: "MERGE_PRODUCTION_ATTEMPTS",
   questHistory: "MERGE_QUEST_HISTORY",
@@ -166,6 +168,8 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date = n
       mergeDailyQuestsSameDay
     ),
     questHistory: mergeQuestHistory(local.questHistory, remote.questHistory),
+    everydayProgress: mergeCounts(local.everydayProgress ?? {}, remote.everydayProgress ?? {}),
+    lastSkillPracticeDate: laterDateString(local.lastSkillPracticeDate ?? "", remote.lastSkillPracticeDate ?? ""),
     practiceHistory: mergePracticeHistory(local.practiceHistory, remote.practiceHistory),
     productionAttempts: mergeProductionAttempts(local.productionAttempts, remote.productionAttempts),
     onboardingCompleted: Boolean(local.onboardingCompleted) || Boolean(remote.onboardingCompleted),

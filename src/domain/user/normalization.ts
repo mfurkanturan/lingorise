@@ -150,6 +150,8 @@ function fillDefaults(parsed: RawUserData, now: () => number): UserData {
     productionAttempts: Array.isArray(parsed.productionAttempts) ? parsed.productionAttempts : [],
     celebratedLevels: Array.isArray(parsed.celebratedLevels) ? parsed.celebratedLevels : [],
     passedLevelExams: Array.isArray(parsed.passedLevelExams) ? parsed.passedLevelExams : [],
+    everydayProgress: normalizeNumberMap(parsed.everydayProgress) ?? {},
+    lastSkillPracticeDate: typeof parsed.lastSkillPracticeDate === "string" ? parsed.lastSkillPracticeDate : "",
     practiceHistory: Array.isArray(parsed.practiceHistory) ? parsed.practiceHistory : [],
     questHistory: Array.isArray(parsed.questHistory) ? parsed.questHistory : [],
     activeSession: normalizeActiveSession(parsed.activeSession, now),

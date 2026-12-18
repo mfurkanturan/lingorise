@@ -3,6 +3,7 @@ import { TelemetryEvent } from "../domain/models/telemetry";
 import { UserData } from "../domain/models/user";
 import { RemoteUserDataResult } from "../domain/sync/remoteSync";
 import { WritingTask } from "../domain/learning/writing";
+import { LessonCatalogue } from "../domain/models/lessons";
 
 export interface Account {
   uid: string;
@@ -56,6 +57,7 @@ export interface CatalogueResult {
 export interface CatalogueRepository {
   load(level: LevelCode): Promise<CatalogueResult>;
   getWritingTask?(questionId: string): WritingTask | undefined;
+  getLessons?(): LessonCatalogue;
 }
 export interface Clock {
   now(): number;

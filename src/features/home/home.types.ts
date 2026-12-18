@@ -73,6 +73,8 @@ export interface HomeViewModel {
 }
 
 export interface HomeScreenProps {
+  unitPath?: import("../units/UnitPath").UnitPathProps;
+  onSkillPracticed?: () => void;
   copy: Copy;
   locale: Locale;
   viewModel: HomeViewModel;

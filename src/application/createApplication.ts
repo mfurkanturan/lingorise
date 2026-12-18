@@ -5,6 +5,7 @@ import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
 import { createDataManagement } from "./dataManagement";
 import { createLearningCatalogue } from "./learningCatalogue";
+import { EMPTY_LESSON_CATALOGUE } from "./lessonCatalogue";
 import { ApplicationDependencies } from "./ports";
 import { createProgressController } from "./progressController";
 import { createSessionBuilder } from "./sessionBuilder";
@@ -88,6 +89,7 @@ export function createApplication(deps: ApplicationDependencies, bundled: Meanin
   return {
     catalogue,
     writing: { getTask: (questionId: string) => deps.catalogue.getWritingTask?.(questionId) },
+    lessons: deps.catalogue.getLessons?.() ?? EMPTY_LESSON_CATALOGUE,
     learning,
     sessions,
     sessionCommands: createSessionCommands(sessions, learning, deps.telemetry.track, deps.random),

@@ -15,6 +15,8 @@ export function HomeRoute({ userData, copy, homeViewModel, allQuestions, getPend
       copy={copy}
       locale={userData.locale}
       viewModel={homeViewModel}
+      onSkillPracticed={userProgress.markSkillPracticed}
+      unitPath={userData.level === "A1" && !userData.activeSession && !pendingCheckpoint && !homeViewModel.isLevelFullyLearned ? { locale: userData.locale, history: userData.everydayProgress ?? {}, complete: userProgress.completeEverydayStep } : undefined}
       activeTab="garden"
       onLevelPress={() => setLevelSwitcherOpen(true)}
       onQuestPress={pendingCheckpoint ? session.goToPracticeHome : () => startPracticeSafe()}

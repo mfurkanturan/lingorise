@@ -5,7 +5,10 @@ import { Copy } from "../../../i18n/en";
 import { SkillProgress } from "../home.types";
 import { fonts, typeScale } from "../../../theme/typography";
 
+import type { SkillMode } from "../../../domain/models/lessons";
+
 interface Props {
+  onSkill: (mode: SkillMode) => void;
   copy: Copy;
   skillProgress: SkillProgress[];
   practiceTargetCount?: number;
@@ -13,19 +16,19 @@ interface Props {
 }
 
 /** The four skills as one plain list: rows with dividers, no card per row. */
-export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 20, onTilePress }: Props) {
+export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 20, onTilePress, onSkill }: Props) {
   const vocabSkill = skillProgress.find((s) => s.id === "skill_vocab");
   const vocabTag = vocabSkill && vocabSkill.percent > 0
     ? `%${vocabSkill.percent}`
     : `${practiceTargetCount} ${copy.home.wordCountSuffix}`;
 
   const rows: {
-    id: string;
+    id: "tile_vocab" | "speaking" | SkillMode;
     icon: keyof typeof Ionicons.glyphMap;
     title: string;
     tag?: string;
     tint: string;
-    isSoon?: boolean;
+
   }[] = [
     {
       id: "tile_vocab",
@@ -35,28 +38,23 @@ export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 
       tint: C.attentionSoft,
     },
     {
-      id: "tile_grammar",
+      id: "grammar",
       icon: "create-outline",
       title: copy.home.grammar,
-      tag: copy.home.soon,
       tint: C.successSoft,
-      isSoon: true,
     },
     {
-      id: "tile_speaking",
+      id: "speaking",
       icon: "chatbubbles-outline",
       title: copy.home.speaking,
       tag: copy.home.soon,
       tint: C.rewardSoft,
-      isSoon: true,
     },
     {
-      id: "tile_listening",
+      id: "listening",
       icon: "headset-outline",
       title: copy.home.listening,
-      tag: copy.home.soon,
       tint: C.disabledBg,
-      isSoon: true,
     },
   ];
 
@@ -66,26 +64,23 @@ export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 
         const body = (
           <>
             <View style={[S.iconWrap, { backgroundColor: row.tint }]}>
-              <Ionicons name={row.icon} size={20} color={row.isSoon ? C.disabledText : C.primary} />
+              <Ionicons name={row.icon} size={20} color={C.primary} />
             </View>
-            <Text numberOfLines={1} style={[S.title, row.isSoon && S.soonText]}>{row.title}</Text>
+            <Text numberOfLines={1} style={S.title}>{row.title}</Text>
             {row.tag ? <Text numberOfLines={1} style={S.tag}>{row.tag}</Text> : null}
-            {!row.isSoon && <Ionicons name="chevron-forward" size={18} color={C.muted} />}
+            {row.id !== "speaking" && <Ionicons name="chevron-forward" size={18} color={C.muted} />}
           </>
         );
         const rowStyle = [S.row, index > 0 && S.divider];
-        // "Soon" is information, not a destination: no chevron, not tappable.
-        return row.isSoon ? (
-          <View key={row.id} accessible accessibilityLabel={`${row.title}, ${row.tag}`} style={rowStyle}>
-            {body}
-          </View>
-        ) : (
+        const id = row.id;
+        if (id === "speaking") return <View accessible accessibilityState={{ disabled: true }} accessibilityLabel={row.title + ", " + row.tag} key={id} style={rowStyle}>{body}</View>;
+        return (
           <Pressable
             key={row.id}
             accessibilityRole="button"
             accessibilityLabel={row.tag ? `${row.title}, ${row.tag}` : row.title}
             style={({ pressed }) => [...rowStyle, pressed && S.rowPressed]}
-            onPress={onTilePress}
+            onPress={() => id === "tile_vocab" ? onTilePress?.() : onSkill(id)}
           >
             {body}
           </Pressable>

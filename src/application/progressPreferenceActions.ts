@@ -109,6 +109,14 @@ export function createProgressPreferenceActions(persist: UpdateAndPersist, deps:
   return {
     setLocale, setLevel, markLevelCelebrated, markGardenExplainerSeen,
     setDailyGoalMinutes, setPracticeSessionSize, setNotificationsEnabled,
+    completeEverydayStep: (key: string) => updateAndPersist(previous => ({
+      ...previous, lastSkillPracticeDate: deps.clock.todayISO(),
+      everydayProgress: { ...previous.everydayProgress, [key]: previous.everydayProgress?.[key] || deps.clock.now() },
+    })),
+    markSkillPracticed: () => {
+      const day = deps.clock.todayISO();
+      if (getUserData().lastSkillPracticeDate !== day) updateAndPersist(previous => ({ ...previous, lastSkillPracticeDate: day }));
+    },
     setActiveSession, setSoundEnabled, setReduceMotion, setAvatarId,
     setDisplayName, toggleFavoriteWord,
   };

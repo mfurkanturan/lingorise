@@ -200,6 +200,8 @@ export interface UserData {
    * "finishing" a level means and what gates promotion to the next one.
    */
   passedLevelExams: LevelCode[];
+  everydayProgress?: Record<string, number>;
+  lastSkillPracticeDate?: string;
   practiceHistory: PracticeHistoryEntry[];
   questHistory: QuestHistoryEntry[];
   activeSession?: ActiveSessionState | null;

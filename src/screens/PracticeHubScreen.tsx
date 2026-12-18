@@ -9,7 +9,10 @@ import { BranchSilhouette, CurriculumNext, PendingCheckpoint, PracticeHubHero } 
 import { PracticeHubSettings, SessionSize } from "./PracticeHubSettings";
 
 
+import { ReadingNotes, UnitPath, UnitPathProps } from "../features/units/UnitPath";
+
 interface Props {
+  unitPath?: UnitPathProps;
   copy: Copy;
   locale: Locale;
   level: LevelCode;
@@ -35,6 +38,7 @@ interface Props {
 export function PracticeHubScreen({
   copy,
   level,
+  unitPath,
   onStartDailyPractice,
   curriculumNext,
   onStartCurriculumPractice,
@@ -83,6 +87,8 @@ export function PracticeHubScreen({
           onStartExam={onStartExam}
           onStart={startRecommended}
         />
+
+        {unitPath && (level === "A2" ? <ReadingNotes {...unitPath} /> : <UnitPath {...unitPath} />)}
 
         <PracticeHubSettings
           copy={copy}

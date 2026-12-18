@@ -30,6 +30,7 @@ export function PracticeHubRoute({ userData, copy, getQuestionsByLevel, getPendi
       level={userData.level}
       xp={userData.xp}
       streak={userData.streak}
+      unitPath={["A1", "A2"].includes(userData.level) ? { locale: userData.locale, history: userData.everydayProgress ?? {}, complete: userProgress.completeEverydayStep } : undefined}
       practiceSessionSize={userData.practiceSessionSize}
       onPracticeSessionSizeChange={userProgress.setPracticeSessionSize}
       onStartDailyPractice={reverseMode => startPracticeSafe(undefined, reverseMode)}

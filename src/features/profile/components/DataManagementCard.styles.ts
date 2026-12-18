@@ -174,7 +174,7 @@ export const S = StyleSheet.create({
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
   jsonOkBtn: {
-    backgroundColor: C.primary,
+    backgroundColor: C.attentionStrong,
     borderRadius: radius.md || 12,
     height: 44,
     alignItems: "center",

@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C, radius } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 
 export const S = StyleSheet.create({
   safe: {
@@ -33,8 +34,8 @@ export const S = StyleSheet.create({
   },
   headerTitle: {
     color: C.ink,
-    fontSize: 18,
-    fontWeight: "800",
+    fontFamily: fonts.display,
+    fontSize: 19,
   },
   badgeCount: {
     backgroundColor: C.primarySoft,
@@ -133,8 +134,8 @@ export const S = StyleSheet.create({
   },
   wordTxt: {
     color: C.ink,
-    fontSize: 16,
-    fontWeight: "800",
+    fontFamily: fonts.displaySemi,
+    fontSize: 17,
   },
   phoneticTxt: {
     color: C.muted,

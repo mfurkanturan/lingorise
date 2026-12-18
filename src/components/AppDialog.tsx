@@ -173,8 +173,8 @@ const S = StyleSheet.create({
   },
   title: {
     color: C.ink,
-    fontSize: 18,
-    fontWeight: "800",
+    fontFamily: fonts.display,
+    fontSize: 19,
     letterSpacing: -0.2,
   },
   message: {
@@ -191,13 +191,13 @@ const S = StyleSheet.create({
     width: "100%",
     minHeight: 52,
     borderRadius: radius.button || radius.md,
-    backgroundColor: C.primary,
+    backgroundColor: C.attentionStrong,
     alignItems: "center",
     justifyContent: "center",
   },
   primaryTxt: {
     color: C.white,
-    fontWeight: "800",
+    fontFamily: fonts.bodyExtraBold,
     fontSize: 15.5,
   },
   secondaryBtn: {

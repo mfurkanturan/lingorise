@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo, useRef } from "react";
 import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { C, radius } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 import { copyByLocale } from "../../../i18n/en";
 import { formatTemplate } from "../../../utils/formatters";
 
@@ -86,10 +87,14 @@ const S = StyleSheet.create({
   card: { width: "100%", maxWidth: 340, alignItems: "center", borderRadius: radius.card || 22, backgroundColor: C.surface, padding: 28, shadowColor: "#172018", shadowOpacity: 0.22, shadowRadius: 20, elevation: 12 },
   icon: { width: 86, height: 86, borderRadius: 43, alignItems: "center", justifyContent: "center", backgroundColor: C.primarySoft, borderWidth: 2, borderColor: C.primaryBorder, marginBottom: 14 },
   overline: { color: C.primary, fontSize: 12, letterSpacing: 1.3, fontWeight: "800" },
-  title: { color: C.ink, fontSize: 26, fontWeight: "800", marginTop: 5 },
+  title: { color: C.ink, fontFamily: fonts.display, fontSize: 26, marginTop: 5 },
   copy: { color: C.muted, fontSize: 14, textAlign: "center", lineHeight: 20, marginTop: 8 },
   button: {
-    marginTop: 20, backgroundColor: C.primary, paddingHorizontal: 28, paddingVertical: 12, borderRadius: radius.md,
+    marginTop: 20,
+    backgroundColor: C.attentionStrong,
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+    borderRadius: radius.md,
   },
   buttonText: { color: C.surface, fontWeight: "800", fontSize: 15 },
 });

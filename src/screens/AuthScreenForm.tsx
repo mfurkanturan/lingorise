@@ -156,7 +156,7 @@ export function AuthFormActions(props: AuthScreenBodyProps) {
         style={S.switchBtn}
       >
         <Text style={S.switchRegular}>
-          {switchCopy.lead}
+          {switchCopy.lead}{switchCopy.lead.endsWith(" ") ? "" : " "}
           <Text style={S.switchHighlight}>{switchCopy.link}</Text>
         </Text>
       </Pressable>

@@ -2,6 +2,7 @@ import { useSpeakWord } from "../../../state/useSpeakWord";
 import { Ionicons } from "@expo/vector-icons";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 import { C, radius, spacing } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 import { Copy } from "../../../i18n/en";
 import { RecommendedWordData } from "../home.types";
 
@@ -93,7 +94,7 @@ const S = StyleSheet.create({
   closeBtn: { padding: 4 },
   wordRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   wordInfo: { flex: 1, gap: 2 },
-  word: { color: C.ink, fontSize: 26, fontWeight: "800" },
+  word: { color: C.ink, fontFamily: fonts.display, fontSize: 26 },
   phonetic: { color: C.muted, fontSize: 13, fontStyle: "italic" },
   audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" },
   audioBtnPre: { opacity: 0.7, transform: [{ scale: 0.95 }] },

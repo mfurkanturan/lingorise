@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C, radius, spacing } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 
 export const S = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(28, 27, 26, 0.5)", justifyContent: "flex-end" },
@@ -14,7 +15,7 @@ export const S = StyleSheet.create({
   },
   header: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: 20, gap: 12 },
   headerCopy: { flex: 1, gap: 4 },
-  title: { color: C.ink, fontSize: 21, fontWeight: "700", letterSpacing: -0.3 },
+  title: { color: C.ink, fontFamily: fonts.display, fontSize: 21, letterSpacing: -0.3 },
   subtitle: { color: C.muted, fontSize: 13.5, lineHeight: 18 },
   closeBtn: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   list: { flexGrow: 0 },
@@ -84,7 +85,7 @@ export const S = StyleSheet.create({
     paddingHorizontal: 16,
     justifyContent: "center",
     borderRadius: radius.sm,
-    backgroundColor: C.primary,
+    backgroundColor: C.attentionStrong,
   },
   warnPrimaryTxt: { color: C.surface, fontWeight: "800", fontSize: 13.5 },
 });

@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { PrimaryButton } from "../../../components/PrimaryButton";
 import { Copy } from "../../../i18n/en";
 import { C, radius } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 import { formatTemplate } from "../../../utils/formatters";
 
 interface Props {
@@ -98,7 +99,7 @@ export function SessionSummaryCard({
 const S = StyleSheet.create({
   card: { backgroundColor: C.surface, borderRadius: radius.xl, padding: 22, alignItems: "center", gap: 12, borderWidth: 1, borderColor: C.line, elevation: 6 },
   trophyCircle: { width: 68, height: 68, borderRadius: 34, backgroundColor: C.rewardSoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.rewardBorder, marginBottom: 2 },
-  title: { color: C.ink, fontSize: 22, fontWeight: "800", textAlign: "center" },
+  title: { color: C.ink, fontFamily: fonts.display, fontSize: 22, textAlign: "center" },
   sub: { color: C.muted, fontSize: 13.5, textAlign: "center", lineHeight: 18, maxWidth: 280 },
   statsRow: { flexDirection: "row", justifyContent: "space-around", alignItems: "center", backgroundColor: C.canvas, width: "100%", borderRadius: radius.lg, padding: 14, borderWidth: 1, borderColor: C.line, marginTop: 4 },
   statBox: { alignItems: "center" },

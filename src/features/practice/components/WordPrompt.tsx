@@ -159,7 +159,7 @@ const S = StyleSheet.create({
   hintTxtAct: { color: C.rewardText },
   cntRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, marginTop: 4 },
   titleWrap: { flex: 1 },
-  title: { color: C.ink, fontFamily: fonts.bodyExtraBold, letterSpacing: -0.5 },
+  title: { color: C.ink, fontFamily: fonts.display, letterSpacing: -0.5 },
   pho: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 1 },
   audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.primaryBorder },
   audioBtnAct: { backgroundColor: C.primary, borderColor: C.primary },

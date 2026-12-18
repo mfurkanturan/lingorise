@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C, radius } from "../theme/colors";
+import { fonts } from "../theme/typography";
 
 export const S = StyleSheet.create({
   safe: {
@@ -60,8 +61,8 @@ export const S = StyleSheet.create({
   },
   title: {
     color: C.ink,
+    fontFamily: fonts.display,
     fontSize: 27,
-    fontWeight: "700",
     lineHeight: 33,
     letterSpacing: -0.3,
   },

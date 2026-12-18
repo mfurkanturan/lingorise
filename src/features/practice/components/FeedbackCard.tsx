@@ -4,6 +4,7 @@ import { PrimaryButton } from "../../../components/PrimaryButton";
 import { MeaningMatchQuestion } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
 import { C, radius, spacing } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 import { formatTemplate } from "../../../utils/formatters";
 import { ReactNode } from "react";
 
@@ -95,7 +96,7 @@ const S = StyleSheet.create({
   iconCor: { backgroundColor: C.successSoft },
   iconWro: { backgroundColor: C.attentionSoft },
   copy: { flex: 1, gap: 2 },
-  title: { fontSize: 16, fontWeight: "800", lineHeight: 20 },
+  title: { fontFamily: fonts.display, fontSize: 17, lineHeight: 22 },
   titleCor: { color: C.successText },
   titleWro: { color: C.attentionText },
   sub: { color: C.ink, fontSize: 13, fontWeight: "700", lineHeight: 18 },

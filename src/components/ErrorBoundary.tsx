@@ -4,9 +4,11 @@ import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "./PrimaryButton";
 import { C, spacing } from "../theme/colors";
+import { Copy } from "../i18n/en";
 
 interface Props {
   children: ReactNode;
+  copy: Copy["system"];
   onRestart?: () => void;
 }
 
@@ -58,13 +60,11 @@ export class ErrorBoundary extends Component<Props, State> {
             <View style={S.iconCircle}>
               <Ionicons name="leaf-outline" size={36} color={C.primary} />
             </View>
-            <Text style={S.title}>Bir şeyler beklenmedik şekilde gelişti</Text>
-            <Text style={S.subtitle}>
-              Bahçen güvende. Uygulamayı yeniden başlatarak kaldığın yerden devam edebilirsin.
-            </Text>
+            <Text style={S.title}>{this.props.copy.errorBoundaryTitle}</Text>
+            <Text style={S.subtitle}>{this.props.copy.errorBoundarySubtitle}</Text>
             <View style={S.buttonWrapper}>
               <PrimaryButton
-                label="Uygulamayı Yeniden Başlat"
+                label={this.props.copy.errorBoundaryRestart}
                 onPress={this.handleRestart}
               />
             </View>

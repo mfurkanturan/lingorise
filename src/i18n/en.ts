@@ -17,7 +17,7 @@ export const en = {
   lessons: lessonsEn,
   system: {
     errorBoundaryTitle: "Something unexpected happened",
-    errorBoundarySubtitle: "Your garden is safe. You can restart to continue.",
+    errorBoundarySubtitle: "Your garden is safe. Restart the app to pick up where you left off.",
     errorBoundaryRestart: "Restart Application",
     loadingText: "Preparing your garden...",
     updateTitle: "An update is available",

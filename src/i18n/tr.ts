@@ -16,7 +16,7 @@ export const tr = {
   lessons: lessonsTr,
   system: {
     errorBoundaryTitle: "Bir şeyler beklenmedik şekilde gelişti",
-    errorBoundarySubtitle: "Bahçen güvende. Yeniden başlatarak devam edebilirsin.",
+    errorBoundarySubtitle: "Bahçen güvende. Uygulamayı yeniden başlatarak kaldığın yerden devam edebilirsin.",
     errorBoundaryRestart: "Uygulamayı Yeniden Başlat",
     loadingText: "Bahçen hazırlanıyor...",
     updateTitle: "Yeni güncelleme var",

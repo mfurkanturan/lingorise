@@ -9,13 +9,15 @@ import { createProfileGate } from "./progressProfiles";
  * profile's write queue when profiles are managed, otherwise straight to local
  * storage. A signed-in account's copy is then uploaded in the background.
  */
-export function createProgressPersistence(
-  deps: ApplicationDependencies,
-  profiles: ReturnType<typeof createProfileGate>,
-  notices: ReturnType<typeof createProgressNotices>,
-  cloud: ReturnType<typeof createCloudSync>,
-  state: { get(): UserData; set(next: UserData): void },
-) {
+interface ProgressPersistenceParts {
+  profiles: ReturnType<typeof createProfileGate>;
+  notices: ReturnType<typeof createProgressNotices>;
+  cloud: ReturnType<typeof createCloudSync>;
+  state: { get(): UserData; set(next: UserData): void };
+}
+
+export function createProgressPersistence(deps: ApplicationDependencies, parts: ProgressPersistenceParts) {
+  const { profiles, notices, cloud, state } = parts;
   return (updater: (previous: UserData) => UserData) => {
     if (!profiles.canWrite()) return;
     const next = updater(state.get());

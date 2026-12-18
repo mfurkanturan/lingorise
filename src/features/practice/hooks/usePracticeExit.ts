@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BackHandler, Platform } from "react-native";
 import { useApplication } from "../../../context/ApplicationContext";
 import { Copy } from "../../../i18n/en";
@@ -35,13 +35,16 @@ export function usePracticeExit({ copy, completed, answeredCount, totalQuestions
   };
   const cancelExit = () => setDialogVisible(false);
 
+  // Subscribe once; the handler always calls the latest requestExit.
+  const latestRequestExit = useRef(requestExit);
+  useEffect(() => { latestRequestExit.current = requestExit; });
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      requestExit();
+      latestRequestExit.current();
       return true;
     });
     return () => subscription.remove();
-  }, [requestExit]);
+  }, []);
 
   return { dialogVisible, title, message, requestExit, confirmExit, cancelExit };
 }

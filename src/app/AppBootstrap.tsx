@@ -43,7 +43,7 @@ function ApplicationRoot() {
   const lastPracticeDate = latestPracticeDate(userProgress.userData);
   useEffect(() => {
     if (profileSwitch.stage !== "ready") return;
-    if (userProgress.userData.notificationsEnabled) {
+    if (notificationsEnabled) {
       void application.reminders.scheduleDailyReminder(locale, false, reminderHour, lastPracticeDate);
     } else {
       void application.reminders.cancelDailyReminder();
@@ -65,7 +65,7 @@ function ApplicationRoot() {
     setCatalogueReady(false);
     application.loadCatalogue(userProgress.userData.level)
       .finally(() => setCatalogueReady(true));
-  }, [userProgress.isHydrated, userProgress.userData.level]);
+  }, [application, userProgress.isHydrated, userProgress.userData.level]);
 
   useEffect(() => {
     const applyUrl = (url: string | null | undefined) => {

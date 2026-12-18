@@ -17,13 +17,18 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
   const application = useApplication();
   const { CONTENT_VERSION } = application.catalogue;
   const { now } = application.clock;
-  const createSessionId = () => `session-${now()}-${application.random.next().toString(36).slice(2, 10)}`;
+  const { random } = application;
+  const createSessionId = useCallback(
+    () => `session-${now()}-${random.next().toString(36).slice(2, 10)}`,
+    [now, random],
+  );
 
   const { restored, questions: restoredQuestions, hasRestorableSession } = restoreSession(userData, application.catalogue);
   const [screen, setScreen] = useState<ScreenType>(hasRestorableSession ? "practice" : userData.onboardingCompleted ? "home" : "onboarding");
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
-  const [sessionId, setSessionId] = useState(restored?.sessionId || createSessionId());
+  const [sessionId, setSessionId] = useState(() => restored?.sessionId || createSessionId());
+  const [startedAt, setStartedAt] = useState(() => restored?.startedAt || now());
   const [sessionQuestions, setSessionQuestions] = useState<MeaningMatchQuestion[]>(restoredQuestions);
   const [currentIndex, setCurrentIndex] = useState(Math.min(restored?.currentIndex || 0, Math.max(0, restoredQuestions.length - 1)));
   const [sessionAnswers, setSessionAnswers] = useState<SessionAnswerRecord[]>(restored?.answers || []);
@@ -40,9 +45,10 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     }
     setActiveSession(buildActiveSession({
       sessionId, catalogVersion: CONTENT_VERSION, questions: sessionQuestions, currentIndex, answers: sessionAnswers,
-      sessionMode, startedAt: restored?.startedAt || now(), pickedAnswer: picked, submitted, writingOffer,
+      sessionMode, startedAt, pickedAnswer: picked, submitted, writingOffer,
     }));
-  }, [screen, isSessionCompleted, sessionQuestions, currentIndex, sessionAnswers, sessionMode, sessionId, picked, submitted, writingOffer, setActiveSession]);
+  }, [screen, isSessionCompleted, sessionQuestions, currentIndex, sessionAnswers, sessionMode, sessionId, startedAt,
+    picked, submitted, writingOffer, setActiveSession, CONTENT_VERSION]);
 
   const resetQuestionState = useCallback(() => {
     setPicked(null);
@@ -54,6 +60,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
       if (qList.length === 0) return false;
       setSessionQuestions(qList);
       setSessionId(createSessionId());
+      setStartedAt(now());
       setCurrentIndex(0);
       setSessionAnswers([]);
       setWritingOffer(undefined);
@@ -63,7 +70,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
       setScreen("practice");
       return true;
     },
-    [resetQuestionState]
+    [resetQuestionState, createSessionId, now]
   );
 
   /** Returns false (and starts nothing) when there is no session to build — the caller must not treat that as success (CORE-004). */
@@ -101,7 +108,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
       setIsSessionCompleted(true);
       resetQuestionState();
     }
-  }, [currentIndex, sessionQuestions.length, sessionAnswers, sessionMode, resetQuestionState]);
+  }, [application, currentIndex, sessionQuestions.length, sessionAnswers, sessionMode, resetQuestionState]);
 
   const goToHome = useCallback(() => {
     setScreen("home");

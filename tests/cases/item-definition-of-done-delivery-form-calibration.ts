@@ -1,16 +1,21 @@
+import {
+  auditCatalogueQuality,
+  auditEditorialQuestions,
+  auditIpaProvenance,
+  auditItemDetailed,
+  CALIBRATION_FIXTURES,
+  formatItemDeliveryForm,
+  MANDATORY_AUDIT_FIELDS,
+  validateItemDefinitionOfDone,
+} from "../../src/content/editorialQuality";
+import { MeaningMatchQuestion } from "../../src/domain/models/content";
+import { CALIBRATION_FIXTURES_40 } from "../fixtures/editorialAuditCalibration";
 import { allQuestions } from "../support/bundledCatalogue";
 import { assert } from "../support/assertions";
 
 // 62. Item Definition of Done, 23-Field Delivery Form & Quality Calibration (Sprint Plan S2):
 console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint Plan S2):");
 {
-  const {
-    validateItemDefinitionOfDone,
-    formatItemDeliveryForm,
-    CALIBRATION_FIXTURES,
-    auditEditorialQuestions,
-  } = require("../../src/content/editorialQuality");
-
   // A. Item Definition of Done
   const incompleteItem = {
     ...allQuestions[0],
@@ -20,12 +25,12 @@ console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint 
   };
   const dodFail = validateItemDefinitionOfDone(incompleteItem);
   assert(!dodFail.passed, "Incomplete item fails Item Definition of Done");
-  assert(dodFail.failures.some((f: string) => f.includes("collocation does not appear")), "DoD catches collocation mismatch");
-  assert(dodFail.failures.some((f: string) => f.includes("productionPrompt does not enforce")), "DoD catches target-lacking production prompt");
-  assert(dodFail.failures.some((f: string) => f.includes("missing human reviewer approvals")), "DoD catches missing 4-role approvals");
+  assert(dodFail.failures.some((f) => f.includes("collocation does not appear")), "DoD catches collocation mismatch");
+  assert(dodFail.failures.some((f) => f.includes("productionPrompt does not enforce")), "DoD catches target-lacking production prompt");
+  assert(dodFail.failures.some((f) => f.includes("missing human reviewer approvals")), "DoD catches missing 4-role approvals");
 
   // Valid complete item
-  const validCompleteItem = {
+  const validCompleteItem: MeaningMatchQuestion = {
     id: "dod-valid-item-01",
     mode: "MEANING_MATCH",
     level: "A1",
@@ -66,7 +71,7 @@ console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint 
     reviewer: "ed_final",
     reviewedAt: "2026-09-12T10:00:00Z",
   };
-  const dodPass = validateItemDefinitionOfDone(validCompleteItem as any);
+  const dodPass = validateItemDefinitionOfDone(validCompleteItem);
   assert(dodPass.passed, "Fully compliant item passes Item Definition of Done");
 
   // B. 23-Field Delivery Form
@@ -84,34 +89,26 @@ console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint 
   // C. Quality Audit Calibration Fixtures
   // Positives must pass with 0 errors
   for (const posItem of CALIBRATION_FIXTURES.positives) {
-    const auditRes = auditEditorialQuestions([posItem as any]);
+    const auditRes = auditEditorialQuestions([posItem]);
     assert(auditRes.errors.length === 0, `Positive calibration item ${posItem.id} passes automated audit without errors`);
   }
 
   // Negatives must be caught by automated audit with expected reason
   for (const negItem of CALIBRATION_FIXTURES.negatives) {
-    const auditRes = auditEditorialQuestions([negItem as any]);
+    const auditRes = auditEditorialQuestions([negItem]);
     assert(auditRes.errors.length > 0, `Negative calibration item ${negItem.id} is caught by automated audit`);
     assert(
-      auditRes.errors.some((err: string) => err.includes(negItem.expectedError)),
+      auditRes.errors.some((err) => err.includes(negItem.expectedError)),
       `Negative calibration item ${negItem.id} triggers expected error '${negItem.expectedError}'`
     );
   }
 
   // D. Canonical 23-Field Automated Audit & Priority Classification (Sprint Plan S2)
-  const {
-    auditItemDetailed,
-    auditIpaProvenance,
-    auditCatalogueQuality,
-    MANDATORY_AUDIT_FIELDS,
-  } = require("../../src/content/editorialQuality");
-  const { CALIBRATION_FIXTURES_40 } = require("../fixtures/editorialAuditCalibration");
-
   // 1. Mandatory field count and coverage test
   assert(MANDATORY_AUDIT_FIELDS.length === 23, "Audit system checks exactly 23 required fields");
-  const sampleAudit = auditItemDetailed(validCompleteItem as any);
+  const sampleAudit = auditItemDetailed(validCompleteItem);
   assert(
-    MANDATORY_AUDIT_FIELDS.every((field: string) => field in sampleAudit.fieldResults),
+    MANDATORY_AUDIT_FIELDS.every((field) => field in sampleAudit.fieldResults),
     "Audit result produces fieldResults for all 23 fields"
   );
   assert(
@@ -121,124 +118,124 @@ console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint 
 
   // 2. Eksik zorunlu alan testi (Missing mandatory field test)
   const missingFieldItem = { ...validCompleteItem, word: "" };
-  const missingFieldRes = auditItemDetailed(missingFieldItem as any);
-  assert(missingFieldRes.errors.some((e: any) => e.priority === "P0" && e.field === "word"), "Eksik zorunlu alan testi (word) P0 olarak yakalanır");
+  const missingFieldRes = auditItemDetailed(missingFieldItem);
+  assert(missingFieldRes.errors.some((e) => e.priority === "P0" && e.field === "word"), "Eksik zorunlu alan testi (word) P0 olarak yakalanır");
   assert(missingFieldRes.fieldResults.word === "blocked", "Eksik alan fieldResult = blocked üretir");
 
   // 3. Yanlış CEFR testi (Wrong CEFR test)
-  const wrongCefrItem = { ...validCompleteItem, level: "A1", cefr: "C2" };
-  const wrongCefrRes = auditItemDetailed(wrongCefrItem as any);
-  assert(wrongCefrRes.errors.some((e: any) => e.priority === "P0" && e.field === "cefr"), "Yanlış CEFR testi P0 olarak yakalanır");
+  const wrongCefrItem: MeaningMatchQuestion = { ...validCompleteItem, level: "A1", cefr: "C2" };
+  const wrongCefrRes = auditItemDetailed(wrongCefrItem);
+  assert(wrongCefrRes.errors.some((e) => e.priority === "P0" && e.field === "cefr"), "Yanlış CEFR testi P0 olarak yakalanır");
   assert(wrongCefrRes.fieldResults.cefr === "blocked", "CEFR uyuşmazlığı blocked üretir");
 
   // 4. Eksik senseId testi (Missing senseId test)
   const missingSenseItem = { ...validCompleteItem, senseId: "" };
-  const missingSenseRes = auditItemDetailed(missingSenseItem as any);
-  assert(missingSenseRes.errors.some((e: any) => e.priority === "P0" && e.field === "senseId"), "Eksik senseId testi P0 olarak yakalanır");
+  const missingSenseRes = auditItemDetailed(missingSenseItem);
+  assert(missingSenseRes.errors.some((e) => e.priority === "P0" && e.field === "senseId"), "Eksik senseId testi P0 olarak yakalanır");
   assert(missingSenseRes.fieldResults.senseId === "blocked", "Eksik senseId blocked üretir");
 
   // 5. Eksik POS testi (Missing POS test)
   const missingPosItem = { ...validCompleteItem, partOfSpeech: undefined };
-  const missingPosRes = auditItemDetailed(missingPosItem as any);
-  assert(missingPosRes.errors.some((e: any) => e.priority === "P0" && e.field === "partOfSpeech"), "Eksik POS testi P0 olarak yakalanır");
+  const missingPosRes = auditItemDetailed(missingPosItem);
+  assert(missingPosRes.errors.some((e) => e.priority === "P0" && e.field === "partOfSpeech"), "Eksik POS testi P0 olarak yakalanır");
   assert(missingPosRes.fieldResults.partOfSpeech === "blocked", "Eksik POS blocked üretir");
 
   // 6. Eksik source testi (Missing source test)
   const missingSourceItem = { ...validCompleteItem, source: "" };
-  const missingSourceRes = auditItemDetailed(missingSourceItem as any);
-  assert(missingSourceRes.errors.some((e: any) => e.priority === "P0" && e.field === "source"), "Eksik source testi P0 olarak yakalanır");
+  const missingSourceRes = auditItemDetailed(missingSourceItem);
+  assert(missingSourceRes.errors.some((e) => e.priority === "P0" && e.field === "source"), "Eksik source testi P0 olarak yakalanır");
   assert(missingSourceRes.fieldResults.source === "blocked", "Eksik source blocked üretir");
 
   // 7. Hedef kelime örnekte yok testi (Target missing in example test)
   const missingTargetItem = { ...validCompleteItem, word: "banana", exampleSentence: "I ate an orange." };
-  const missingTargetRes = auditItemDetailed(missingTargetItem as any);
-  assert(missingTargetRes.errors.some((e: any) => e.priority === "P0" && e.field === "exampleSentence"), "Hedef kelime örnekte yok testi P0 olarak yakalanır");
+  const missingTargetRes = auditItemDetailed(missingTargetItem);
+  assert(missingTargetRes.errors.some((e) => e.priority === "P0" && e.field === "exampleSentence"), "Hedef kelime örnekte yok testi P0 olarak yakalanır");
   assert(missingTargetRes.fieldResults.exampleSentence === "blocked", "Hedef kelime eksikliği blocked üretir");
 
   // 8. Yanlış Türkçe sense testi (Wrong Turkish sense test)
   const wrongSenseItem = { ...validCompleteItem, exampleTranslation: "Bu sözcük elma bağlamında kullanılır." };
-  const wrongSenseRes = auditItemDetailed(wrongSenseItem as any);
-  assert(wrongSenseRes.errors.some((e: any) => e.priority === "P0" && e.field === "exampleTranslation"), "Yanlış Türkçe sense / generic translation testi P0 olarak yakalanır");
+  const wrongSenseRes = auditItemDetailed(wrongSenseItem);
+  assert(wrongSenseRes.errors.some((e) => e.priority === "P0" && e.field === "exampleTranslation"), "Yanlış Türkçe sense / generic translation testi P0 olarak yakalanır");
   assert(wrongSenseRes.fieldResults.exampleTranslation === "blocked", "Yapay çeviri blocked üretir");
 
   // 9. Template example ve translation testi (Template example/translation test)
-  const templateQuestions = [
+  const templateQuestions: MeaningMatchQuestion[] = [
     { ...validCompleteItem, id: "t1", word: "expand", exampleSentence: "The team will expand during project alpha." },
     { ...validCompleteItem, id: "t2", word: "grow", exampleSentence: "The team will grow during project beta." },
     { ...validCompleteItem, id: "t3", word: "build", exampleSentence: "The team will build during project gamma." },
   ];
-  const templateAudit = auditCatalogueQuality(templateQuestions as any);
+  const templateAudit = auditCatalogueQuality(templateQuestions);
   assert(templateAudit.templateExampleCount >= 3, "Template example testi 3 veya daha fazla tekrarlanan şablonu yakalar");
 
   // 10. Yanlış collocation testi (Wrong collocation test)
   const badCollocItem = { ...validCompleteItem, collocation: "fresh water and" };
-  const badCollocRes = auditItemDetailed(badCollocItem as any);
-  assert(badCollocRes.errors.some((e: any) => e.priority === "P1" && e.field === "collocation"), "Yanlış collocation testi P1 olarak yakalanır (bağlaçla biten)");
+  const badCollocRes = auditItemDetailed(badCollocItem);
+  assert(badCollocRes.errors.some((e) => e.priority === "P1" && e.field === "collocation"), "Yanlış collocation testi P1 olarak yakalanır (bağlaçla biten)");
   assert(badCollocRes.fieldResults.collocation === "revision_required", "Kusurlu collocation revision_required üretir");
 
   // 11. Tekrarlanan distractor testi (Repeated distractor pair test)
-  const repeatedDistractorRes = auditItemDetailed(validCompleteItem as any, {
+  const repeatedDistractorRes = auditItemDetailed(validCompleteItem, {
     overusedDistractorPairs: new Set([["armut", "portakal"].sort().join("|")]),
   });
-  assert(repeatedDistractorRes.errors.some((e: any) => e.priority === "P1" && e.field === "wrongOptions"), "Tekrarlanan distractor testi P1 olarak yakalanır");
+  assert(repeatedDistractorRes.errors.some((e) => e.priority === "P1" && e.field === "wrongOptions"), "Tekrarlanan distractor testi P1 olarak yakalanır");
 
   // 12. Bozuk production prompt testi (Broken production prompt test)
   const brokenPromptItem = { ...validCompleteItem, productionPrompt: "Explain how to the apple in modern gardens." };
-  const brokenPromptRes = auditItemDetailed(brokenPromptItem as any);
-  assert(brokenPromptRes.errors.some((e: any) => e.priority === "P1" && e.field === "productionPrompt"), "Bozuk production prompt testi P1 olarak yakalanır");
+  const brokenPromptRes = auditItemDetailed(brokenPromptItem);
+  assert(brokenPromptRes.errors.some((e) => e.priority === "P1" && e.field === "productionPrompt"), "Bozuk production prompt testi P1 olarak yakalanır");
 
   // 13. Hedefi zorunlu kılmayan production testi (Target not enforced in prompt test)
   const unenforcedPromptItem = { ...validCompleteItem, productionPrompt: "Write about your favorite fruit." };
-  const unenforcedPromptRes = auditItemDetailed(unenforcedPromptItem as any);
-  assert(unenforcedPromptRes.errors.some((e: any) => e.priority === "P1" && e.field === "productionPrompt"), "Hedefi zorunlu kılmayan production testi P1 olarak yakalanır");
+  const unenforcedPromptRes = auditItemDetailed(unenforcedPromptItem);
+  assert(unenforcedPromptRes.errors.some((e) => e.priority === "P1" && e.field === "productionPrompt"), "Hedefi zorunlu kılmayan production testi P1 olarak yakalanır");
 
   // 14. B2 gerekçe/register testi (B2 rationale/register test)
-  const b2LackingItem = {
+  const b2LackingItem: MeaningMatchQuestion = {
     ...validCompleteItem,
     level: "B2",
     cefr: "B2",
     word: "deficit",
     productionPrompt: "Write a short sentence with deficit.",
   };
-  const b2LackingRes = auditItemDetailed(b2LackingItem as any);
-  assert(b2LackingRes.errors.some((e: any) => e.priority === "P1" && e.field === "productionPrompt"), "B2 gerekçe/register testi P1 olarak yakalanır");
+  const b2LackingRes = auditItemDetailed(b2LackingItem);
+  assert(b2LackingRes.errors.some((e) => e.priority === "P1" && e.field === "productionPrompt"), "B2 gerekçe/register testi P1 olarak yakalanır");
 
   // 15. C1 evidence/synthesis testi (C1 evidence/synthesis test)
-  const c1LackingItem = {
+  const c1LackingItem: MeaningMatchQuestion = {
     ...validCompleteItem,
     level: "C1",
     cefr: "C1",
     word: "substantiate",
     productionPrompt: "Tell a simple story using substantiate.",
   };
-  const c1LackingRes = auditItemDetailed(c1LackingItem as any);
-  assert(c1LackingRes.errors.some((e: any) => e.priority === "P1" && e.field === "productionPrompt"), "C1 evidence/synthesis testi P1 olarak yakalanır");
+  const c1LackingRes = auditItemDetailed(c1LackingItem);
+  assert(c1LackingRes.errors.some((e) => e.priority === "P1" && e.field === "productionPrompt"), "C1 evidence/synthesis testi P1 olarak yakalanır");
 
   // 16. C2 specialist-context testi (C2 specialist-context test)
-  const c2LackingItem = {
+  const c2LackingItem: MeaningMatchQuestion = {
     ...validCompleteItem,
     level: "C2",
     cefr: "C2",
     word: "ephemeral",
     productionPrompt: "Use ephemeral in an easy daily talk.",
   };
-  const c2LackingRes = auditItemDetailed(c2LackingItem as any);
-  assert(c2LackingRes.errors.some((e: any) => e.priority === "P1" && e.field === "productionPrompt"), "C2 specialist-context testi P1 olarak yakalanır");
+  const c2LackingRes = auditItemDetailed(c2LackingItem);
+  assert(c2LackingRes.errors.some((e) => e.priority === "P1" && e.field === "productionPrompt"), "C2 specialist-context testi P1 olarak yakalanır");
 
   // 17. IPA provenance testi (IPA provenance test)
-  const verifiedIpa = auditIpaProvenance(validCompleteItem as any);
+  const verifiedIpa = auditIpaProvenance(validCompleteItem);
   assert(verifiedIpa.verificationStatus === "verified", "Güvenilir sözlük kaynaklı IPA verified raporlanır");
-  const unverifiedIpa = auditIpaProvenance({ ...validCompleteItem, source: "synthetic submission" } as any);
+  const unverifiedIpa = auditIpaProvenance({ ...validCompleteItem, source: "synthetic submission" });
   assert(unverifiedIpa.verificationStatus === "pending", "Kaynaksız veya yapay IPA pending raporlanır");
 
   // 18. Review kanıtı olmayan approved item testi (Approved item without review evidence test)
-  const unverifiedApprovedItem = {
+  const unverifiedApprovedItem: MeaningMatchQuestion = {
     ...validCompleteItem,
     editorialStatus: "approved",
     editorialReview: undefined,
   };
-  const unverifiedApprovedRes = auditItemDetailed(unverifiedApprovedItem as any);
-  assert(unverifiedApprovedRes.errors.some((e: any) => e.priority === "P0" && e.field === "editorialStatus"), "Review kanıtı olmayan approved item testi P0 olarak yakalanır");
+  const unverifiedApprovedRes = auditItemDetailed(unverifiedApprovedItem);
+  assert(unverifiedApprovedRes.errors.some((e) => e.priority === "P0" && e.field === "editorialStatus"), "Review kanıtı olmayan approved item testi P0 olarak yakalanır");
 
   // 19. Calibration Fixture Testi (40 fixture: 0 FP, 0 FN, 100% P0, 100% P1)
   assert(CALIBRATION_FIXTURES_40.length >= 40, `Calibration seti en az 40 fixture içerir (gerçek: ${CALIBRATION_FIXTURES_40.length})`);
@@ -251,8 +248,8 @@ console.log("\n62. Item Definition of Done, Delivery Form & Calibration (Sprint 
 
   for (const fixture of CALIBRATION_FIXTURES_40) {
     const res = auditItemDetailed(fixture.question);
-    const hasP0 = res.errors.some((e: any) => e.priority === "P0");
-    const hasP1 = res.errors.some((e: any) => e.priority === "P1");
+    const hasP0 = res.errors.some((e) => e.priority === "P0");
+    const hasP1 = res.errors.some((e) => e.priority === "P1");
     const hasAnyError = res.errors.length > 0;
     const hasWarning = res.warnings.length > 0;
 

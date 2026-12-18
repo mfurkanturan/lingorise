@@ -336,10 +336,6 @@
     "src/state/useAppSession.ts": {
       "max-len:2": 3,
       "max-lines-per-function:2": 1
-    },
-    "tests/cases/item-definition-of-done-delivery-form-calibration.ts": {
-      "@typescript-eslint/no-explicit-any:2": 39,
-      "@typescript-eslint/no-require-imports:2": 3
     }
   }
 }

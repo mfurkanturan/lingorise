@@ -9,7 +9,12 @@ export function latestPracticeDate(profile: Pick<UserData, "practiceHistory" | "
 
 export const DAILY_REMINDER_PREFIX = "lingterra-daily-reminder-";
 
-export function isOwnedDailyReminder(item: { identifier: string; content: { title?: string | null; body?: string | null } }): boolean {
+interface ScheduledReminder {
+  identifier: string;
+  content: { title?: string | null; body?: string | null };
+}
+
+export function isOwnedDailyReminder(item: ScheduledReminder): boolean {
   return item.identifier.startsWith(DAILY_REMINDER_PREFIX) ||
     (item.content.title === "Bahçen seni bekliyor 🌱" && item.content.body === "Bugünkü kısa pratiğinle serini koru.");
 }

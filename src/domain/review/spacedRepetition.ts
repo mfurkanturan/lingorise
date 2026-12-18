@@ -22,7 +22,10 @@ const MAX_INTERVAL_DAYS = 365;
 const JITTER_RATIO = 0.05; // ±%5
 const JITTER_MIN_DAYS = 4; // bundan kısa aralıklar sallanmaz (1 ve 3 günlük sabit adımlar dokunulmaz kalır)
 
-/** Aynı gün zamanlanan çok sayıda kelimenin aynı günde tekrar birikmesini önler. Test edilebilirlik için random enjekte edilebilir. */
+/**
+ * Keeps many words scheduled on the same day from all coming due again on
+ * the same later day. The random source is injectable for tests.
+ */
 export function applyIntervalJitter(days: number, random: () => number = Math.random): number {
   if (days < JITTER_MIN_DAYS) return days;
   const range = Math.max(1, Math.round(days * JITTER_RATIO));

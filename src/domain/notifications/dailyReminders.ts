@@ -45,13 +45,32 @@ export function dailyReminderMessages(locale: Locale) {
   return messages[locale].map((message, index) => ({ ...message, weekday: index + 1, identifier: `${DAILY_REMINDER_PREFIX}${index + 1}` }));
 }
 
-export function upcomingReminders(locale: Locale, now: Date, hour: number, lastPracticeDate?: string) {
+/** How many weeks ahead a skipped weekday is covered by one-shot reminders. */
+export const SKIPPED_WEEKDAY_WEEKS = 12;
+
+/** The app's day for an instant: its UTC calendar date, the same definition as clock.todayISO(). */
+export function reminderDayKey(date: Date): string {
+  return date.toISOString().slice(0, 10);
+}
+
+function localReminderTime(now: Date, dayOffset: number, hour: number): Date {
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour);
+}
+
+/**
+ * Weekly repeating reminders keep firing even if the app is never opened again.
+ * Only the next reminder can fall on the day already practised; its weekday then
+ * repeats through one-shot reminders from the following week until the next reschedule.
+ */
+export function dailyReminderPlan(locale: Locale, now: Date, hour: number, lastPracticeDate?: string) {
   const messages = dailyReminderMessages(locale);
-  const result = [];
-  for (let offset = 0; offset < 42; offset++) {
-    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour);
-    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
-    if (date > now && key !== lastPracticeDate) result.push({ date, key, message: messages[date.getDay()] });
-  }
-  return result;
+  const today = localReminderTime(now, 0, hour);
+  const next = today > now ? today : localReminderTime(now, 1, hour);
+  if (reminderDayKey(next) !== lastPracticeDate) return { weekly: messages, oneShots: [] };
+  const skipped = messages[next.getDay()];
+  const oneShots = Array.from({ length: SKIPPED_WEEKDAY_WEEKS }, (_, index) => {
+    const date = localReminderTime(next, 7 * (index + 1), hour);
+    return { date, key: reminderDayKey(date), message: skipped };
+  });
+  return { weekly: messages.filter(message => message !== skipped), oneShots };
 }

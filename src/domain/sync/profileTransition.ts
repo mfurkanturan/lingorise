@@ -17,7 +17,8 @@ export function hasLearningProgress(data: UserData): boolean {
   return Boolean(Object.keys(data.everydayProgress ?? {}).length || data.xp > 0 || data.solvedQuestionIds.length ||
     data.rewardedQuestionIds.length || data.favoriteWordIds.length || data.unlockedBadges.length ||
     data.passedLevelExams.length || Object.keys(data.learningProgress).length ||
-    Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length);
+    Object.keys(data.topicAssessments).length || data.practiceHistory.length || data.productionAttempts.length ||
+    data.lastSkillPracticeDate);
 }
 
 /** How the account session is being opened. */
@@ -27,7 +28,7 @@ export interface GuestMergeSession {
 }
 
 const GUEST_MERGE_FIELDS: Array<keyof UserData> = [
-  "everydayProgress", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds",
+  "everydayProgress", "lastSkillPracticeDate", "xp", "streak", "solvedQuestionIds", "rewardedQuestionIds", "favoriteWordIds",
   "unlockedBadges", "learningProgress", "topicAssessments", "passedLevelExams", "practiceHistory",
   "questHistory", "productionAttempts", "dailyQuests",
 ];

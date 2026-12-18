@@ -7,10 +7,10 @@ Bu belge kuralların tek kaynağıdır. Kuralların çoğunu makine zorlar; maki
 | An | Ne çalışır | Süre |
 |---|---|---|
 | Claude bir dosya yazınca | `.claude/hooks/lint-edited-file.mjs`: yalnız o dosyanın lint'i, baseline'a göre | birkaç sn |
-| `git commit` öncesi | `.githooks/pre-commit`: dal kontrolü, repo hijyeni, typecheck, mimari, lint (paralel) | ~30 sn |
+| `git commit` öncesi | `.githooks/pre-commit`: dal kontrolü, repo hijyeni, stage'lenmemiş kod yok, typecheck, mimari, lint (paralel) | ~30 sn |
 | Commit mesajı | `.githooks/commit-msg`: Conventional Commit biçimi, commit boyutu | anlık |
 | `git push` öncesi | `.githooks/pre-push`: tüm testler + coverage tabanı | ~1 dk |
-| PR | `.github/workflows/ci.yml`: hepsi + PR boyutu, her commit mesajı, Android build, E2E | CI |
+| PR | `.github/workflows/ci.yml`: hepsi + Android build, E2E; `.github/workflows/pr-rules.yml`: PR boyutu ve her commit mesajı (açıklama düzenlenince de çalışır) | CI |
 
 Hook'lar `npm install` / `npm ci` sırasında `prepare` script'iyle etkinleşir (`git config core.hooksPath .githooks`).
 Hook'ları atlamak (`--no-verify`) yasaktır; Claude için ayrıca izin listesinde engellidir.

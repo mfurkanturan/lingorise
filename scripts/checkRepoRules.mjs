@@ -63,7 +63,9 @@ function changedLines(args) {
 function size(target, bodyFile) {
   const staged = target === "--staged";
   const lines = changedLines(staged ? ["--cached"] : [target]);
-  const body = bodyFile && fs.existsSync(bodyFile) ? fs.readFileSync(bodyFile, "utf8") : "";
+  // HTML comments are the template's guidance, not the author's justification.
+  const raw = bodyFile && fs.existsSync(bodyFile) ? fs.readFileSync(bodyFile, "utf8") : "";
+  const body = raw.replace(/<!--[\s\S]*?-->/g, "");
   const excused = /^Size-Exception: \S/m.test(body);
   const [warnAt, failAt] = staged ? [400, 800] : [400, 400];
   const label = staged ? "This commit" : "This pull request";

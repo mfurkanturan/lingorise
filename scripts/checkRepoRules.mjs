@@ -11,7 +11,7 @@ import fs from "node:fs";
 // commit message or pull request body (pass the body file with --body <file>).
 
 const ROOT_ALLOWLIST = new Set([
-  ".audit", ".claude", ".easignore", ".env.example", ".firebaserc", ".githooks", ".github", ".gitignore", ".maestro", ".serena", ".store",
+  ".audit", ".claude", ".easignore", ".env.example", ".firebaserc", ".gitattributes", ".githooks", ".github", ".gitignore", ".maestro", ".serena", ".store",
   "App.tsx", "CLAUDE.md", "INSTALL.md", "README.md", "android", "app.json", "assets", "docs", "eas.json",
   "eslint.config.mjs", "firebase.json", "firestore.indexes.json", "firestore.rules", "package-lock.json",
   "package.json", "public", "scripts", "skills-lock.json", "src", "tests", "tsconfig.json",

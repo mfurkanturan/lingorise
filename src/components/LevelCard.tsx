@@ -11,8 +11,13 @@ export function LevelCard({ level, selected, onPress }: { level: Level; selected
       accessibilityLabel={`${level.code}, ${level.title}, ${level.hint}`}
       accessibilityState={{ selected }}
     >
-      <View style={[styles.badge, selected && styles.badgeSelected]}><Text style={styles.code}>{level.code}</Text></View>
-      <View style={styles.copy}><Text style={styles.title}>{level.title}</Text><Text style={styles.hint}>{level.hint}</Text></View>
+      <View style={[styles.badge, selected && styles.badgeSelected]}>
+        <Text style={styles.code}>{level.code}</Text>
+      </View>
+      <View style={styles.copy}>
+        <Text style={styles.title}>{level.title}</Text>
+        <Text style={styles.hint}>{level.hint}</Text>
+      </View>
       <Ionicons name="chevron-forward" size={20} color="#A9A39A" importantForAccessibility="no" />
     </Pressable>
   );

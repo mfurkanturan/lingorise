@@ -81,20 +81,6 @@
     "src/application/synchronization.ts": {
       "max-len:2": 1
     },
-    "src/components/AnswerOption.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/components/AppDialog.tsx": {
-      "complexity:2": 1,
-      "max-len:2": 1
-    },
-    "src/components/AppHeader.tsx": {
-      "max-len:2": 2
-    },
-    "src/components/LevelCard.tsx": {
-      "max-len:2": 2
-    },
     "src/domain/editorial/catalogueValidation.ts": {
       "complexity:2": 1,
       "max-len:2": 1

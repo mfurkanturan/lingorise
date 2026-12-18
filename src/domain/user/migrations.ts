@@ -8,77 +8,124 @@ import { LegacyReviewItem, RawUserData } from "./migrationTypes";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MIGRATION_SPREAD_DAYS = 7;
 
+/** Fills missing counters on a stored record and re-derives its status. */
+function repairStoredItem(item: LearningItemProgress): LearningItemProgress {
+  const repaired: LearningItemProgress = {
+    status: item.status || "learning",
+    attempts: item.attempts ?? 0,
+    correctCount: item.correctCount ?? 0,
+    wrongCount: item.wrongCount ?? 0,
+    repetitions: item.repetitions ?? 0,
+    distinctCorrectDays: item.distinctCorrectDays ?? 0,
+    lastCorrectDate: item.lastCorrectDate,
+    intervalDays: item.intervalDays ?? 0,
+    easeFactor: item.easeFactor || DEFAULT_EASE_FACTOR,
+    nextReviewAt: item.nextReviewAt ?? 0,
+    lastAnsweredAt: item.lastAnsweredAt,
+    serverSyncedAt: item.serverSyncedAt,
+  };
+  return { ...repaired, status: deriveStatus(repaired) };
+}
+
+function repairStoredProgress(stored: object): Record<string, LearningItemProgress> {
+  const migrated: Record<string, LearningItemProgress> = {};
+  for (const [id, item] of Object.entries(stored as Record<string, LearningItemProgress>)) {
+    migrated[id] = repairStoredItem(item);
+  }
+  return migrated;
+}
+
+// A solved id only ever meant "answered right once", so it is adopted as
+// `learning` — claiming anything stronger would recreate the inflated
+// percentages this record exists to replace.
+//
+// Their schedules are spread across the coming days rather than all coming
+// due at once: a learner with hundreds of solved words should not open the
+// app to a wall of reviews that also blocks every new word.
+function adoptSolvedIds(solvedQuestionIds: string[], now: number): Record<string, LearningItemProgress> {
+  const migrated: Record<string, LearningItemProgress> = {};
+  solvedQuestionIds.forEach((id, index) => {
+    const dayOffset = index % MIGRATION_SPREAD_DAYS;
+    migrated[id] = {
+      status: "learning",
+      attempts: 1,
+      correctCount: 1,
+      wrongCount: 0,
+      repetitions: 1,
+      distinctCorrectDays: 1,
+      intervalDays: 1,
+      easeFactor: DEFAULT_EASE_FACTOR,
+      nextReviewAt: now + dayOffset * DAY_MS,
+      lastAnsweredAt: now,
+    };
+  });
+  return migrated;
+}
+
+type LegacyCounterField =
+  | "status" | "attempts" | "correctCount" | "wrongCount" | "repetitions" | "distinctCorrectDays" | "lastCorrectDate";
+
+/** Recall counters: the current record wins, the legacy queue only fills gaps. */
+function legacyCounters(
+  existing: LearningItemProgress | undefined,
+  legacy: LegacyReviewItem,
+): Pick<LearningItemProgress, LegacyCounterField> {
+  const current: Partial<LearningItemProgress> = existing ?? {};
+  return {
+    status: current.status || "learning",
+    attempts: current.attempts ?? Math.max(1, legacy.mistakeCount || 1),
+    correctCount: current.correctCount ?? 0,
+    wrongCount: current.wrongCount ?? (legacy.mistakeCount || 1),
+    repetitions: current.repetitions ?? (legacy.repetitions || 0),
+    distinctCorrectDays: current.distinctCorrectDays ?? 0,
+    lastCorrectDate: current.lastCorrectDate,
+  };
+}
+
+type LegacyScheduleField = "intervalDays" | "easeFactor" | "nextReviewAt" | "lastAnsweredAt";
+
+/** Review schedule: the legacy queue's pending review wins over the current record. */
+function legacySchedule(
+  existing: LearningItemProgress | undefined,
+  legacy: LegacyReviewItem,
+  currentTime: () => number,
+): Pick<LearningItemProgress, LegacyScheduleField> {
+  const current: Partial<LearningItemProgress> = existing ?? {};
+  return {
+    intervalDays: legacy.intervalDays ?? current.intervalDays ?? 0,
+    easeFactor: legacy.easeFactor || current.easeFactor || DEFAULT_EASE_FACTOR,
+    nextReviewAt: legacy.nextReviewAt ?? current.nextReviewAt ?? currentTime(),
+    lastAnsweredAt: current.lastAnsweredAt ?? legacy.lastMistakeAt,
+  };
+}
+
+function fromLegacyReview(
+  existing: LearningItemProgress | undefined,
+  legacy: LegacyReviewItem,
+  currentTime: () => number,
+): LearningItemProgress {
+  const item: LearningItemProgress = {
+    ...legacyCounters(existing, legacy),
+    ...legacySchedule(existing, legacy, currentTime),
+  };
+  return { ...item, status: deriveStatus(item) };
+}
+
 function migrateLearningProgress(
   stored: unknown,
   solvedQuestionIds: string[],
   legacyReviewQueue: LegacyReviewItem[],
   currentTime: () => number
 ): Record<string, LearningItemProgress> {
-  const migrated: Record<string, LearningItemProgress> = {};
-
-  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
-    for (const [id, item] of Object.entries(stored as Record<string, LearningItemProgress>)) {
-      const repaired: LearningItemProgress = {
-        status: item.status || "learning",
-        attempts: item.attempts ?? 0,
-        correctCount: item.correctCount ?? 0,
-        wrongCount: item.wrongCount ?? 0,
-        repetitions: item.repetitions ?? 0,
-        distinctCorrectDays: item.distinctCorrectDays ?? 0,
-        lastCorrectDate: item.lastCorrectDate,
-        intervalDays: item.intervalDays ?? 0,
-        easeFactor: item.easeFactor || DEFAULT_EASE_FACTOR,
-        nextReviewAt: item.nextReviewAt ?? 0,
-        lastAnsweredAt: item.lastAnsweredAt,
-        serverSyncedAt: item.serverSyncedAt,
-      };
-      migrated[id] = { ...repaired, status: deriveStatus(repaired) };
-    }
-  } else {
-    // A solved id only ever meant "answered right once", so it is adopted as
-    // `learning` — claiming anything stronger would recreate the inflated
-    // percentages this record exists to replace.
-    //
-    // Their schedules are spread across the coming days rather than all coming
-    // due at once: a learner with hundreds of solved words should not open the
-    // app to a wall of reviews that also blocks every new word.
-    const now = currentTime();
-    solvedQuestionIds.forEach((id, index) => {
-      const dayOffset = index % MIGRATION_SPREAD_DAYS;
-      migrated[id] = {
-        status: "learning",
-        attempts: 1,
-        correctCount: 1,
-        wrongCount: 0,
-        repetitions: 1,
-        distinctCorrectDays: 1,
-        intervalDays: 1,
-        easeFactor: DEFAULT_EASE_FACTOR,
-        nextReviewAt: now + dayOffset * DAY_MS,
-        lastAnsweredAt: now,
-      };
-    });
-  }
+  const migrated = stored && typeof stored === "object" && !Array.isArray(stored)
+    ? repairStoredProgress(stored)
+    : adoptSolvedIds(solvedQuestionIds, currentTime());
 
   // Words that only lived in the old mistake queue keep their schedule so no
   // pending review is silently dropped by the rewrite.
   for (const legacy of legacyReviewQueue) {
     if (!legacy?.questionId) continue;
-    const existing = migrated[legacy.questionId];
-    const item: LearningItemProgress = {
-      status: existing?.status || "learning",
-      attempts: existing?.attempts ?? Math.max(1, legacy.mistakeCount || 1),
-      correctCount: existing?.correctCount ?? 0,
-      wrongCount: existing?.wrongCount ?? (legacy.mistakeCount || 1),
-      repetitions: existing?.repetitions ?? (legacy.repetitions || 0),
-      distinctCorrectDays: existing?.distinctCorrectDays ?? 0,
-      lastCorrectDate: existing?.lastCorrectDate,
-      intervalDays: legacy.intervalDays ?? existing?.intervalDays ?? 0,
-      easeFactor: legacy.easeFactor || existing?.easeFactor || DEFAULT_EASE_FACTOR,
-      nextReviewAt: legacy.nextReviewAt ?? existing?.nextReviewAt ?? currentTime(),
-      lastAnsweredAt: existing?.lastAnsweredAt ?? legacy.lastMistakeAt,
-    };
-    migrated[legacy.questionId] = { ...item, status: deriveStatus(item) };
+    migrated[legacy.questionId] = fromLegacyReview(migrated[legacy.questionId], legacy, currentTime);
   }
 
   return migrated;

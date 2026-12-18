@@ -133,13 +133,6 @@
     "src/domain/review/spacedRepetition.ts": {
       "max-len:2": 1
     },
-    "src/domain/user/migrations.ts": {
-      "complexity:2": 1
-    },
-    "src/domain/user/normalization.ts": {
-      "complexity:2": 2,
-      "max-len:2": 2
-    },
     "src/features/home/components/GardenHeroCard.tsx": {
       "complexity:2": 1,
       "max-lines-per-function:2": 1

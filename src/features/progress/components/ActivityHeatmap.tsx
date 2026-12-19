@@ -70,17 +70,17 @@ export function ActivityHeatmap({ copy, weeks }: Props) {
   );
 }
 
-const CELL = 18;
+const CELL = 15;
 
 const S = StyleSheet.create({
-  section: { gap: 12 },
+  section: { gap: 8 },
   header: { gap: 2 },
   title: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section },
   caption: { color: C.muted, fontSize: typeScale.caption },
   body: { flexDirection: "row", justifyContent: "space-between" },
-  weekdayColumn: { gap: 4, marginRight: 4 },
-  weekday: { height: CELL, lineHeight: CELL, color: C.muted, fontSize: 10.5, fontWeight: "600" },
-  column: { width: CELL, gap: 4 },
+  weekdayColumn: { gap: 3, marginRight: 6 },
+  weekday: { height: CELL, lineHeight: CELL, color: C.muted, fontSize: 10, fontWeight: "600" },
+  column: { width: CELL, gap: 3 },
   monthLabel: { height: 14, color: C.muted, fontSize: 10.5, fontWeight: "600", width: 30 },
   cell: { width: CELL, height: CELL, borderRadius: 4 },
   cellToday: { borderWidth: 2, borderColor: C.attentionStrong },

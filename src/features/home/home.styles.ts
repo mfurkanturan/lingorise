@@ -25,9 +25,9 @@ export const homeStyles = StyleSheet.create({
   },
   introRow: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "center",
     justifyContent: "space-between",
-    minHeight: 120,
+    minHeight: 100,
   },
   introCopy: {
     flex: 1,

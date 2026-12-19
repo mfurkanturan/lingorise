@@ -12,7 +12,7 @@ export interface BadgeItemData {
 
 const fixedBadges: Array<Pick<BadgeItemData, "id" | "icon"> & { nameKey: HomeKey; conditionKey: ConditionKey }> = [
   { id: "badge_first_step", icon: "leaf", nameKey: "badgeNameFirstStep", conditionKey: "badgeConditionFirstStep" },
-  { id: "badge_quick_grow", icon: "flash", nameKey: "badgeNameQuickGrow", conditionKey: "badgeConditionQuickGrow" },
+  { id: "badge_quick_grow", icon: "sunny", nameKey: "badgeNameQuickGrow", conditionKey: "badgeConditionQuickGrow" },
   { id: "badge_garden_lover", icon: "flower", nameKey: "badgeNameGardenLover", conditionKey: "badgeConditionGardenLover" },
   { id: "badge_streak_3", icon: "flame", nameKey: "badgeNameStreak3", conditionKey: "badgeConditionStreak3" },
   { id: "badge_master_review", icon: "ribbon", nameKey: "badgeNameMasterReview", conditionKey: "badgeConditionMasterReview" },

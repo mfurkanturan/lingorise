@@ -4,6 +4,7 @@ import { PrimaryButton } from "../../../components/PrimaryButton";
 import { MeaningMatchQuestion } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
 import { C, radius, spacing } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 import { formatTemplate } from "../../../utils/formatters";
 import { ReactNode } from "react";
 
@@ -23,7 +24,7 @@ interface Props {
 type HeaderProps = Pick<Props, "copy" | "isCorrect" | "xpEarned" | "correctAnswer">;
 
 function FeedbackHeader({ copy, isCorrect, xpEarned, correctAnswer }: HeaderProps) {
-  const iconColor = isCorrect ? C.successText : C.attentionText;
+  const iconColor = isCorrect ? C.successText : C.errorText;
   return (
     <View style={S.top}>
       <View style={[S.iconWrap, isCorrect ? S.iconCor : S.iconWro]}>
@@ -87,17 +88,17 @@ export function FeedbackCard(props: Props) {
 }
 
 const S = StyleSheet.create({
-  card: { borderRadius: radius.xl, padding: spacing.lg, borderWidth: 1.5, gap: 12, elevation: 4 },
+  card: { borderRadius: radius.md, padding: spacing.lg, borderWidth: 1.5, gap: 12 },
   cardCor: { backgroundColor: C.successSoft, borderColor: C.successBorder },
-  cardWro: { backgroundColor: C.attentionSoft, borderColor: C.attentionBorder },
+  cardWro: { backgroundColor: C.errorSoft, borderColor: C.errorBorder },
   top: { flexDirection: "row", alignItems: "center", gap: 12 },
   iconWrap: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
   iconCor: { backgroundColor: C.successSoft },
-  iconWro: { backgroundColor: C.attentionSoft },
+  iconWro: { backgroundColor: C.errorSoft },
   copy: { flex: 1, gap: 2 },
-  title: { fontSize: 16, fontWeight: "800", lineHeight: 20 },
+  title: { fontFamily: fonts.display, fontSize: 17, lineHeight: 22 },
   titleCor: { color: C.successText },
-  titleWro: { color: C.attentionText },
+  titleWro: { color: C.errorText },
   sub: { color: C.ink, fontSize: 13, fontWeight: "700", lineHeight: 18 },
   learningBox: { backgroundColor: "rgba(255,255,255,0.75)", padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 4 },
   sentenceWrap: { gap: 2 },

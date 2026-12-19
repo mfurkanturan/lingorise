@@ -121,7 +121,7 @@ export function WordPrompt({
 
       {audioError && (
         <View style={S.errBox}>
-          <Ionicons name="volume-mute-outline" size={13} color={C.attentionText} />
+          <Ionicons name="volume-mute-outline" size={13} color={C.errorText} />
           <Text style={S.errTxt}>{copy.game.audioErrorToast}</Text>
         </View>
       )}
@@ -135,7 +135,6 @@ export function WordPrompt({
 
       <View style={S.div} />
       <View style={S.instRow}>
-        <Ionicons name="help-circle-outline" size={13.5} color={C.muted} />
         <Text style={S.instTxt}>{instructionText}</Text>
       </View>
     </View>
@@ -143,29 +142,32 @@ export function WordPrompt({
 }
 
 const S = StyleSheet.create({
-  card: { backgroundColor: C.surface, borderRadius: 12, padding: spacing.lg, borderWidth: 1, borderColor: C.line },
-  cardCompact: { padding: spacing.md },
-  metaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  tagsRow: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, gap: 5, alignItems: "center" },
-  dirBadge: {
-    backgroundColor: C.attentionSoft, paddingHorizontal: 7, paddingVertical: 2, borderRadius: radius.xs,
-    borderWidth: 1, borderColor: C.attentionBorder,
+  card: {
+    paddingVertical: 8,
+    gap: 4,
   },
-  dirText: { color: C.attentionText, fontFamily: fonts.bodyBold, fontSize: 10, letterSpacing: 0.4 },
-  posBadge: { backgroundColor: C.primarySoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs },
-  posText: { color: C.primary, fontFamily: fonts.bodyBold, fontSize: 10 },
+  cardCompact: { paddingVertical: 4 },
+  metaRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  tagsRow: { flexDirection: "row", flexWrap: "wrap", flexShrink: 1, gap: 8, alignItems: "center" },
+  dirBadge: {},
+  dirText: { color: C.attentionText, fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.6 },
+  posBadge: {},
+  posText: { color: C.muted, fontFamily: fonts.bodyMedium, fontSize: 12 },
   hintBtn: { flexDirection: "row", alignItems: "center", gap: 3, backgroundColor: C.canvas, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.xs, borderWidth: 1, borderColor: C.line },
   hintTxt: { color: C.muted, fontFamily: fonts.bodyBold, fontSize: 10.5 },
   hintTxtAct: { color: C.rewardText },
   cntRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, marginTop: 4 },
   titleWrap: { flex: 1 },
-  title: { color: C.ink, fontFamily: fonts.bodyExtraBold, letterSpacing: -0.5 },
+  title: { color: C.ink, fontFamily: fonts.display, letterSpacing: -0.5 },
   pho: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 1 },
   audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.primaryBorder },
   audioBtnAct: { backgroundColor: C.primary, borderColor: C.primary },
   audioBtnPre: { opacity: 0.8, transform: [{ scale: 0.95 }] },
-  errBox: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: C.attentionSoft, padding: 6, borderRadius: radius.xs, marginTop: 6 },
-  errTxt: { color: C.attentionText, fontSize: 11, fontWeight: "600", flex: 1 },
+  errBox: {
+    flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: C.errorSoft,
+    padding: 6, borderRadius: radius.xs, marginTop: 6, borderWidth: 1, borderColor: C.errorBorder,
+  },
+  errTxt: { color: C.errorText, fontSize: 11, fontWeight: "600", flex: 1 },
   hintBox: {
     backgroundColor: C.rewardSoft, padding: 8, borderRadius: radius.xs, marginTop: 6, borderWidth: 1,
     borderColor: C.rewardBorder,

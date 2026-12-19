@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Copy } from "../../../i18n/en";
 import { C, radius, spacing } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 
 interface Props {
   copy: Copy;
@@ -63,7 +64,7 @@ const S = StyleSheet.create({
   backBtnPre: { backgroundColor: C.lineSoft, transform: [{ scale: 0.96 }] },
   progWrap: { flex: 1, height: 24, justifyContent: "center", paddingHorizontal: 2 },
   progTrack: { width: "100%", height: 7, backgroundColor: C.line, borderRadius: radius.xs, overflow: "hidden" },
-  progFill: { height: "100%", backgroundColor: C.primary, borderRadius: radius.xs },
+  progFill: { height: "100%", backgroundColor: C.attentionStrong, borderRadius: radius.xs },
   examProgFill: { backgroundColor: C.attentionStrong },
   indWrap: { alignItems: "flex-end", justifyContent: "center", minWidth: 68 },
   revBadge: { flexDirection: "row", alignItems: "center", backgroundColor: C.attentionSoft, paddingHorizontal: 8, paddingVertical: 3.5, borderRadius: radius.sm, borderWidth: 1, borderColor: C.attentionBorder },
@@ -71,8 +72,8 @@ const S = StyleSheet.create({
   icon: { marginRight: 3 },
   revText: { color: C.attentionText, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.3 },
   qText: { color: C.primary, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.3 },
-  cntBadge: { flexDirection: "row", alignItems: "center", backgroundColor: C.surface, paddingHorizontal: 8, paddingVertical: 3.5, borderRadius: radius.sm, borderWidth: 1, borderColor: C.line },
-  cntCur: { color: C.primary, fontSize: 12.5, fontWeight: "800" },
+  cntBadge: { flexDirection: "row", alignItems: "center", paddingHorizontal: 4, paddingVertical: 2 },
+  cntCur: { color: C.primary, fontFamily: fonts.displaySemi, fontSize: 13 },
   cntDiv: { color: C.faint, fontSize: 11, fontWeight: "700", marginHorizontal: 2 },
   cntTot: { color: C.muted, fontSize: 11.5, fontWeight: "700" },
 });

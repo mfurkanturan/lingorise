@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C, radius } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 
 export const S = StyleSheet.create({
   safe: {
@@ -33,8 +34,8 @@ export const S = StyleSheet.create({
   },
   headerTitle: {
     color: C.ink,
-    fontSize: 18,
-    fontWeight: "800",
+    fontFamily: fonts.display,
+    fontSize: 19,
   },
   badgeCount: {
     backgroundColor: C.primarySoft,
@@ -98,15 +99,12 @@ export const S = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 4,
     paddingBottom: 28,
-    gap: 12,
   },
   wordCard: {
-    backgroundColor: C.surface,
-    borderRadius: radius.lg || 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: C.line,
-    gap: 8,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: C.lineSoft,
+    gap: 6,
   },
   wordTopRow: {
     flexDirection: "row",
@@ -133,8 +131,8 @@ export const S = StyleSheet.create({
   },
   wordTxt: {
     color: C.ink,
-    fontSize: 16,
-    fontWeight: "800",
+    fontFamily: fonts.displaySemi,
+    fontSize: 17,
   },
   phoneticTxt: {
     color: C.muted,
@@ -189,12 +187,11 @@ export const S = StyleSheet.create({
     fontSize: 12,
   },
   exampleBox: {
-    backgroundColor: C.canvas,
-    padding: 8,
-    borderRadius: radius.sm || 8,
+    paddingLeft: 10,
+    borderLeftWidth: 2,
+    borderLeftColor: C.line,
     gap: 2,
-    borderWidth: 1,
-    borderColor: C.lineSoft,
+    marginTop: 2,
   },
   exampleEn: {
     color: C.ink,

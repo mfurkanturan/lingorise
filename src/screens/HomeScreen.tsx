@@ -64,7 +64,7 @@ export function HomeScreen({
         contentContainerStyle={S.content}
         showsVerticalScrollIndicator={false}
       >
-        <HomeGreeting copy={copy} viewModel={viewModel} isNewLearner={isNewLearner} />
+        <HomeGreeting copy={copy} viewModel={viewModel} isNewLearner={isNewLearner} hideSubtitle={Boolean(unitPath)} />
 
         {/* 1. Primary Action Card (Center Deep Plum Card) */}
         {unitPath ? <UnitPath {...unitPath} compact fallback={dailyCard} /> : dailyCard}

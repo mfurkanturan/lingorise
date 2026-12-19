@@ -6,10 +6,11 @@ import {
   FlatList,
   Modal,
   Pressable,
-  SafeAreaView,
+  StatusBar,
   Text,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { S } from "./WordNotebookModal.styles";
 import { NotebookHeader, NotebookSearchBox } from "./WordNotebookHeader";
 import { Ionicons } from "@expo/vector-icons";
@@ -94,7 +95,7 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onSlow, onPractice }: 
         <Text style={S.statusPillTxt}>{copy.progress.statusLearned}</Text>
       </View></View>}
       <View style={S.meaningRow}>
-        <Text style={S.meaningTxt}>“{meaning}”</Text>
+        <Text style={S.meaningTxt}>{meaning}</Text>
         {item.topic && <Text style={S.topicTxt}>· {item.topic}</Text>}
       </View>
       {item.exampleSentence && <View style={S.exampleBox}>
@@ -135,7 +136,8 @@ export function WordNotebookModal({
 
   return (
     <Modal visible={visible} animationType={reduceMotion ? "none" : "slide"} onRequestClose={onClose}>
-      <SafeAreaView style={S.safe}>
+      <SafeAreaView style={S.safe} edges={["top", "bottom"]}>
+        <StatusBar barStyle="dark-content" />
         <View style={S.shell}>
           <NotebookHeader copy={copy} count={filtered.length} onClose={onClose} />
           <NotebookSearchBox copy={copy} query={query} onQuery={setQuery} />

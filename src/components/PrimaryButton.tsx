@@ -1,5 +1,6 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from "react-native";
 import { C, radius, spacing } from "../theme/colors";
+import { fonts } from "../theme/typography";
 
 type Props = {
   label: string;
@@ -45,18 +46,13 @@ export function PrimaryButton({
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: C.primary,
+    backgroundColor: C.attentionStrong,
     borderRadius: radius.md,
     paddingVertical: 14,
     paddingHorizontal: spacing.xl,
     alignItems: "center",
     justifyContent: "center",
     minHeight: 52,
-    shadowColor: C.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
   },
   secButton: {
     backgroundColor: C.surface,
@@ -78,8 +74,8 @@ const styles = StyleSheet.create({
   },
   label: {
     color: C.white,
+    fontFamily: fonts.bodyExtraBold,
     fontSize: 15,
-    fontWeight: "800",
     letterSpacing: 0.2,
   },
   secLabel: {

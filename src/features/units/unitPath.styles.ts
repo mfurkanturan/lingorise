@@ -1,15 +1,35 @@
 import { StyleSheet } from "react-native";
-import { C } from "../../theme/colors";
+import { C, radius } from "../../theme/colors";
 import { fonts, typeScale } from "../../theme/typography";
 
 export const s = StyleSheet.create({
   page: { flex: 1, backgroundColor: C.canvas },
   sheet: { gap: 16, padding: 20, paddingBottom: 48, maxWidth: 620, width: "100%", alignSelf: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 12 },
-  back: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
+  back: {
+    minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center",
+    backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: radius.md,
+  },
   group: { gap: 10 },
-  card: { padding: 16, gap: 10, backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12 },
-  paper: { padding: 18, gap: 10, backgroundColor: C.rewardSoft, borderRadius: 12 },
+  card: {
+    padding: 16, gap: 10, backgroundColor: C.surface,
+    borderColor: C.line, borderWidth: 1, borderRadius: radius.md,
+  },
+  examplePanel: {
+    padding: 16, gap: 10, backgroundColor: C.canvasWarm, borderColor: C.line, borderWidth: 1,
+    borderLeftWidth: 3, borderLeftColor: C.attentionStrong, borderRadius: radius.md,
+  },
+  soundCard: {
+    padding: 16, gap: 14, backgroundColor: C.canvasWarm, borderColor: C.primaryBorder,
+    borderWidth: 1, borderRadius: radius.md,
+  },
+  soundWaveRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, height: 34 },
+  soundWaveBar: { width: 4, borderRadius: 2, backgroundColor: C.primaryBorder },
+  soundWaveBarActive: { backgroundColor: C.attentionStrong },
+  paper: {
+    padding: 18, gap: 10, backgroundColor: C.canvasWarm,
+    borderLeftWidth: 3, borderLeftColor: C.primaryBorder, borderRadius: radius.md,
+  },
   document: { fontFamily: fonts.bodySemi, color: C.ink, fontSize: 16, lineHeight: 26 },
   grow: { flex: 1 },
   heroBody: { flex: 1, gap: 5, borderLeftWidth: 1, borderColor: C.attentionBorder, paddingLeft: 13 },
@@ -23,23 +43,43 @@ export const s = StyleSheet.create({
     width: 38, height: 38, borderRadius: 19, backgroundColor: C.successSoft,
     alignItems: "center", justifyContent: "center",
   },
-  wordRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, paddingVertical: 9 },
+  unitNum: {
+    width: 30, fontFamily: fonts.displaySemi, fontSize: 17, color: C.attentionText, textAlign: "left",
+  },
+  wordListOpen: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.line },
+  wordRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  wordColEn: { width: 120, fontFamily: fonts.displaySemi, fontSize: 19, color: C.primary },
+  wordColTr: { flex: 1, fontFamily: fonts.body, fontSize: 16, color: C.ink },
   divider: { borderTopWidth: 1, borderColor: C.lineSoft },
   track: { flexDirection: "row", gap: 4 },
   segment: { flex: 1, height: 4, borderRadius: 2, backgroundColor: C.line },
   filled: { backgroundColor: C.attentionStrong },
   choiceRow: { flexDirection: "row", gap: 10, alignItems: "center" },
   hero: {
-    flexDirection: "row", alignItems: "center", gap: 14, padding: 18,
+    gap: 10, padding: 18,
     backgroundColor: C.attentionStrong, borderRadius: 16,
   },
+  heroTopRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  heroCount: { fontFamily: fonts.displaySemi, fontSize: 15, color: C.surface },
+  heroStage: { opacity: 0.9 },
+  heroTrack: { flexDirection: "row", gap: 6, marginTop: 2 },
+  heroSegment: { flex: 1, height: 6, borderRadius: 3, backgroundColor: "rgba(255, 251, 245, 0.25)" },
+  heroSegmentActive: { backgroundColor: "rgba(255, 251, 245, 0.6)" },
+  heroSegmentDone: { backgroundColor: C.surface },
+  heroBtn: {
+    marginTop: 4, minHeight: 48, borderRadius: radius.md, backgroundColor: C.surface,
+    flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 16,
+  },
+  heroBtnText: { fontFamily: fonts.bodyBold, fontSize: typeScale.body, color: C.ink },
   heading: { fontFamily: fonts.displaySemi, fontSize: typeScale.section, color: C.ink },
   title: { fontFamily: fonts.display, fontSize: typeScale.display, color: C.ink },
   tag: { fontFamily: fonts.bodyBold, fontSize: typeScale.caption, color: C.attentionText },
+  tagCorrect: { fontFamily: fonts.bodyBold, fontSize: typeScale.caption, color: C.successText },
+  tagWrong: { fontFamily: fonts.bodyBold, fontSize: typeScale.caption, color: C.errorText },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, color: C.ink },
   example: { fontFamily: fonts.bodySemi, fontSize: 16, color: C.primary },
   button: {
-    minHeight: 46, justifyContent: "center", padding: 12, borderRadius: 10,
+    minHeight: 46, justifyContent: "center", padding: 12, borderRadius: radius.md,
     borderWidth: 1, borderColor: C.line, backgroundColor: C.surface,
   },
   buttonText: { fontFamily: fonts.bodyBold, fontSize: typeScale.body, color: C.ink },
@@ -47,9 +87,9 @@ export const s = StyleSheet.create({
   white: { color: C.surface },
   pressed: { opacity: 0.8 },
   input: {
-    padding: 14, minHeight: 48, borderRadius: 10, borderWidth: 1,
+    padding: 14, minHeight: 48, borderRadius: radius.md, borderWidth: 1,
     borderColor: C.primaryBorder, color: C.ink, fontSize: 17,
   },
-  correct: { backgroundColor: C.successSoft },
-  incorrect: { backgroundColor: C.attentionSoft },
+  correct: { backgroundColor: C.successSoft, borderColor: C.successBorder },
+  incorrect: { backgroundColor: C.errorSoft, borderColor: C.errorBorder },
 });

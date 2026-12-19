@@ -31,10 +31,6 @@ export function RecommendedWordCard({ copy, recommendedWord, onPress }: Props) {
     setTimeout(() => setIsPlaying(false), 1400);
   };
 
-  const contextLine = recommendedWord.exampleTranslation
-    ? `${recommendedWord.meaning} · ${recommendedWord.exampleTranslation}`
-    : recommendedWord.meaning;
-
   return (
     <View style={S.section}>
       <View style={S.headerRow}>
@@ -62,7 +58,10 @@ export function RecommendedWordCard({ copy, recommendedWord, onPress }: Props) {
             <Text numberOfLines={1} style={S.word}>{recommendedWord.word}</Text>
             {recommendedWord.phonetic ? <Text style={S.phonetic}>{recommendedWord.phonetic}</Text> : null}
           </View>
-          <Text numberOfLines={1} style={S.meaning}>{contextLine}</Text>
+          <Text style={S.meaning}>{recommendedWord.meaning}</Text>
+          {recommendedWord.exampleTranslation ? (
+            <Text numberOfLines={2} style={S.exampleTr}>{recommendedWord.exampleTranslation}</Text>
+          ) : null}
         </View>
 
         <Pressable
@@ -105,7 +104,7 @@ const S = StyleSheet.create({
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.line,
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 13,
     flexDirection: "row",
     alignItems: "center",
@@ -123,7 +122,8 @@ const S = StyleSheet.create({
   wordLine: { flexDirection: "row", alignItems: "baseline", flexWrap: "wrap", columnGap: 6 },
   word: { color: C.primary, fontFamily: fonts.display, fontSize: 22, lineHeight: 27 },
   phonetic: { color: C.muted, fontSize: 14.5 },
-  meaning: { color: C.ink, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18 },
+  meaning: { color: C.ink, fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 19 },
+  exampleTr: { color: C.muted, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17 },
   audioBtn: {
     width: 44,
     height: 44,

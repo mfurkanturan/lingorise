@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { InfoButton } from "../../../components/InfoButton";
 import { Copy } from "../../../i18n/en";
 import { C } from "../../../theme/colors";
 import { fonts, typeScale } from "../../../theme/typography";
@@ -22,16 +23,22 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
   return (
     <View style={S.sheet}>
       <View style={S.header}>
-        <Text accessibilityRole="header" style={S.title}>
-          {formatTemplate(copy.progress.herbariumTitle, { unit: unitNumber })}
-        </Text>
+        <View style={S.titleRow}>
+          <Text accessibilityRole="header" style={S.title}>
+            {formatTemplate(copy.progress.herbariumTitle, { unit: unitNumber })}
+          </Text>
+          <InfoButton
+            title={formatTemplate(copy.progress.herbariumTitle, { unit: unitNumber })}
+            message="Her kutu bu bölümdeki bir kelimeyi temsil eder. Kelimeyi doğru bildiğinde kutu bir yaprakla dolar."
+          />
+        </View>
         <Text style={S.count}>
           {formatTemplate(copy.progress.herbariumCount, { learned, total: slots.length })}
         </Text>
       </View>
 
       <View style={S.grid}>
-        {slots.map((slot) =>
+        {slots.map((slot, index) =>
           slot.learned ? (
             <View key={slot.id} accessible accessibilityLabel={`${slot.word}, ${slot.meaning}`} style={[S.slot, S.slotFilled]}>
               <Ionicons name="leaf" size={22} color={C.success} />
@@ -40,7 +47,7 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
             </View>
           ) : (
             <View key={slot.id} accessible={false} style={[S.slot, S.slotEmpty]}>
-              <Ionicons name="leaf-outline" size={16} color={C.primaryBorder} />
+              <Text style={S.slotIndex}>{String(index + 1).padStart(2, "0")}</Text>
             </View>
           ),
         )}
@@ -56,7 +63,8 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
 
 const S = StyleSheet.create({
   sheet: { gap: 12 },
-  header: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 8 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   title: { flexShrink: 1, color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section },
   count: { color: C.muted, fontSize: typeScale.caption, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -70,6 +78,7 @@ const S = StyleSheet.create({
   },
   slotFilled: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.successBorder, gap: 2 },
   slotEmpty: { backgroundColor: C.lineSoft, borderWidth: 1, borderColor: C.line },
+  slotIndex: { color: C.faint, fontFamily: fonts.displaySemi, fontSize: 13, opacity: 0.65 },
   word: { color: C.ink, fontFamily: fonts.display, fontSize: 13 },
   meaning: { color: C.muted, fontSize: 10.5 },
   link: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", minHeight: 44, gap: 2 },

@@ -20,6 +20,11 @@ export const colors = {
   attentionText: "#8F3A22",
   // Terracotta for filled cards; cream text retains 4.9:1 contrast.
   attentionStrong: "#B34F32",
+  // Burgundy-crimson reserved for wrong/error feedback, distinct from terracotta CTAs.
+  error: "#9E2F2F",
+  errorSoft: "#F8E8E6",
+  errorBorder: "#E4BEB9",
+  errorText: "#7A2020",
   reward: "#EAB65B",
   rewardSoft: "#FAECCC",
   rewardBorder: "#E5C27E",

@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, Text, View } from "react-native";
+import { InfoButton } from "../components/InfoButton";
 import { C } from "../theme/colors";
 import { Copy } from "../i18n/en";
 import { LevelCode } from "../domain/models/content";
@@ -14,53 +15,34 @@ interface Props {
   onStartExam: () => void;
 }
 export function PracticeHubExamOptions({ copy, level, isExamPassed, showExamOptionCard, onStartExam }: Props) {
+  if (!showExamOptionCard) return null;
+  const title = formatTemplate(copy.game.examCardTitle, { level });
+  const a11yLabel = isExamPassed ? `${level} ${copy.game.examCardPassedTitle}` : `${level} ${copy.game.examCardTitle}`;
   return (
-    <>
-          {/* Level completion is a single deliberate exam, not something that
-              accumulates from resurfaced words over days (roadmap
-              18-srs-flow-hardening.md "sınav" redesign). Hidden when the hero
-              above is already the exam entry point, to avoid the same CTA twice. */}
-          {showExamOptionCard && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={
-                isExamPassed
-                  ? `${level} ${copy.game.examCardPassedTitle}`
-                  : `${level} ${copy.game.examCardTitle}`
-              }
-              style={({ pressed }) => [S.optionCard, pressed && S.cardPressed]}
-              onPress={onStartExam}
-            >
-              <View style={[S.optionIconCircle, isExamPassed ? S.iconCircleSuccess : S.iconCircleAttention]}>
-                <Ionicons
-                  name={isExamPassed ? "checkmark-circle" : "leaf"}
-                  size={22}
-                  color={C.successText}
-                />
-              </View>
-
-              <View style={S.optionCopy}>
-                <Text style={S.optionTitle}>
-                  {formatTemplate(copy.game.examCardTitle, { level })}
-                </Text>
-                <Text style={S.optionSubtitle}>
-                  {isExamPassed
-                    ? copy.game.examCardPassedSubtitle
-                    : copy.game.examCardSubtitle}
-                </Text>
-                <View style={S.optionLink}>
-                  <Text style={S.optionLinkTxt}>
-                    {isExamPassed
-                      ? copy.game.examCardRetakeCta
-                      : copy.game.examCardCta}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={16} color={C.attentionText} />
-                </View>
-              </View>
-
-            </Pressable>
-          )}
-    </>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={a11yLabel}
+      style={({ pressed }) => [S.examSection, pressed && S.cardPressed]}
+      onPress={onStartExam}
+    >
+      <View style={S.examHeaderRow}>
+        <Text style={S.examEyebrow}>{level} · {isExamPassed ? "✓" : "60"}</Text>
+        <InfoButton
+          title={title}
+          message="Seviyenin tamamından 60 soru sorulur. 50 doğruyla seviyeyi tamamlarsın; sınavı istediğin kadar tekrarlayabilirsin."
+        />
+      </View>
+      <Text style={S.examTitle}>{title}</Text>
+      <Text style={S.examSubtitle}>
+        {isExamPassed ? copy.game.examCardPassedSubtitle : copy.game.examCardSubtitle}
+      </Text>
+      <View style={S.optionLink}>
+        <Text style={S.optionLinkTxt}>
+          {isExamPassed ? copy.game.examCardRetakeCta : copy.game.examCardCta}
+        </Text>
+        <Ionicons name="arrow-forward" size={16} color={C.attentionText} />
+      </View>
+    </Pressable>
   );
 }
 

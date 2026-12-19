@@ -1,5 +1,6 @@
 import { StyleSheet } from "react-native";
 import { C, radius } from "../theme/colors";
+import { fonts } from "../theme/typography";
 
 export const S = StyleSheet.create({
   safe: {
@@ -60,8 +61,8 @@ export const S = StyleSheet.create({
   },
   title: {
     color: C.ink,
+    fontFamily: fonts.display,
     fontSize: 27,
-    fontWeight: "700",
     lineHeight: 33,
     letterSpacing: -0.3,
   },
@@ -84,16 +85,16 @@ export const S = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: C.attentionSoft,
+    backgroundColor: C.errorSoft,
     borderWidth: 1,
-    borderColor: C.attentionBorder,
-    borderRadius: radius.md || 14,
+    borderColor: C.errorBorder,
+    borderRadius: radius.md,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   errorText: {
     flex: 1,
-    color: C.attentionText,
+    color: C.errorText,
     fontSize: 13,
     fontWeight: "600",
     lineHeight: 18,
@@ -101,16 +102,11 @@ export const S = StyleSheet.create({
   primaryBtn: {
     height: 52,
     minHeight: 52,
-    borderRadius: radius.button || 18,
+    borderRadius: radius.md,
     backgroundColor: C.attentionStrong,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 4,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-    elevation: 2,
   },
   primaryBtnBusy: {
     opacity: 0.7,

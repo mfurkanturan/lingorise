@@ -20,7 +20,7 @@ export const S = StyleSheet.create({
   productionCheckRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   productionFeedbackText: { color: C.muted, fontFamily: fonts.body, fontSize: 13, lineHeight: 19, flex: 1 },
   productionNote: { color: C.muted, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
-  productionError: { color: C.attentionText, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
+  productionError: { color: C.errorText, fontFamily: fonts.body, fontSize: 12, lineHeight: 18 },
   writingSkip: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   writingSkipText: { color: C.muted, fontFamily: fonts.bodyBold, fontSize: 13 },
   remindBtn: {

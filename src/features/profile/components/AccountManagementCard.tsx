@@ -25,7 +25,7 @@ interface Props {
 function GuestAccountBanner({ copy, onOpenAuth }: { copy: Copy; onOpenAuth: () => void }) {
   return (
     <View style={S.guestCard}>
-      <Ionicons name="phone-portrait-outline" size={22} color={C.primary} />
+      <Ionicons name="cloud-upload-outline" size={22} color={C.primary} />
       <View style={S.guestCopy}>
         <Text style={S.guestTitle}>{copy.profile.accountGuestBannerTitle}</Text>
         <Text style={S.guestBody}>{copy.profile?.accountGuestBody}</Text>

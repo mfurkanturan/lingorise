@@ -1,4 +1,4 @@
-import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { C } from "../theme/colors";
 import { S } from "./AuthScreen.styles";
@@ -32,6 +32,7 @@ export function AuthScreen({
 
   return (
     <SafeAreaView style={S.safe} edges={["top", "bottom"]}>
+      <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={S.kav}>
         <ScrollView
           contentContainerStyle={S.scrollContent}

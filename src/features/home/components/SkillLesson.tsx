@@ -1,5 +1,5 @@
 import { ComponentRef, useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Lesson, SkillMode } from "../../../domain/models/lessons";
@@ -32,11 +32,25 @@ function useLessonAudio() {
 }
 type LessonAudio = ReturnType<typeof useLessonAudio>;
 
+const WAVE_HEIGHTS = [10, 18, 28, 16, 32, 22, 14, 26, 20, 12, 24, 15, 28, 17, 10];
+
 function StoryPlayer({ passage, c, audio }: { passage?: string; c: LessonCopy; audio: LessonAudio }) {
   if (!passage) return null;
   return (
-    <View style={s.panel}>
-      <Action icon={audio.playing ? "stop" : "volume-high-outline"} label={audio.playing ? c.stop : c.playStory}
+    <View style={s.soundCard}>
+      <View style={s.soundWaveRow} accessible={false}>
+        {WAVE_HEIGHTS.map((height, idx) => (
+          <View
+            key={idx}
+            style={[
+              s.soundWaveBar,
+              { height },
+              audio.playing && s.soundWaveBarActive,
+            ]}
+          />
+        ))}
+      </View>
+      <Action primary={audio.playing} icon={audio.playing ? "stop" : "volume-high-outline"} label={audio.playing ? c.stop : c.playStory}
         onPress={() => audio.play(passage)} />
       {audio.audioError && (
         <>
@@ -55,9 +69,17 @@ function LessonIntro({ lesson, locale, c, audio, guided, onStart }: {
     <>
       <Text style={s.bodyText}>{lesson.introduction[locale]}</Text>
       {lesson.examples && (
-        <View style={s.panel}>
+        <View style={s.examplePanel}>
           <Text style={s.eyebrow}>{c.examples}</Text>
-          {lesson.examples.map(example => <Text style={s.example} key={example}>{example}</Text>)}
+          {lesson.examples.map(example => {
+            const [en, tr] = example.split(" · ");
+            return (
+              <View key={example} style={s.exampleItem}>
+                <Text style={s.example}>{en}</Text>
+                {tr ? <Text style={s.exampleTr}>{tr}</Text> : null}
+              </View>
+            );
+          })}
         </View>
       )}
       <StoryPlayer passage={lesson.passage} c={c} audio={audio} />
@@ -90,8 +112,8 @@ function QuestionStep({ lesson, index, locale, c, audio, onAnswer, onNext }: {
       ))}
       {answered && (
         <>
-          <View accessibilityLiveRegion="polite" style={s.panel}>
-            <Text style={s.eyebrow}>
+          <View accessibilityLiveRegion="polite" style={[s.panel, answer === q.answer ? s.correct : s.incorrect]}>
+            <Text style={answer === q.answer ? s.eyebrowCorrect : s.eyebrowWrong}>
               {answer === q.answer ? c.correct : `${c.correctAnswer} · ${q.options[q.answer][locale]}`}
             </Text>
             <Text style={s.bodyText}>{q.reason[locale]}</Text>
@@ -157,7 +179,8 @@ export function SkillLesson({ mode, level, locale, title, onPractice, onClose }:
   }
   return (
     <Modal visible onRequestClose={back} animationType="fade">
-      <SafeAreaView style={s.page}>
+      <SafeAreaView style={s.page} edges={["top", "bottom"]}>
+        <StatusBar barStyle="dark-content" />
         <ScrollView ref={scroll} contentContainerStyle={s.body}>
           <View style={s.bar}>
             <Pressable accessibilityRole="button" accessibilityLabel={c.back} onPress={back} style={s.back}>

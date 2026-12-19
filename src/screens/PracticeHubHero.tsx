@@ -73,7 +73,6 @@ function LevelDoneHero({ props, badge }: { props: Props; badge: string }) {
       style={({ pressed }) => [S.heroCard, pressed && props.heroIsExamCta && S.cardPressed]}
       onPress={props.heroIsExamCta ? props.onStartExam : undefined}
     >
-      <BranchSilhouette card />
       <View style={S.heroTop}>
         <View style={S.heroCopy}>
           <View style={S.recommendedBadge}>
@@ -145,7 +144,6 @@ export function PracticeHubHero(props: Props) {
       style={({ pressed }) => [S.heroCard, pressed && S.cardPressed]}
       onPress={props.onStart}
     >
-      <BranchSilhouette card />
       <View style={S.heroTop}>
         <View style={S.heroCopy}>
           <View style={S.recommendedBadge}>

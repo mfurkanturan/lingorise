@@ -44,9 +44,9 @@ export function LanguageSettingsCard({ copy, locale, onLocaleChange }: Props) {
 }
 
 const S = StyleSheet.create({
-  segment: { flexDirection: "row", borderWidth: 1, borderColor: C.line, borderRadius: 12, padding: 2, backgroundColor: C.canvas },
-  option: { minHeight: 40, minWidth: 64, paddingHorizontal: 8, alignItems: "center", justifyContent: "center", borderRadius: 10 },
-  optionActive: { backgroundColor: C.attentionSoft },
-  optionText: { color: C.ink, fontSize: 13, fontWeight: "600" },
-  optionTextActive: { color: C.attentionText, fontWeight: "700" },
+  segment: { flexDirection: "row", borderRadius: 12, padding: 3, backgroundColor: C.canvasWarm, gap: 2 },
+  option: { minHeight: 38, minWidth: 64, paddingHorizontal: 10, alignItems: "center", justifyContent: "center", borderRadius: 9 },
+  optionActive: { backgroundColor: C.surface },
+  optionText: { color: C.muted, fontSize: 13, fontWeight: "600" },
+  optionTextActive: { color: C.ink, fontWeight: "700" },
 });

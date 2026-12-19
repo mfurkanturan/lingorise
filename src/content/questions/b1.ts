@@ -179,7 +179,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
   {
     id: "b1-core-resource-14",
     word: "resource",
-    meaning: "kaynak",
+    meaning: "kaynak (imkân)",
     partOfSpeech: "noun",
     topic: "İş ve İş Birliği",
     unitId: "b1-u01",
@@ -198,7 +198,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 14,
     senseId: "b1.word.priority.urgent_task",
     exampleSentence: "Resolving customer security tickets is a high priority for our engineering team.",
-    exampleTranslation: "Müşteri güvenlik biletlerini çözmek, mühendislik ekibimiz için yüksek bir önceliktir.",
+    exampleTranslation: "Müşteri güvenlik taleplerini çözmek, mühendislik ekibimiz için yüksek bir önceliktir.",
   },
   {
     id: "b1-core-efficient-16",
@@ -222,7 +222,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 16,
     senseId: "b1.word.flexible.adaptable_schedule",
     exampleSentence: "The company offers a flexible schedule so parents can pick up their children.",
-    exampleTranslation: "Şirket, ebeveynlerin çocuklarını alabilmesi için esnek bir çalışma saatleri sunuyor.",
+    exampleTranslation: "Şirket, ebeveynlerin çocuklarını alabilmesi için esnek çalışma saatleri sunuyor.",
   },
   {
     id: "b1-core-reliable-18",
@@ -594,7 +594,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 47,
     senseId: "b1.word.memorable.unforgettable",
     exampleSentence: "Watching the sunrise over the canyon made it a memorable journey for all of us.",
-    exampleTranslation: "Kanyon üzerindeki gün doğumunu izlemek, hepimiz için unutulmaz bir yolculuk olmasını sağladı.",
+    exampleTranslation: "Kanyon üzerindeki gün doğumunu izlemek, bunu hepimiz için unutulmaz bir yolculuk yaptı.",
   },
   {
     id: "b1-core-authentic-49",
@@ -654,7 +654,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 52,
     senseId: "b1.word.challenge.difficult_task",
     exampleSentence: "Hiking through the steep mountain pass meant they had to face a difficult challenge.",
-    exampleTranslation: "Sarp dağ geçidinde yürümek, zorlu bir engelle yüzleşmek zorunda oldukları anlamına geliyordu.",
+    exampleTranslation: "Sarp dağ geçidinde yürümek, büyük bir zorlukla yüzleşecekleri anlamına geliyordu.",
   },
   {
     id: "b1-core-adapt-54",
@@ -767,7 +767,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
   {
     id: "b1-core-source-63",
     word: "source",
-    meaning: "kaynak",
+    meaning: "bilgi kaynağı",
     partOfSpeech: "noun",
     topic: "Medya ve Toplum",
     unitId: "b1-u03",
@@ -1175,7 +1175,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
   {
     id: "b1-core-consequence-97",
     word: "consequence",
-    meaning: "sonuç",
+    meaning: "doğurduğu sonuç",
     partOfSpeech: "noun",
     topic: "Hedefler ve Kararlar",
     unitId: "b1-u04",
@@ -1302,7 +1302,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 106,
     senseId: "b1.word.persist.continue_firmly",
     exampleSentence: "If you persist despite difficulties, you will eventually conquer complex grammar rules.",
-    exampleTranslation: "Zorluklara rağmen ısrarla sürdürürseniz, sonunda karmaşık dil bilgisi kurallarını fethedeceksiniz.",
+    exampleTranslation: "Zorluklara rağmen ısrarla sürdürürseniz, sonunda karmaşık dil bilgisi kurallarının üstesinden geleceksiniz.",
   },
   {
     id: "b1-core-overcome-108",
@@ -1434,7 +1434,7 @@ const RAW_B1_ITEMS: B1RawItem[] = [
     order: 117,
     senseId: "b1.word.alternative.viable_substitute",
     exampleSentence: "Solar energy represents a viable alternative to burning coal for municipal power.",
-    exampleTranslation: "Güneş enerjisi, belediye elektriği için kömür yakmaya uygulanabilir bir alternatif temsil eder.",
+    exampleTranslation: "Güneş enerjisi, belediye elektriği için kömür yakmaya karşı uygulanabilir bir alternatiftir.",
   },
   {
     id: "b1-core-outcome-119",

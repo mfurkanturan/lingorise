@@ -167,7 +167,7 @@ export const A2_DISTRACTORS: Record<string, [string, string]> = {
   "online shopping": ["internet ticareti", "web sipari\u015fi"],
   "opinion": ["d\u00fc\u015f\u00fcnce", "bak\u0131\u015f a\u00e7\u0131s\u0131"],
   "order": ["talep etmek", "istek yazmak"],
-  "overtime": ["ek \u00e7al\u0131\u015fma", "fazla mesai"],
+  "overtime": ["ek \u00e7al\u0131\u015fma", "tam mesai"],
   "package": ["koli", "posta zarf\u0131"],
   "party": ["e\u011flence", "kutlama"],
   "passport": ["kimlik kart\u0131", "s\u00fcr\u00fcc\u00fc belgesi"],

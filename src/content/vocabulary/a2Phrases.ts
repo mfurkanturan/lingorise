@@ -53,7 +53,7 @@ const rows: Row[] = [
   ["Sosyal Yaşam","keep in touch","iletişimde kalmak","/kiːp ɪn tʌtʃ/","Let's keep in touch after the trip.","Geziden sonra iletişimde kalalım."],
   ["Sosyal Yaşam","get along with","… ile iyi geçinmek","/ɡet əˈlɔːŋ wɪð/","I get along with my neighbours.","Komşularımla iyi geçinirim."],
   ["Sosyal Yaşam","have fun","eğlenmek","/hæv fʌn/","The children had fun at the party.","Çocuklar partide eğlendi."],
-  ["Sosyal Yaşam","take care of","… ile ilgilenmek","/teɪk ker əv/","Can you take care of my cat?","Kedimle ilgilenebilir misin?"],
+  ["Sosyal Yaşam","take care of","…e bakmak, göz kulak olmak","/teɪk ker əv/","Can you take care of my cat?","Kedimle ilgilenebilir misin?"],
 ];
 
 // Each pair is authored for the target phrase.  They are plausible A2

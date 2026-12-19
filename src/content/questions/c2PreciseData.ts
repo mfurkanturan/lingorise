@@ -544,8 +544,8 @@ export const C2_PRECISE_ITEMS: C2ItemRaw[] = [
     collocation: "public discourse",
     senseId: "discourse.n.organized-communication",
     register: "academic",
-    exampleSentence: "Pervasive disinformation campaigns have profoundly poisoned public discourse regarding public vaccination programmes.",
-    exampleTranslation: "Yaygın dezenformasyon kampanyaları, kamusal aşı programlarına ilişkin kamusal söylemi derinden zehirledi.",
+    exampleSentence: "Pervasive disinformation campaigns have profoundly poisoned public discourse regarding vaccination programmes.",
+    exampleTranslation: "Yaygın dezenformasyon kampanyaları, aşı programlarına ilişkin kamusal söylemi derinden zehirledi.",
     productionPrompt: "How can academic institutions revitalize rational public discourse during highly polarized electoral cycles? Use 'discourse'."
   },
   {

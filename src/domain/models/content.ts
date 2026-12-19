@@ -82,6 +82,8 @@ export interface MeaningMatchQuestion {
   difficulty?: 1 | 2 | 3 | 4 | 5;
   phonetic?: string;
   partOfSpeech?: PartOfSpeech;
+  /** Words a learner could confuse; decoys are drawn from the same group first. */
+  semanticGroup?: string;
   exampleSentence?: string;
   exampleTranslation?: string;
   contextNote?: string;

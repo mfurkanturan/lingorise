@@ -1,4 +1,5 @@
 import { MeaningMatchQuestion } from "../../domain/models/content";
+import { clozeHint } from "../questions/clozeHint";
 import { computeDifficulty, computeXpReward } from "../questions/difficulty";
 
 type PhraseRow = readonly [
@@ -100,7 +101,7 @@ export const A1_PHRASE_QUESTIONS: MeaningMatchQuestion[] = rows.map(
       collocation,
       productionPrompt,
       pronunciation: word,
-      hint: `${topic.replace(/_/g, " ")} konusunda kullanılan kalıbı seç.`,
+      hint: clozeHint(word, exampleSentence),
       prompt: word,
       answer: meaning,
       options: [meaning, ...wrongOptions],

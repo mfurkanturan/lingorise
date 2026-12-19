@@ -72,7 +72,7 @@ export const A1_PRODUCTION_PROMPTS: Record<string, string> = {
   "homework": "State when you complete your assignments using 'homework'. Write at least 3 words.",
   "book": "Tell what you read in your free time using 'book'. Write at least 3 words.",
   "page": "Instruct a student during reading time using 'page'. Write at least 3 words.",
-  "pen": "Ask to borrow writing stationary using 'pen'. Write at least 3 words.",
+  "pen": "Ask to borrow writing stationery using 'pen'. Write at least 3 words.",
   "paper": "Ask someone to take notes using 'paper'. Write at least 3 words.",
   "bag": "Describe what you take to class using 'bag'. Write at least 3 words.",
   "phone": "Mention where your communication device is using 'phone'. Write at least 3 words.",

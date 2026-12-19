@@ -17,14 +17,21 @@ export function toPickTheWordSession(
   questions: MeaningMatchQuestion[],
   random: () => number = Math.random,
 ): MeaningMatchQuestion[] {
-  const allWords = questions.map((q) => q.word || q.prompt || "").filter(Boolean);
-
   return questions.map((question) => {
     const correctWord = question.word || question.prompt || "";
     const correctMeaning = question.meaning || question.answer || "";
 
-    const decoyPool = Array.from(new Set(allWords)).filter((w) => w !== correctWord);
-    const decoys = [...decoyPool].sort(() => random() - 0.5).slice(0, 2);
+    // Words of the same group, then the same class, make the closest decoys.
+    const rank = (other: MeaningMatchQuestion) => {
+      if (question.semanticGroup && other.semanticGroup === question.semanticGroup) return 0;
+      return other.partOfSpeech === question.partOfSpeech ? 1 : 2;
+    };
+    const decoyPool = [...questions]
+      .sort(() => random() - 0.5)
+      .sort((a, b) => rank(a) - rank(b))
+      .map((q) => q.word || q.prompt || "")
+      .filter((w) => w && w !== correctWord);
+    const decoys = Array.from(new Set(decoyPool)).slice(0, 2);
 
     return {
       ...question,

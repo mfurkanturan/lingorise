@@ -4,9 +4,11 @@ import { A1_EXAMPLE_SENTENCES } from "../vocabulary/a1ExampleSentences";
 import { A1_IPA } from "../vocabulary/a1Ipa";
 import { A1_PHRASE_QUESTIONS } from "../vocabulary/a1Phrases";
 import { A1_COLLOCATIONS } from "../vocabulary/a1Collocations";
+import { a1SemanticGroup } from "../vocabulary/a1SemanticGroups";
 import { getA1ProductionPrompt } from "../vocabulary/a1ProductionPrompts";
 import { computeDifficulty, computeXpReward } from "./difficulty";
 import { ensureProductionMetadata, exampleCollocation } from "../productionMetadata";
+import { clozeHint } from "./clozeHint";
 
 const A1_TOPIC_NOTES: Record<string, string> = {
   people: "Kendini ve yakın çevrendeki kişileri anlatırken kullanılır.",
@@ -63,6 +65,7 @@ function a1EditorialMetadata(question: MeaningMatchQuestion): MeaningMatchQuesti
     collocation: validCollocation,
     productionPrompt: question.productionPrompt || curatedPrompt,
     cefr: "A1",
+    semanticGroup: a1SemanticGroup(question.word),
     learningItemKind: isPhrase ? "phrase" : "word",
     register: question.register ?? "neutral",
     phonetic: question.phonetic || A1_IPA[wordKey],
@@ -258,29 +261,14 @@ const generatedA1Questions: MeaningMatchQuestion[] = A1_CORE_VOCABULARY
       (c) => c.word !== entry.word && c.meaningTr !== entry.meaningTr
     );
 
-    // Combine candidates preserving preference order while removing duplicate words
-    const candidates: typeof pool = [];
-    const seenWords = new Set<string>();
-    for (const group of [samePosAndTopic, samePos, fallback]) {
-      for (const cand of group) {
-        if (!seenWords.has(cand.word)) {
-          seenWords.add(cand.word);
-          candidates.push(cand);
-        }
-      }
-    }
-
-    // Rotate distractor offset with hash and index to avoid overused pairs
-    const wrongOptions: string[] = [];
-    const poolSize = candidates.length;
-    const offset = (entry.word.charCodeAt(0) * 11 + index * 7);
-    for (let i = 0; i < poolSize; i++) {
-      const cand = candidates[(offset + i) % poolSize];
-      if (!wrongOptions.includes(cand.meaningTr) && cand.meaningTr !== entry.meaningTr) {
-        wrongOptions.push(cand.meaningTr);
-        if (wrongOptions.length === 2) break;
-      }
-    }
+    // Stay inside the most specific tier that can fill both slots; the gap between
+    // the two picks varies per word so the same pair is not repeated across words.
+    const tier = [samePosAndTopic, samePos].find((group) => group.length > 2) ?? fallback;
+    const offset = entry.word.charCodeAt(0) * 11 + index * 7;
+    const gap = 1 + (index % (tier.length - 1));
+    const wrongOptions = Array.from(
+      new Set([offset, offset + gap].map((i) => tier[i % tier.length].meaningTr))
+    );
 
     const wordLower = entry.word.toLowerCase();
     const example = A1_EXAMPLE_SENTENCES[wordLower];
@@ -305,7 +293,7 @@ const generatedA1Questions: MeaningMatchQuestion[] = A1_CORE_VOCABULARY
       contextNote: A1_TOPIC_NOTES[entry.topic],
       pronunciation: entry.word,
       phonetic: A1_IPA[wordLower],
-      hint: `${entry.topic.replace(/_/g, " ")} konusundaki temel kelimeyi seç.`,
+      hint: clozeHint(entry.word, exampleSentence),
       prompt: entry.word,
       answer: entry.meaningTr,
       options: [entry.meaningTr, ...wrongOptions],

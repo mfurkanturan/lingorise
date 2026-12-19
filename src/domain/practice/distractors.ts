@@ -26,18 +26,35 @@ export function randomizeDistractors(
   const correctMeaning = question.meaning || question.answer || "";
   const count = question.wrongOptions?.length || 2;
 
-  const candidatePool = Array.from(
-    new Set(
-      levelPool
-        .map((q) => q.meaning || q.answer || "")
-        .filter((meaning) => meaning && meaning !== correctMeaning)
-    )
-  );
+  const candidatePool = rankedMeanings(question, levelPool, random).filter((meaning) => meaning !== correctMeaning);
 
   // Too little variety in the pool to safely resample — keep the authored
   // decoys rather than risk duplicates or an emptier-than-authored set.
   if (candidatePool.length < count) return question;
 
-  const shuffled = [...candidatePool].sort(() => random() - 0.5);
-  return { ...question, wrongOptions: shuffled.slice(0, count), options: undefined };
+  return { ...question, wrongOptions: candidatePool.slice(0, count), options: undefined };
+}
+
+/**
+ * Meanings ordered by how plausible they are as decoys: same word class and
+ * topic first, then same word class, then the rest. Shuffled within each tier.
+ */
+function rankedMeanings(
+  question: MeaningMatchQuestion,
+  levelPool: MeaningMatchQuestion[],
+  random: () => number
+): string[] {
+  const topicOf = (q: MeaningMatchQuestion) => q.topicId || q.topic;
+  const tierOf = (q: MeaningMatchQuestion) => {
+    if (q.partOfSpeech !== question.partOfSpeech) return 2;
+    if (question.semanticGroup && q.semanticGroup === question.semanticGroup) return -1;
+    return topicOf(q) === topicOf(question) ? 0 : 1;
+  };
+
+  const ranked = [...levelPool]
+    .sort(() => random() - 0.5)
+    .sort((a, b) => tierOf(a) - tierOf(b))
+    .map((q) => q.meaning || q.answer || "")
+    .filter(Boolean);
+  return Array.from(new Set(ranked));
 }

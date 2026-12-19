@@ -43,3 +43,17 @@ console.log("\n43. Randomized Distractors (roadmap Birim 10.1):");
   );
 }
 
+
+console.log("\nDecoys match the word class, and hints do not leak the answer:");
+{
+  const a1Questions = getQuestionsByLevel("A1");
+  const target = a1Questions.find((q) => q.word === "lunch")!;
+  const nounMeanings = new Set(a1Questions.filter((q) => q.partOfSpeech === "noun").map((q) => q.meaning));
+  const decoys = Array.from({ length: 20 }, () => randomizeDistractors(target, a1Questions).wrongOptions).flat();
+  assert(decoys.every((meaning) => nounMeanings.has(meaning)), "A noun only gets noun decoys");
+
+  const all = [...a1Questions, ...getQuestionsByLevel("A2")];
+  assert(!all.some((q) => /konusunda/.test(q.hint || "")), "No hint is the old topic boilerplate");
+  const leaks = all.filter((q) => q.hint?.startsWith("Örnek cümle") && new RegExp(`\\b${q.word}\\b`, "i").test(q.hint));
+  assert(leaks.length === 0, "A cloze hint never contains the target word");
+}

@@ -13,6 +13,7 @@ function useLessonAudio() {
   const { speechService } = useApplication();
   const [playing, setPlaying] = useState(false);
   const [audioError, setAudioError] = useState(false);
+  const [slow, setSlow] = useState(false);
   useEffect(() => () => { void speechService.stop(); }, [speechService]);
   function stop() {
     void speechService.stop();
@@ -23,12 +24,16 @@ function useLessonAudio() {
     if (playing) { stop(); return; }
     setPlaying(true);
     setAudioError(false);
-    void speechService.speak(text, { language: "en-US", rate: 0.88,
+    void speechService.speak(text, { language: "en-US", rate: slow ? 0.72 : 0.92,
       onDone: () => setPlaying(false), onStopped: () => setPlaying(false),
       onError: () => { setPlaying(false); setAudioError(true); } });
   }
+  function toggleSpeed() {
+    if (playing) stop();
+    setSlow(current => !current);
+  }
   function reset() { stop(); setAudioError(false); }
-  return { playing, audioError, play, stop, reset };
+  return { playing, audioError, slow, play, stop, reset, toggleSpeed };
 }
 type LessonAudio = ReturnType<typeof useLessonAudio>;
 
@@ -50,8 +55,25 @@ function StoryPlayer({ passage, c, audio }: { passage?: string; c: LessonCopy; a
           />
         ))}
       </View>
-      <Action primary={audio.playing} icon={audio.playing ? "stop" : "volume-high-outline"} label={audio.playing ? c.stop : c.playStory}
-        onPress={() => audio.play(passage)} />
+      <View style={s.soundControls}>
+        <View style={s.soundMainAction}>
+          <Action
+            primary={audio.playing}
+            icon={audio.playing ? "stop" : "volume-high-outline"}
+            label={audio.playing ? c.stop : c.playStory}
+            onPress={() => audio.play(passage)}
+          />
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={audio.slow ? "1x" : "0.75x"}
+          accessibilityState={{ selected: audio.slow }}
+          style={({ pressed }) => [s.speedBtn, audio.slow && s.speedBtnActive, pressed && s.pressed]}
+          onPress={audio.toggleSpeed}
+        >
+          <Text style={[s.speedText, audio.slow && s.speedTextActive]}>{audio.slow ? "0.75×" : "1×"}</Text>
+        </Pressable>
+      </View>
       {audio.audioError && (
         <>
           <Text accessibilityLiveRegion="polite" style={s.bodyText}>{c.audioUnavailableLong}</Text>

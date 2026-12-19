@@ -61,6 +61,15 @@ export const s = StyleSheet.create({
   soundWaveBarActive: {
     backgroundColor: C.attentionStrong,
   },
+  soundControls: { flexDirection: "row", alignItems: "center", gap: 8 },
+  soundMainAction: { flex: 1 },
+  speedBtn: {
+    minWidth: 56, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: C.primaryBorder,
+    backgroundColor: C.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 10,
+  },
+  speedBtnActive: { backgroundColor: C.primary, borderColor: C.primary },
+  speedText: { fontFamily: fonts.bodyBold, fontSize: 13.5, color: C.primary },
+  speedTextActive: { color: C.surface },
   back: {
     minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center",
     backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: radius.md,

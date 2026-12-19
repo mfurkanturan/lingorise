@@ -572,7 +572,7 @@ export const C2_SPECIALIST_ITEMS: C2ItemRaw[] = [
     senseId: "alignment.n.consistency-of-goals",
     register: "professional",
     exampleSentence: "The corporate restructuring aimed to achieve strategic alignment between short-term quarterly revenue targets and multi-decade decarbonization pledges.",
-    exampleTranslation: "Kurumsal yeniden yapılanma; kısa vadeli üç aylık gelir hedefleri ile çok on yıllık karbonsuzlaşma taahhütleri arasında stratejik bir uyum ve hizalanma sağlamayı amaçladı.",
+    exampleTranslation: "Kurumsal yeniden yapılanma; kısa vadeli üç aylık gelir hedefleri ile çok on yıllık karbonsuzlaşma taahhütleri arasında stratejik bir uyum sağlamayı amaçladı.",
     productionPrompt: "Explain how enterprise software leadership maintains strategic alignment between technical refactoring roadmaps and sales expansion priorities. Use 'alignment'."
   },
   {
@@ -698,7 +698,7 @@ export const C2_SPECIALIST_ITEMS: C2ItemRaw[] = [
     senseId: "provision.n.supply-clause",
     register: "formal",
     exampleSentence: "The cross-border joint venture agreement included a specific contractual provision indemnifying the minority partner against sovereign expropriation.",
-    exampleTranslation: "Sınır ötesi ortak girişim anlaşması, azınlık ortağını devlet kamulaştırmasına karşı tazmin eden özel bir sözleşme hükmü ve maddesi içeriyordu.",
+    exampleTranslation: "Sınır ötesi ortak girişim anlaşması, azınlık ortağını devlet kamulaştırmasına karşı tazmin eden özel bir sözleşme hükmü içeriyordu.",
     productionPrompt: "Draft an international commercial clause detailing an enforceable contractual provision regarding binding arbitration in Geneva. Use 'provision'."
   }
 ];

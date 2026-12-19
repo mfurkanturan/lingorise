@@ -47,6 +47,7 @@ function rankedMeanings(
   const topicOf = (q: MeaningMatchQuestion) => q.topicId || q.topic;
   const tierOf = (q: MeaningMatchQuestion) => {
     if (q.partOfSpeech !== question.partOfSpeech) return 2;
+    if (question.semanticGroup && q.semanticGroup === question.semanticGroup) return -1;
     return topicOf(q) === topicOf(question) ? 0 : 1;
   };
 

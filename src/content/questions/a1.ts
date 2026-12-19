@@ -4,6 +4,7 @@ import { A1_EXAMPLE_SENTENCES } from "../vocabulary/a1ExampleSentences";
 import { A1_IPA } from "../vocabulary/a1Ipa";
 import { A1_PHRASE_QUESTIONS } from "../vocabulary/a1Phrases";
 import { A1_COLLOCATIONS } from "../vocabulary/a1Collocations";
+import { a1SemanticGroup } from "../vocabulary/a1SemanticGroups";
 import { getA1ProductionPrompt } from "../vocabulary/a1ProductionPrompts";
 import { computeDifficulty, computeXpReward } from "./difficulty";
 import { ensureProductionMetadata, exampleCollocation } from "../productionMetadata";
@@ -64,6 +65,7 @@ function a1EditorialMetadata(question: MeaningMatchQuestion): MeaningMatchQuesti
     collocation: validCollocation,
     productionPrompt: question.productionPrompt || curatedPrompt,
     cefr: "A1",
+    semanticGroup: a1SemanticGroup(question.word),
     learningItemKind: isPhrase ? "phrase" : "word",
     register: question.register ?? "neutral",
     phonetic: question.phonetic || A1_IPA[wordKey],

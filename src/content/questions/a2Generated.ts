@@ -1,4 +1,5 @@
 import { MeaningMatchQuestion } from "../../domain/models/content";
+import { clozeHint } from "./clozeHint";
 import { computeDifficulty, computeXpReward } from "./difficulty";
 import { A2_DISTRACTORS } from "../vocabulary/a2Distractors";
 import { A2_COLLOCATIONS } from "../vocabulary/a2Collocations";
@@ -323,7 +324,7 @@ export const a2GeneratedQuestions: MeaningMatchQuestion[] = TOPICS.flatMap((bloc
       productionPrompt,
       contextNote: `${block.topic} konusu için A2 seviyesi çekirdek kelime.`,
       pronunciation: word,
-      hint: `${block.topic} konusundaki kelimeyi seç.`,
+      hint: clozeHint(word, exampleSentence),
       prompt: word,
       answer: meaningTr,
       options: [meaningTr, ...wrongOptions],

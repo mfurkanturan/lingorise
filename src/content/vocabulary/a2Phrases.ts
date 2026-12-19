@@ -1,4 +1,5 @@
 import { MeaningMatchQuestion } from "../../domain/models/content";
+import { clozeHint } from "../questions/clozeHint";
 import { computeDifficulty, computeXpReward } from "../questions/difficulty";
 
 type Row = readonly [string, string, string, string, string, string];
@@ -124,7 +125,7 @@ export const A2_PHRASE_QUESTIONS: MeaningMatchQuestion[] = rows.map(([topic, wor
   wrongOptions, xp: computeXpReward("A2", word), difficulty: computeDifficulty("A2", word),
   phonetic, partOfSpeech: "phrase", learningItemKind: "phrase", cefr: "A2", register: "neutral",
   exampleSentence, exampleTranslation, contextNote: "A2 günlük yaşam bağlamında kullanılan kalıptır.", pronunciation: word,
-  hint: `${topic} konusunda kullanılan kalıbı seç.`, prompt: word, answer: meaning, options: [meaning, ...wrongOptions],
+  hint: clozeHint(word, exampleSentence), prompt: word, answer: meaning, options: [meaning, ...wrongOptions],
   senseId: `a2.phrase.${word.replace(/[^a-z]+/gi, "-").toLowerCase()}`, source: "A2 editorial rewrite 2026-09", reviewer: "LingoRise editorial QA", reviewedAt: "2026-09-11", editorialStatus: "needs_review", status: "published",
 };
 });

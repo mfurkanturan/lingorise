@@ -16,7 +16,7 @@ interface Props {
   onReduceMotionToggle?: (reduced: boolean) => void;
 }
 
-const trackColor = { false: C.line, true: C.attentionStrong };
+const trackColor = { false: C.primaryBorder, true: C.attentionStrong };
 
 /** Reminder, sound and motion toggles as rows of the preferences group. */
 export function SoundAndMotionCard({

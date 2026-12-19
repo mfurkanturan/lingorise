@@ -1,8 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, DevSettings, Pressable, StyleSheet, Text, View } from "react-native";
-import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Brand } from "./Brand";
-import { C, radius } from "../theme/colors";
+import { C } from "../theme/colors";
 import { LevelCode } from "../domain/models/content";
 import { copyByLocale, Locale } from "../i18n/en";
 
@@ -23,12 +22,8 @@ export function GlobalTopBar({
   levelLabel,
   streakLabel,
   onLevelPress,
-  onRefresh,
 }: GlobalTopBarProps) {
-  const [refreshing, setRefreshing] = useState(false);
-
   const copy = copyByLocale[locale].home;
-  const courseName = copy.courseName;
 
   return (
     <View style={S.hdr}>
@@ -37,32 +32,7 @@ export function GlobalTopBar({
       </View>
 
       <View style={S.actions}>
-        {/* Dev reload button (only in dev mode) */}
-        {__DEV__ && onRefresh && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Metro kodunu yeniden yükle"
-            style={({ pressed }) => [S.devBtn, pressed && S.btnPre]}
-            disabled={refreshing}
-            onPress={async () => {
-              if (refreshing) return;
-              try {
-                setRefreshing(true);
-                DevSettings.reload();
-              } finally {
-                setRefreshing(false);
-              }
-            }}
-          >
-            {refreshing ? (
-              <ActivityIndicator size="small" color={C.primary} />
-            ) : (
-              <Ionicons name="refresh" size={14} color={C.primary} />
-            )}
-          </Pressable>
-        )}
-
-        {/* Language & Level Pill Badge: [İNGİLİZCE · A1] */}
+        {/* Compact Level Pill Badge: [A1 v] */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${levelLabel}: ${level}, ${streak} ${streakLabel}`}
@@ -70,8 +40,8 @@ export function GlobalTopBar({
           style={({ pressed }) => [S.levelPill, pressed && S.btnPre]}
           onPress={onLevelPress}
         >
-          <Text style={S.levelPillTxt}>
-            {courseName} · {level}
+          <Text style={S.levelPillTxt} numberOfLines={1}>
+            {level}
           </Text>
           <Ionicons name="chevron-down" size={14} color={C.primary} />
         </Pressable>
@@ -96,25 +66,22 @@ const S = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     paddingTop: 8,
-    paddingHorizontal: 18,
+    paddingHorizontal: 16,
     paddingBottom: 6,
     backgroundColor: C.canvas,
     minHeight: 50,
+    gap: 8,
   },
   brandWrap: {
     justifyContent: "center",
+    flexShrink: 0,
   },
   actions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-  },
-  devBtn: {
-    width: 28,
-    height: 32,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.sm,
+    gap: 8,
+    flexShrink: 1,
+    justifyContent: "flex-end",
   },
   btnPre: {
     opacity: 0.75,
@@ -127,21 +94,23 @@ const S = StyleSheet.create({
     backgroundColor: C.surface,
     borderWidth: 1,
     borderColor: C.line,
-    paddingHorizontal: 14,
-    minHeight: 44,
-    borderRadius: 22,
-    gap: 6,
+    paddingHorizontal: 12,
+    minHeight: 36,
+    borderRadius: 18,
+    gap: 4,
   },
   levelPillTxt: {
     color: C.primary,
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.3,
   },
   bellBtn: {
-    width: 36,
-    height: 36,
+    width: 34,
+    height: 34,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 18,
+    borderRadius: 17,
+    flexShrink: 0,
   },
 });

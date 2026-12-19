@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Linking, Modal, Pressable, SafeAreaView, ScrollView, Text, View } from "react-native";
+import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Copy } from "../../../i18n/en";
 import { C } from "../../../theme/colors";
 import { S } from "./DataManagementCard.styles";
@@ -12,7 +13,7 @@ export function PrivacyPolicyModal({ copy, visible, onClose }: { copy: Copy; vis
       animationType="slide"
       onRequestClose={() => onClose()}
     >
-      <SafeAreaView style={S.modalSafe}>
+      <SafeAreaView style={S.modalSafe} edges={["top", "bottom"]}>
         <View style={S.modalShell}>
           <View style={S.modalHeader}>
             <Text style={S.modalTitle}>{copy.profile.privacyModalTitle}</Text>

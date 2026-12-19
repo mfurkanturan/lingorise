@@ -4,8 +4,8 @@ import { HomeViewModel } from "../home.types";
 import { homeStyles as S } from "../home.styles";
 import { HomeMascot } from "./HomeMascot";
 
-export function HomeGreeting({ copy, viewModel }: {
-  copy: Copy; viewModel: HomeViewModel; isNewLearner?: boolean;
+export function HomeGreeting({ copy, viewModel, hideSubtitle = false }: {
+  copy: Copy; viewModel: HomeViewModel; isNewLearner?: boolean; hideSubtitle?: boolean;
 }) {
   const unitLabel = (copy.home.unitLabel)
     .replace("{current}", String(viewModel.unitNumber))
@@ -22,7 +22,7 @@ export function HomeGreeting({ copy, viewModel }: {
         </View>
         <HomeMascot />
       </View>
-      <Text style={S.subtitle}>{viewModel.greetingSubtitle}</Text>
+      {!hideSubtitle && <Text style={S.subtitle}>{viewModel.greetingSubtitle}</Text>}
     </View>
   );
 }

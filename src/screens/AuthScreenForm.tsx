@@ -116,7 +116,7 @@ export function AuthFormActions(props: AuthScreenBodyProps) {
     <>
       {!!error && (
         <View style={S.errorBox} accessibilityLiveRegion="assertive">
-          <Ionicons name="alert-circle" size={17} color={C.attentionText} />
+          <Ionicons name="alert-circle" size={17} color={C.errorText} />
           <Text style={S.errorText}>{error}</Text>
         </View>
       )}

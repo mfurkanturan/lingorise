@@ -1,5 +1,6 @@
 import { Platform, StyleSheet } from "react-native";
 import { C, radius } from "../../../theme/colors";
+import { fonts } from "../../../theme/typography";
 export const S = StyleSheet.create({
   card: {
     backgroundColor: C.surface,
@@ -92,8 +93,8 @@ export const S = StyleSheet.create({
   },
   modalTitle: {
     color: C.ink,
-    fontSize: 17,
-    fontWeight: "800",
+    fontFamily: fonts.display,
+    fontSize: 18,
   },
   modalCloseBtn: {
     width: 36,

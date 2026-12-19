@@ -3,6 +3,10 @@ import { C, radius } from "../../../theme/colors";
 import { fonts, typeScale } from "../../../theme/typography";
 
 export const S = StyleSheet.create({
+  identityOpen: {
+    paddingVertical: 4,
+    gap: 12,
+  },
   card: {
     backgroundColor: C.surface,
     borderRadius: 12,
@@ -63,12 +67,12 @@ export const S = StyleSheet.create({
     marginTop: 8,
     alignSelf: "flex-start",
     backgroundColor: C.attentionStrong,
-    borderRadius: 23,
+    borderRadius: radius.md,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
   },
   authBtnTxt: {
     color: C.surface,

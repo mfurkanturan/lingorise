@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { LevelCode } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
@@ -29,15 +29,22 @@ export interface AccountIdentityCardProps {
   onChangeLevel: () => void;
 }
 
-/** Avatar, editable name, progress line and avatar picker shared by guest and signed-in states. */
+/** Compact open identity row; tapping the avatar reveals the avatar picker. */
 export function AccountIdentityCard(props: AccountIdentityCardProps) {
-  const { copy, name, extra, badge, avatarIcon, nameEditing, stats, onChangeLevel } = props;
+  const { copy, name, extra, badge, avatarIcon, nameEditing, stats } = props;
+  const [pickerOpen, setPickerOpen] = useState(false);
+
   return (
-    <View style={S.card}>
+    <View style={S.identityOpen}>
       <View style={S.headerRow}>
-        <View style={S.avatarLarge}>
-          <Ionicons name={avatarIcon} size={38} color={C.primary} />
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={copy.profile.avatarPickerLabel}
+          style={({ pressed }) => [S.avatarLarge, pressed && S.pressed]}
+          onPress={() => setPickerOpen(open => !open)}
+        >
+          <Ionicons name={avatarIcon} size={36} color={C.primary} />
+        </Pressable>
         <View style={S.copy}>
           <View style={S.nameRow}>
             <EditableAccountName
@@ -56,17 +63,18 @@ export function AccountIdentityCard(props: AccountIdentityCardProps) {
           <Text style={S.identityMeta}>
             {stats.level} · {stats.xp} XP · {stats.streak} {copy.home.streakSuffix} seri
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={copy.profile.changeLevelBtn}
-            style={({ pressed }) => [S.changeLevelBtn, pressed && S.pressed]}
-            onPress={onChangeLevel}
-          >
-            <Text style={S.changeLevelTxt}>{copy.profile.changeLevelBtn}</Text>
-          </Pressable>
         </View>
       </View>
-      <AvatarPicker copy={copy} avatarId={props.avatarId} onAvatarChange={props.onAvatarChange} />
+      {pickerOpen && (
+        <AvatarPicker
+          copy={copy}
+          avatarId={props.avatarId}
+          onAvatarChange={(id) => {
+            props.onAvatarChange?.(id);
+            setPickerOpen(false);
+          }}
+        />
+      )}
     </View>
   );
 }

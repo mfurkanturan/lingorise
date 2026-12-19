@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { C } from "../../../theme/colors";
+import { C, radius } from "../../../theme/colors";
 import { fonts, typeScale } from "../../../theme/typography";
 
 export const s = StyleSheet.create({
@@ -8,23 +8,71 @@ export const s = StyleSheet.create({
   title: { fontFamily: fonts.display, fontSize: typeScale.display, color: C.ink },
   section: { flexShrink: 1, fontFamily: fonts.displaySemi, fontSize: typeScale.section, color: C.ink },
   eyebrow: { fontFamily: fonts.bodyBold, color: C.attentionText, fontSize: typeScale.caption },
+  eyebrowCorrect: { fontFamily: fonts.bodyBold, color: C.successText, fontSize: typeScale.caption },
+  eyebrowWrong: { fontFamily: fonts.bodyBold, color: C.errorText, fontSize: typeScale.caption },
   bodyText: { fontFamily: fonts.body, color: C.ink, fontSize: 16, lineHeight: 25 },
-  example: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24, color: C.ink },
+  example: { fontFamily: fonts.bodySemi, fontSize: 15.5, lineHeight: 22, color: C.ink },
+  exampleItem: { gap: 2 },
+  exampleTr: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: C.muted, fontStyle: "italic" },
+  listWrap: { borderTopWidth: 1, borderTopColor: C.line },
+  listRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 14 },
+  listDivider: { borderTopWidth: 1, borderTopColor: C.lineSoft },
+  listNum: { width: 28, fontFamily: fonts.displaySemi, fontSize: 16, color: C.attentionText },
+  listIcon: { width: 24, textAlign: "center" },
+  listCopy: { flex: 1, gap: 2 },
+  listTitle: { fontFamily: fonts.displaySemi, fontSize: 18, lineHeight: 23, color: C.ink },
+  listSub: { fontFamily: fonts.bodyMedium, fontSize: 13, color: C.attentionText },
   caption: { fontFamily: fonts.body, color: C.muted, fontSize: typeScale.caption },
   bar: { flexDirection: "row", alignItems: "center", gap: 12 },
-  panel: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 12, padding: 16, gap: 12 },
+  panel: {
+    backgroundColor: C.surface, borderColor: C.line, borderWidth: 1,
+    borderRadius: radius.md, padding: 16, gap: 12,
+  },
+  examplePanel: {
+    backgroundColor: C.canvasWarm,
+    borderColor: C.line,
+    borderWidth: 1,
+    borderLeftWidth: 3,
+    borderLeftColor: C.attentionStrong,
+    borderRadius: radius.md,
+    padding: 16,
+    gap: 8,
+  },
+  soundCard: {
+    backgroundColor: C.canvasWarm,
+    borderColor: C.primaryBorder,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    padding: 16,
+    gap: 14,
+  },
+  soundWaveRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    height: 36,
+  },
+  soundWaveBar: {
+    width: 4,
+    borderRadius: 2,
+    backgroundColor: C.primaryBorder,
+  },
+  soundWaveBarActive: {
+    backgroundColor: C.attentionStrong,
+  },
   back: {
     minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center",
-    borderWidth: 1, borderColor: C.line, borderRadius: 10,
+    backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: radius.md,
   },
   action: {
     flexDirection: "row", gap: 10, alignItems: "center", minHeight: 48, padding: 13,
-    backgroundColor: C.surface, borderRadius: 10, borderWidth: 1, borderColor: C.line,
+    backgroundColor: C.surface, borderRadius: radius.md, borderWidth: 1, borderColor: C.line,
   },
   primary: { backgroundColor: C.attentionStrong, borderColor: C.attentionStrong, justifyContent: "center" },
   actionText: { flexShrink: 1, color: C.ink, fontFamily: fonts.bodyBold, fontSize: typeScale.body },
   light: { color: C.surface },
   pressed: { opacity: 0.8 },
-  correct: { backgroundColor: C.successSoft },
-  incorrect: { backgroundColor: C.attentionSoft },
+  correct: { backgroundColor: C.successSoft, borderColor: C.successBorder },
+  incorrect: { backgroundColor: C.errorSoft, borderColor: C.errorBorder },
 });

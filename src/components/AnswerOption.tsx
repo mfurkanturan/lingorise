@@ -55,7 +55,7 @@ function OptionIndicator({ state }: { state: OptionState }) {
   if (state === "correct" || state === "revealed") {
     return <Ionicons name="checkmark-circle" size={22} color={C.successText} />;
   }
-  if (state === "wrong") return <Ionicons name="close-circle" size={22} color={C.attentionText} />;
+  if (state === "wrong") return <Ionicons name="close-circle" size={22} color={C.errorText} />;
   if (state === "selected") return <View style={S.radSel}><View style={S.dot} /></View>;
   return <View style={S.rad} />;
 }
@@ -89,22 +89,26 @@ export function AnswerOption(props: Props) {
 }
 
 const S = StyleSheet.create({
-  opt: { minHeight: 54, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
+  opt: { minHeight: 54, backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 14, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md },
   optPre: { backgroundColor: C.primarySubtle, transform: [{ scale: 0.99 }] },
-  optSel: { backgroundColor: C.primarySubtle, borderColor: C.primary, borderWidth: 2 },
+  optSel: { backgroundColor: C.attentionSoft, borderColor: C.attentionStrong, borderWidth: 2 },
   optCor: { backgroundColor: C.successSoft, borderColor: C.success, borderWidth: 2 },
-  optWro: { backgroundColor: C.attentionSoft, borderColor: C.attention, borderWidth: 2 },
+  optWro: { backgroundColor: C.errorSoft, borderColor: C.error, borderWidth: 2 },
   optRev: { backgroundColor: C.successSoft, borderColor: C.success, borderWidth: 1.5, borderStyle: "dashed" },
   optMut: { opacity: 0.45, backgroundColor: C.surface, borderColor: C.line },
   lbl: { flex: 1, color: C.ink, fontFamily: fonts.bodySemi, fontSize: 16, lineHeight: 22 },
-  lblSel: { color: C.primary, fontFamily: fonts.bodyBold },
+  lblSel: { color: C.ink, fontFamily: fonts.bodyBold },
   lblCor: { color: C.successText, fontFamily: fonts.bodyBold },
-  lblWro: { color: C.attentionText, fontFamily: fonts.bodyBold },
+  lblWro: { color: C.errorText, fontFamily: fonts.bodyBold },
   lblMut: { color: C.muted },
   ind: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
   rad: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: C.line, backgroundColor: C.surface },
-  radSel: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.primary, backgroundColor: C.primarySubtle, alignItems: "center", justifyContent: "center" },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.primary },
+  radSel: {
+    width: 22, height: 22, borderRadius: 11, borderWidth: 2,
+    borderColor: C.attentionStrong, backgroundColor: C.attentionSoft,
+    alignItems: "center", justifyContent: "center",
+  },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: C.attentionStrong },
 });
 
 const OPTION_STYLE: Record<OptionState, ViewStyle | null> = {

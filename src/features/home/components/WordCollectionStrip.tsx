@@ -12,59 +12,59 @@ export function WordCollectionStrip({ copy, words, onWordPress, onSeeAll }: {
   onWordPress: (word: CollectedWord) => void;
   onSeeAll: () => void;
 }) {
+  if (words.length === 0) {
+    return (
+      <View style={S.emptyCompact}>
+        <Ionicons name="leaf-outline" size={16} color={C.success} />
+        <Text style={S.emptyCompactText} numberOfLines={1}>{copy.home.collectionEmpty}</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={S.section}>
       <View style={H.sectionRow}>
         <Text accessibilityRole="header" style={H.sectionTitle}>{copy.home.collectionTitle}</Text>
-        {words.length > 0 && (
-          <Pressable accessibilityRole="link" style={H.sectionLinkBtn} onPress={onSeeAll}>
-            <Text style={H.sectionLink}>{copy.home.seeAll}</Text>
-          </Pressable>
-        )}
+        <Pressable accessibilityRole="link" style={H.sectionLinkBtn} onPress={onSeeAll}>
+          <Text style={H.sectionLink}>{copy.home.seeAll}</Text>
+        </Pressable>
       </View>
 
-      {words.length === 0 ? (
-        <View style={S.empty}>
-          <Ionicons name="leaf-outline" size={20} color={C.success} />
-          <Text style={S.emptyText}>{copy.home.collectionEmpty}</Text>
-        </View>
-      ) : (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={S.row}
-          style={S.scroller}
-        >
-          {words.map((word) => (
-            <Pressable
-              key={word.id}
-              accessibilityRole="button"
-              accessibilityLabel={copy.home.collectionCardAccessibility
-                .replace("{word}", word.word)
-                .replace("{meaning}", word.meaning)}
-              style={({ pressed }) => [S.card, pressed && S.pressed]}
-              onPress={() => onWordPress(word)}
-            >
-              <View style={S.cardTop}>
-                <Ionicons name="leaf" size={22} color={C.growth} />
-                <View style={S.levelTag}>
-                  <Text style={S.levelText}>{word.level}</Text>
-                </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={S.row}
+        style={S.scroller}
+      >
+        {words.map((word) => (
+          <Pressable
+            key={word.id}
+            accessibilityRole="button"
+            accessibilityLabel={copy.home.collectionCardAccessibility
+              .replace("{word}", word.word)
+              .replace("{meaning}", word.meaning)}
+            style={({ pressed }) => [S.card, pressed && S.pressed]}
+            onPress={() => onWordPress(word)}
+          >
+            <View style={S.cardTop}>
+              <Ionicons name="leaf" size={22} color={C.growth} />
+              <View style={S.levelTag}>
+                <Text style={S.levelText}>{word.level}</Text>
               </View>
-              <Text numberOfLines={1} style={S.word}>{word.word}</Text>
-              {word.phonetic ? <Text numberOfLines={1} style={S.phonetic}>{word.phonetic}</Text> : null}
-              <View style={S.rule} />
-              <Text numberOfLines={1} style={S.meaning}>{word.meaning}</Text>
-            </Pressable>
-          ))}
-          {words.length < 3 && (
-            <View style={S.hint}>
-              <Ionicons name="leaf-outline" size={20} color={C.success} />
-              <Text style={S.hintText}>{copy.home.collectionGrowHint}</Text>
             </View>
-          )}
-        </ScrollView>
-      )}
+            <Text numberOfLines={1} style={S.word}>{word.word}</Text>
+            {word.phonetic ? <Text numberOfLines={1} style={S.phonetic}>{word.phonetic}</Text> : null}
+            <View style={S.rule} />
+            <Text numberOfLines={1} style={S.meaning}>{word.meaning}</Text>
+          </Pressable>
+        ))}
+        {words.length < 3 && (
+          <View style={S.hint}>
+            <Ionicons name="leaf-outline" size={20} color={C.success} />
+            <Text style={S.hintText}>{copy.home.collectionGrowHint}</Text>
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
@@ -91,17 +91,21 @@ const S = StyleSheet.create({
   phonetic: { color: C.muted, fontSize: 12 },
   rule: { height: 1, backgroundColor: C.line, marginVertical: 2 },
   meaning: { color: C.ink, fontFamily: fonts.body, fontSize: 13 },
-  empty: {
+  emptyCompact: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    padding: 16,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: C.line,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 12,
+    backgroundColor: C.canvasWarm,
   },
-  emptyText: { flex: 1, color: C.muted, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19 },
+  emptyCompactText: {
+    flex: 1,
+    color: C.muted,
+    fontFamily: fonts.bodyMedium,
+    fontSize: 12.5,
+  },
   hint: {
     width: 168,
     minHeight: 108,

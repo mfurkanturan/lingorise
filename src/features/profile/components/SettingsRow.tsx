@@ -6,7 +6,7 @@ import { fonts, typeScale } from "../../../theme/typography";
 
 interface Props {
   icon: keyof typeof Ionicons.glyphMap;
-  tint: string;
+  tint?: string;
   title: string;
   /** Value, toggle or control shown on the right. Omitted on a tappable row, which gets a chevron. */
   right?: ReactNode;
@@ -15,12 +15,12 @@ interface Props {
   isFirst?: boolean;
 }
 
-/** One line of a grouped settings card: pastel icon circle, title, control. */
-export function SettingsRow({ icon, tint, title, right, onPress, destructive, isFirst }: Props) {
+/** One line of an open settings list: monochrome outline icon, title, control. */
+export function SettingsRow({ icon, title, right, onPress, destructive, isFirst }: Props) {
   const content = (
     <>
-      <View style={[S.icon, { backgroundColor: tint }]}>
-        <Ionicons name={icon} size={20} color={destructive ? C.attentionText : C.primary} />
+      <View style={S.icon}>
+        <Ionicons name={icon} size={20} color={destructive ? C.errorText : C.muted} />
       </View>
       <Text numberOfLines={1} style={[S.title, destructive && S.titleDestructive]}>{title}</Text>
       {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={C.muted} /> : null)}
@@ -42,7 +42,7 @@ export function SettingsRow({ icon, tint, title, right, onPress, destructive, is
   return <View style={[S.row, !isFirst && S.divider]}>{content}</View>;
 }
 
-/** The cream card a group of SettingsRows sits in, with its serif heading. */
+/** Open editorial list directly on the canvas with a serif section heading. */
 export function SettingsGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <View style={S.group}>
@@ -54,21 +54,17 @@ export function SettingsGroup({ title, children }: { title: string; children: Re
 
 const S = StyleSheet.create({
   group: {
-    backgroundColor: C.surface,
-    borderWidth: 1,
-    borderColor: C.line,
-    borderRadius: 12,
-    paddingTop: 12,
-    paddingHorizontal: 14,
-    paddingBottom: 4,
-    gap: 6,
+    borderTopWidth: 1,
+    borderTopColor: C.line,
+    paddingTop: 16,
+    gap: 4,
   },
-  groupTitle: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section, marginLeft: 2 },
+  groupTitle: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section },
   list: {},
-  row: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 56, paddingVertical: 6 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 54, paddingVertical: 6 },
   divider: { borderTopWidth: 1, borderTopColor: C.lineSoft },
   pressed: { opacity: 0.7 },
-  icon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1, color: C.ink, fontFamily: fonts.body, fontSize: 15 },
-  titleDestructive: { color: C.attentionText, fontFamily: fonts.bodySemi },
+  icon: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  title: { flex: 1, color: C.ink, fontFamily: fonts.bodyMedium, fontSize: 15 },
+  titleDestructive: { color: C.errorText, fontFamily: fonts.bodySemi },
 });

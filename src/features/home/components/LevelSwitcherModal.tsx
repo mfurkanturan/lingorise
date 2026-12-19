@@ -28,7 +28,7 @@ function LevelStatusTag({ copy, current, earned, ready }: {
   copy: Copy; current: boolean; earned: boolean; ready: boolean;
 }) {
   if (current) {
-    return <View style={S.tagCurrent}><Text style={S.tagCurrentTxt}>{copy.home.levelSwitchCurrent}</Text></View>;
+    return <Ionicons name="checkmark-circle" size={22} color={C.attentionStrong} />;
   }
   if (earned) {
     return (
@@ -56,7 +56,7 @@ function LevelOptionRow({ entry, copy, current, ready, seen, total, earned, onPi
       </View>
       <View style={S.rowCopy}>
         <Text style={S.rowTitle}>{entry.title}</Text>
-        <Text style={S.rowMeta}>{ready ? `${seen} / ${total} ${copy.home.levelSwitchWordCountSuffix}` : copy.home.levelSwitchSoon}</Text>
+        <Text style={S.rowMeta}>{ready ? `${seen} / ${total} ${copy.home.levelSwitchWordCountSuffix}` : ""}</Text>
       </View>
       <LevelStatusTag copy={copy} current={current} earned={earned} ready={ready} />
     </Pressable>

@@ -22,9 +22,9 @@ export function BadgeItem({ badge, unlocked, copy }: { badge: BadgeItemData; unl
         )}
       </View>
       <Text style={S.badgeItemName} numberOfLines={2}>{badge.name}</Text>
-      <Text style={unlocked ? S.badgeUnlockedStatus : S.badgeLockedStatus}>
-        {unlocked ? (copy.home.badgeStatusUnlocked) : (copy.home.badgeStatusLocked)}
-      </Text>
+      {unlocked && (
+        <Text style={S.badgeUnlockedStatus}>{copy.home.badgeStatusUnlocked}</Text>
+      )}
       <Text style={S.badgeCondition} numberOfLines={2}>{badge.condition}</Text>
     </View>
   );

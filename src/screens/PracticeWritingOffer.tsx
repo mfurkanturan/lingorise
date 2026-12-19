@@ -80,7 +80,7 @@ export function PracticeExitDialog({ copy, exit, sessionMode, reduceMotion }: {
       title={exit.title}
       message={exit.message}
       appearance="session"
-      icon={{ name: isExam ? "school-outline" : "leaf-outline" }}
+      icon={isExam ? { name: "school-outline" } : undefined}
       primaryAction={{
         label: isExam ? copy.game.examExitCancel : copy.game.exitCancel,
         onPress: exit.cancelExit,

@@ -1,7 +1,6 @@
 import { Pressable, Text, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { InfoButton } from "../components/InfoButton";
 import { S } from "./PracticeHubScreen.styles";
-import { C } from "../theme/colors";
 import { Copy } from "../i18n/en";
 import { formatTemplate } from "../utils/formatters";
 
@@ -18,25 +17,19 @@ interface Props {
 }
 
 /**
- * Session length and direction. Secondary to the hero card above it (CD-002:
- * config used to lead the screen, ahead of the motivating hero).
+ * Quiet session length and direction controls directly on the canvas.
  */
 export function PracticeHubSettings({
   copy, practiceSessionSize, onPracticeSessionSizeChange, reverseMode, onReverseModeChange,
 }: Props) {
   return (
-    <View style={S.settingsCard}>
+    <View style={S.settingsSection}>
       <View style={S.settingRow}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, S.settingIconAttention]}>
-            <Ionicons name="time-outline" size={22} color={C.primary} />
-          </View>
-          <View style={S.settingCopy}>
-            <Text style={S.settingTitle}>{copy.game.hubSessionLength}</Text>
-            <Text style={S.settingHint}>
-              {formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}
-            </Text>
-          </View>
+          <Text style={S.settingTitle}>{copy.game.hubSessionLength}</Text>
+          <Text style={S.settingHint}>
+            {formatTemplate(copy.game.hubSessionLengthHint, { count: practiceSessionSize })}
+          </Text>
         </View>
         <View style={S.segment}>
           {SESSION_SIZES.map((size) => (
@@ -56,13 +49,14 @@ export function PracticeHubSettings({
 
       <View style={[S.settingRow, S.settingRowDivider]}>
         <View style={S.settingHead}>
-          <View style={[S.settingIcon, S.settingIconSuccess]}>
-            <Ionicons name="swap-horizontal" size={22} color={C.primary} />
-          </View>
-          <View style={S.settingCopy}>
+          <View style={S.settingTitleRow}>
             <Text style={S.settingTitle}>{copy.game.hubDirection}</Text>
-            <Text style={S.settingHint}>{copy.game.hubDirectionHint}</Text>
+            <InfoButton
+              title={copy.game.hubDirection}
+              message="İngilizce → Türkçe anlam tanımayı güçlendirir. Türkçe → İngilizce ise kelimeyi aktif olarak hatırlayıp kullanmana yardımcı olur."
+            />
           </View>
+          <Text style={S.settingHint}>{copy.game.hubDirectionHint}</Text>
         </View>
         <View style={S.segment}>
           {[false, true].map((reverse) => (
@@ -73,7 +67,7 @@ export function PracticeHubSettings({
               style={[S.segmentItem, reverseMode === reverse && S.segmentItemActive]}
               onPress={() => onReverseModeChange(reverse)}
             >
-              <Text style={[S.segmentText, reverseMode === reverse && S.segmentTextActive]}>
+              <Text numberOfLines={1} style={[S.segmentText, reverseMode === reverse && S.segmentTextActive]}>
                 {reverse ? copy.game.hubModePickWord : copy.game.hubModePickMeaning}
               </Text>
             </Pressable>

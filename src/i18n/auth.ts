@@ -83,7 +83,7 @@ export const authTr = {
   forgotPasswordSubtitle: "Şifre sıfırlama bağlantısı almak için e-posta adresini gir.",
   sendResetEmailBtn: "Sıfırlama Bağlantısı Gönder →",
   resetEmailSentSuccess: "Şifre sıfırlama bağlantısı e-posta adresine gönderildi.",
-  continueAsGuest: "Hesap Açmadan Devam Et",
+  continueAsGuest: "Hesap açmadan devam et",
   guestNotice: "İlerlemen bu cihazda güvenle saklanır.",
   switchForgotLead: "Giriş ekranına dönmek için ",
   switchForgotLink: "Giriş yap",

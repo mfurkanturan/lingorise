@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, ScrollView, StatusBar, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useApplication } from "../../context/ApplicationContext";
@@ -58,14 +58,14 @@ function ActivityHeader({ c, stage, title, close }: { c: LessonCopy; stage: Stag
 function WordList({ unit, c, onDone }: { unit: EverydayUnit; c: LessonCopy; onDone: () => void }) {
   return (
     <>
-      <View style={s.card}>
+      <View style={s.wordListOpen}>
         {unit.words.map((word, index) => {
           const [english, meaning] = word.split(" · ");
           return (
             <View key={english} style={[s.wordRow, index > 0 && s.divider]}>
               <Ionicons name="leaf-outline" size={18} color={C.growth} />
-              <Text style={s.word}>{english}</Text>
-              <Text style={s.body}>{meaning}</Text>
+              <Text style={s.wordColEn}>{english}</Text>
+              <Text style={s.wordColTr}>{meaning}</Text>
             </View>
           );
         })}
@@ -81,7 +81,7 @@ function StageMaterial({ unit, stage, locale, c, speech }: {
   return (
     <>
       {stage === "grammar" && (
-        <View style={s.card}>
+        <View style={s.examplePanel}>
           <Text style={s.body}>{unit.rule[locale]}</Text>
           <Text style={s.example}>{unit.example}</Text>
         </View>
@@ -93,10 +93,25 @@ function StageMaterial({ unit, stage, locale, c, speech }: {
         </View>
       )}
       {stage === "listening" && (
-        <UnitButton
-          label={speech.cue === unit.passage ? c.stop : c.listenToStory}
-          press={() => speech.listen(unit.passage)}
-        />
+        <View style={s.soundCard}>
+          <View style={s.soundWaveRow} accessible={false}>
+            {[10, 18, 28, 16, 30, 20, 12, 26, 18, 10, 22, 14].map((height, idx) => (
+              <View
+                key={idx}
+                style={[
+                  s.soundWaveBar,
+                  { height },
+                  speech.cue === unit.passage && s.soundWaveBarActive,
+                ]}
+              />
+            ))}
+          </View>
+          <UnitButton
+            primary={speech.cue === unit.passage}
+            label={speech.cue === unit.passage ? c.stop : c.listenToStory}
+            press={() => speech.listen(unit.passage)}
+          />
+        </View>
       )}
       {speech.unavailable && <Text style={s.body}>{c.audioUnavailableShort} {unit.passage}</Text>}
     </>
@@ -156,7 +171,7 @@ function QuizOptions({ quiz, locale, choice, done, onChoose }: {
             <Ionicons
               name={chosen ? (done ? "checkmark-circle" : "close-circle") : "ellipse-outline"}
               size={19}
-              color={chosen ? C.attentionText : C.primaryBorder}
+              color={chosen ? (done ? C.successText : C.errorText) : C.primaryBorder}
             />
           </Pressable>
         );
@@ -169,8 +184,8 @@ function Feedback({ c, done, reason, clue, speech }: {
   c: LessonCopy; done: boolean; reason?: string; clue?: string; speech: UnitSpeech;
 }) {
   return (
-    <View accessibilityLiveRegion="polite" style={s.card}>
-      <Text style={s.tag}>{done ? c.correct : c.tryAgain}</Text>
+    <View accessibilityLiveRegion="polite" style={[s.card, done ? s.correct : s.incorrect]}>
+      <Text style={done ? s.tagCorrect : s.tagWrong}>{done ? c.correct : c.tryAgain}</Text>
       {reason ? <Text style={s.body}>{reason}</Text> : null}
       {clue ? (
         <UnitButton label={speech.cue === clue ? c.stop : c.listenToClue} press={() => speech.listen(clue)} />
@@ -208,7 +223,8 @@ export function UnitActivity({ unit, stage, locale, close, finish, next }: Sessi
   }
   return (
     <Modal visible onRequestClose={close} animationType="fade">
-      <SafeAreaView style={s.page}>
+      <SafeAreaView style={s.page} edges={["top", "bottom"]}>
+        <StatusBar barStyle="dark-content" />
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.sheet}>
           <ActivityHeader c={c} stage={stage} title={unit.title[locale]} close={close} />
           {stage === "words" && showWords ? <WordList unit={unit} c={c} onDone={() => setShowWords(false)} /> : (

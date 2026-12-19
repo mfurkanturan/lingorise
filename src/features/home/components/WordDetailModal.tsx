@@ -32,12 +32,11 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
       <View style={S.overlay}>
         <View style={S.card}>
           <View style={S.topRow}>
-            <View style={S.badge}>
-              <Text style={S.badgeTxt}>{wordData.level} · {getTopicLabel(copy, wordData.topic)}</Text>
-            </View>
+            <Text style={S.badgeTxt}>{wordData.level} · {getTopicLabel(copy, wordData.topic)}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={copy.home.wordDetailClose}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               style={S.closeBtn}
               onPress={onClose}
             >
@@ -62,14 +61,14 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
 
           <View style={S.meaningBox}>
             <Text style={S.meaningTitle}>{copy.home.wordDetailMeaning}</Text>
-            <Text style={S.meaningTxt}>“{wordData.meaning}”</Text>
+            <Text style={S.meaningTxt}>{wordData.meaning}</Text>
           </View>
 
           {wordData.exampleSentence && (
             <View style={S.exampleBox}>
               <Text style={S.exampleTitle}>{copy.home.wordDetailExample}</Text>
-              {wordData.exampleTranslation && <Text style={S.exampleTr}>{wordData.exampleTranslation}</Text>}
               <Text style={S.exampleEn}>{wordData.exampleSentence}</Text>
+              {wordData.exampleTranslation && <Text style={S.exampleTr}>{wordData.exampleTranslation}</Text>}
             </View>
           )}
 
@@ -87,10 +86,12 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
 
 const S = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(28, 27, 26, 0.5)", alignItems: "center", justifyContent: "center", padding: spacing.xl },
-  card: { width: "100%", maxWidth: 380, backgroundColor: C.surface, borderRadius: radius.xl, padding: 22, gap: 14, borderWidth: 1, borderColor: C.line, elevation: 6 },
+  card: {
+    width: "100%", maxWidth: 380, backgroundColor: C.surface, borderRadius: radius.xl,
+    padding: 22, gap: 14, borderWidth: 1, borderColor: C.line, elevation: 2,
+  },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  badge: { backgroundColor: C.primarySoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.xs },
-  badgeTxt: { color: C.primary, fontSize: 11, fontWeight: "800" },
+  badgeTxt: { color: C.muted, fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.6 },
   closeBtn: { padding: 4 },
   wordRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   wordInfo: { flex: 1, gap: 2 },
@@ -98,17 +99,15 @@ const S = StyleSheet.create({
   phonetic: { color: C.muted, fontSize: 13, fontStyle: "italic" },
   audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center" },
   audioBtnPre: { opacity: 0.7, transform: [{ scale: 0.95 }] },
-  meaningBox: {
-    backgroundColor: C.canvas, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.line, gap: 2,
-  },
-  meaningTitle: { color: C.muted, fontSize: 11, fontWeight: "700" },
-  meaningTxt: { color: C.primary, fontSize: 16, fontWeight: "800" },
+  meaningBox: { paddingTop: 4, gap: 2 },
+  meaningTitle: { color: C.muted, fontFamily: fonts.bodyMedium, fontSize: 11.5 },
+  meaningTxt: { color: C.ink, fontFamily: fonts.bodySemi, fontSize: 17 },
   exampleBox: {
-    backgroundColor: C.rewardSoft, padding: 12, borderRadius: radius.md, borderWidth: 1, borderColor: C.rewardBorder,
-    gap: 2,
+    backgroundColor: C.canvasWarm, padding: 14, borderRadius: radius.md,
+    borderLeftWidth: 3, borderLeftColor: C.attentionStrong, gap: 4,
   },
-  exampleTitle: { color: C.rewardText, fontSize: 11, fontWeight: "800" },
-  exampleEn: { color: C.muted, fontSize: 12, fontStyle: "italic" },
-  exampleTr: { color: C.ink, fontSize: 13.5, fontWeight: "700" },
+  exampleTitle: { color: C.attentionText, fontFamily: fonts.bodyBold, fontSize: 11, letterSpacing: 0.4 },
+  exampleEn: { color: C.ink, fontFamily: fonts.bodySemi, fontSize: 14, lineHeight: 20 },
+  exampleTr: { color: C.muted, fontFamily: fonts.body, fontSize: 13, fontStyle: "italic", lineHeight: 18 },
   actions: { marginTop: 4 },
 });

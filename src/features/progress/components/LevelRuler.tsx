@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { StyleSheet, Text, View } from "react-native";
+import { InfoButton } from "../../../components/InfoButton";
 import { Copy } from "../../../i18n/en";
 import { LevelCode } from "../../../domain/models/content";
 import { C } from "../../../theme/colors";
@@ -24,7 +25,13 @@ export function LevelRuler({ copy, level, levelProgressList }: Props) {
   return (
     <View style={S.section}>
       <View style={S.header}>
-        <Text accessibilityRole="header" style={S.title}>{copy.progress.levelRulerTitle}</Text>
+        <View style={S.titleRow}>
+          <Text accessibilityRole="header" style={S.title}>{copy.progress.levelRulerTitle}</Text>
+          <InfoButton
+            title={copy.progress.levelRulerTitle}
+            message="A1'den C2'ye kadar her seviyedeki ilerlemeni gösterir. Çizgi görülen kelimelerle dolar; onay işareti tamamlama sınavının geçildiğini gösterir."
+          />
+        </View>
         <Text style={S.caption}>{level} · {percentLabel}</Text>
       </View>
 
@@ -58,6 +65,7 @@ export function LevelRuler({ copy, level, levelProgressList }: Props) {
 }
 
 const S = StyleSheet.create({
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 6, flexShrink: 1 },
   section: { gap: 12 },
   header: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
   title: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section },

@@ -1,7 +1,7 @@
 import { ReactNode, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { SeedRing } from "../../components/SeedRing";
+import { InfoButton } from "../../components/InfoButton";
 import { useApplication } from "../../context/ApplicationContext";
 import { nextUnitStage, recommendedUnit, reviewDue, stageKey } from "../../domain/learning/everydayUnits";
 import { EverydayUnit, unitStages, UnitStage } from "../../domain/models/lessons";
@@ -14,20 +14,34 @@ import { LessonCopy, Session, stageName, UnitButton, UnitPathProps } from "./uni
 export { ReadingNotes } from "./ReadingNotes";
 export type { UnitPathProps } from "./unitParts";
 
-const UNIT_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = { meet: "people-outline", cafe: "cafe-outline" };
-
 function UnitHero({ c, locale, unit, current, onStart }: {
   c: LessonCopy; locale: UnitPathProps["locale"]; unit: EverydayUnit; current: UnitStage; onStart: () => void;
 }) {
+  const stepIndex = unitStages.indexOf(current);
   return (
     <View style={s.hero}>
-      <SeedRing completed={unitStages.indexOf(current)} target={4} />
-      <View style={s.heroBody}>
+      <View style={s.heroTopRow}>
         <Text style={[s.tag, s.white]}>{c.dailyPracticeA1}</Text>
-        <Text style={[s.title, s.white]}>{unit.title[locale]}</Text>
-        <Text style={[s.body, s.white]}>{stageName(c, current)}</Text>
-        <UnitButton label={current === "words" ? c.startUnit : c.continuePractice} press={onStart} />
+        <Text style={s.heroCount}>{stepIndex} / {unitStages.length}</Text>
       </View>
+      <Text style={[s.title, s.white]}>{unit.title[locale]}</Text>
+      <Text style={[s.body, s.white, s.heroStage]}>{stageName(c, current)}</Text>
+      <View style={s.heroTrack} accessible={false}>
+        {unitStages.map((part, index) => (
+          <View
+            key={part}
+            style={[s.heroSegment, index < stepIndex && s.heroSegmentDone, index === stepIndex && s.heroSegmentActive]}
+          />
+        ))}
+      </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onStart}
+        style={({ pressed }) => [s.heroBtn, pressed && s.pressed]}
+      >
+        <Text style={s.heroBtnText}>{current === "words" ? c.startUnit : c.continuePractice}</Text>
+        <Ionicons name="arrow-forward" size={18} color={C.ink} />
+      </Pressable>
     </View>
   );
 }
@@ -38,17 +52,22 @@ function UnitList({ c, locale, units, history, due, onStart, onReview }: {
 }) {
   return (
     <View style={s.group}>
-      <Text accessibilityRole="header" style={s.heading}>{c.everydayEnglish}</Text>
-      {units.map(unit => {
+      <View style={s.row}>
+        <Text accessibilityRole="header" style={s.heading}>{c.everydayEnglish}</Text>
+        <InfoButton
+          title={c.everydayEnglish}
+          message={c.everydayEnglishInfo}
+        />
+      </View>
+      {units.map((unit, idx) => {
         const stage = nextUnitStage(unit, history);
         const progress = stage
-          ? `${stageName(c, stage)} · ${unitStages.indexOf(stage) + 1}/4`
+          ? `${stageName(c, stage)} · ${unitStages.indexOf(stage)}/4`
           : c.completedPractiseAgain;
+        const num = String(idx + 1).padStart(2, "0");
         return (
           <Pressable accessibilityRole="button" key={unit.id} style={s.unitRow} onPress={() => onStart(unit)}>
-            <View style={s.icon}>
-              <Ionicons name={UNIT_ICONS[unit.id] ?? "navigate-outline"} size={20} color={C.primary} />
-            </View>
+            <Text style={s.unitNum}>{num}</Text>
             <View style={s.grow}>
               <Text style={s.word}>{unit.title[locale]}</Text>
               <Text style={s.caption}>{progress}</Text>

@@ -45,7 +45,7 @@ export function GuidedPractice({ part, locale, c, onNext, onPractice }: {
     <>
       <Text accessibilityRole="header" style={s.section}>{part.heading[locale]}</Text>
       <Text style={s.bodyText}>{part.teaching[locale]}</Text>
-      <View style={s.panel}>
+      <View style={s.examplePanel}>
         <Text style={s.eyebrow}>{c.example}</Text>
         <Text style={s.example}>{part.example}</Text>
       </View>
@@ -55,8 +55,8 @@ export function GuidedPractice({ part, locale, c, onNext, onPractice }: {
         editable={!finished} autoCorrect={false} onChangeText={value => { setDraft(value); setResult(null); }}
         onSubmitEditing={check} returnKeyType="done" />
       {result && (
-        <View accessibilityLiveRegion="polite" style={s.panel}>
-          <Text style={s.eyebrow}>{guidedLabel(c, result)}</Text>
+        <View accessibilityLiveRegion="polite" style={[s.panel, result === "correct" && s.correct, result === "retry" && s.incorrect]}>
+          <Text style={result === "correct" ? s.eyebrowCorrect : result === "retry" ? s.eyebrowWrong : s.eyebrow}>{guidedLabel(c, result)}</Text>
           <Text style={s.bodyText}>{result === "retry" ? grammarHint(draft, part.hint)[locale] : part.answers[0]}</Text>
         </View>
       )}
@@ -74,21 +74,32 @@ export function LessonList({ lessons, locale, c, listening, onOpen }: {
   lessons: Lesson[]; locale: LessonLocale; c: LessonCopy; listening: boolean; onOpen: (index: number) => void;
 }) {
   return (
-    <>
+    <View style={s.listWrap}>
       {lessons.map((item, index) => {
         const kind = listening ? c.shortStory : formatTemplate(c.guidedSteps, { count: String(item.guided?.length) });
+        const [mainTitle, subTopic] = item.title[locale].split(" · ");
         return (
-          <Pressable accessibilityRole="button" key={item.title.en} style={s.panel} onPress={() => onOpen(index)}>
-            <View style={s.bar}>
-              <Ionicons name={listening ? "headset-outline" : "book-outline"} color={C.attentionText} size={20} />
-              <Text style={s.section}>{item.title[locale]}</Text>
-              <Ionicons name="chevron-forward" size={18} color={C.muted} />
+          <Pressable
+            accessibilityRole="button"
+            key={item.title.en}
+            style={({ pressed }) => [s.listRow, index > 0 && s.listDivider, pressed && s.pressed]}
+            onPress={() => onOpen(index)}
+          >
+            {listening ? (
+              <Ionicons name="headset-outline" color={C.muted} size={20} style={s.listIcon} />
+            ) : (
+              <Text style={s.listNum}>{String(index + 1).padStart(2, "0")}</Text>
+            )}
+            <View style={s.listCopy}>
+              <Text style={s.listTitle}>{mainTitle}</Text>
+              {subTopic ? <Text style={s.listSub}>{subTopic}</Text> : null}
+              <Text style={s.caption}>{kind} · {item.questions.length} {c.questions}</Text>
             </View>
-            <Text style={s.caption}>{kind} · {item.questions.length} {c.questions}</Text>
+            <Ionicons name="chevron-forward" size={18} color={C.muted} />
           </Pressable>
         );
       })}
-    </>
+    </View>
   );
 }
 

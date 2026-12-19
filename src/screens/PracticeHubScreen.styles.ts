@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { C } from "../theme/colors";
+import { C, radius } from "../theme/colors";
 import { fonts, typeScale } from "../theme/typography";
 
 export const S = StyleSheet.create({
@@ -97,7 +97,7 @@ export const S = StyleSheet.create({
   heroCtaBtn: {
     minHeight: 52,
     backgroundColor: C.attentionStrong,
-    borderRadius: 26,
+    borderRadius: radius.md,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -116,68 +116,54 @@ export const S = StyleSheet.create({
     fontFamily: fonts.display,
     fontSize: typeScale.section,
   },
-  settingsCard: {
-    backgroundColor: C.surface, borderWidth: 1, borderColor: C.line, borderRadius: 12, paddingHorizontal: 16,
+  settingsSection: {
+    marginTop: 6,
+    borderTopWidth: 1,
+    borderTopColor: C.line,
   },
-  settingRow: { paddingVertical: 12, gap: 10 },
-  settingRowDivider: { borderTopWidth: 1, borderTopColor: C.line },
-  settingHead: { flexDirection: "row", alignItems: "center", gap: 12 },
-  settingIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  settingIconAttention: { backgroundColor: C.attentionSoft },
-  settingIconSuccess: { backgroundColor: C.successSoft },
-  settingCopy: { flex: 1, minWidth: 0, gap: 2 },
-  settingTitle: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.card },
-  settingHint: { color: C.muted, fontFamily: fonts.body, fontSize: 13 },
-  segment: { flexDirection: "row", borderWidth: 1, borderColor: C.line, borderRadius: 10, padding: 3, backgroundColor: C.canvas },
-  segmentItem: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 8 },
-  segmentItemActive: { backgroundColor: C.attentionSoft, borderWidth: 1, borderColor: C.attentionBorder },
-  segmentText: { color: C.ink, fontFamily: fonts.bodySemi, fontSize: 14, textAlign: "center" },
-  segmentTextActive: { color: C.attentionText, fontFamily: fonts.bodyBold },
-  optionCard: {
-    backgroundColor: C.surface,
-    borderRadius: 12,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: C.line,
+  settingRow: { paddingVertical: 14, gap: 10 },
+  settingRowDivider: { borderTopWidth: 1, borderTopColor: C.lineSoft },
+  settingHead: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  settingTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  settingTitle: { color: C.ink, fontFamily: fonts.bodyBold, fontSize: 15 },
+  settingHint: { color: C.muted, fontFamily: fonts.body, fontSize: 12.5 },
+  segment: {
     flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 12,
-  },
-  optionIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconCircleAttention: {
-    backgroundColor: C.successSoft,
-  },
-  iconCircleSuccess: {
-    backgroundColor: C.successSoft,
-  },
-  optionCopy: {
-    flex: 1,
-    minWidth: 0,
+    borderRadius: radius.md,
+    padding: 3,
+    backgroundColor: C.canvasWarm,
     gap: 2,
   },
-  optionTitle: {
-    color: C.ink,
-    fontFamily: fonts.display,
-    fontSize: typeScale.card,
+  segmentItem: {
+    flex: 1,
+    minHeight: 42,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 11,
   },
-  optionSubtitle: {
-    color: C.muted,
-    fontFamily: fonts.body,
-    fontSize: 12.5,
-    lineHeight: 17,
+  segmentItemActive: { backgroundColor: C.surface },
+  segmentText: { color: C.muted, fontFamily: fonts.bodySemi, fontSize: 13, textAlign: "center" },
+  segmentTextActive: { color: C.ink, fontFamily: fonts.bodyBold },
+  examSection: {
+    marginTop: 4,
+    paddingTop: 18,
+    paddingBottom: 8,
+    borderTopWidth: 1.5,
+    borderTopColor: C.ink,
+    gap: 6,
   },
+  examHeaderRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  examEyebrow: { color: C.attentionText, fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 1.2 },
+  examTitle: { color: C.ink, fontFamily: fonts.display, fontSize: typeScale.section, lineHeight: 27 },
+  examSubtitle: { color: C.muted, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
   optionLink: {
     flexDirection: "row",
     alignItems: "center",
     alignSelf: "flex-start",
-    minHeight: 44,
-    gap: 2,
+    minHeight: 40,
+    gap: 6,
+    marginTop: 2,
   },
   optionLinkTxt: {
     color: C.attentionText,

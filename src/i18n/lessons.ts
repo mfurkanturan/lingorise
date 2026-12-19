@@ -34,6 +34,8 @@ export const lessonsEn = {
   startUnit: "Start unit",
   continuePractice: "Continue practice",
   everydayEnglish: "Everyday English",
+  everydayEnglishInfo:
+    "Each everyday unit has 4 short steps: Words, Grammar, Listening and Reading. Work through them in order for real-life practice.",
   completedPractiseAgain: "Completed · Practise again",
   shortStory: "Short story",
   guidedSteps: "{count} guided steps",
@@ -82,6 +84,8 @@ export const lessonsTr: Record<keyof typeof lessonsEn, string> = {
   startUnit: "Üniteye başla",
   continuePractice: "Pratiğe devam et",
   everydayEnglish: "Günlük hayatta İngilizce",
+  everydayEnglishInfo:
+    "Her günlük ünite 4 kısa adımdan oluşur: Kelime, Dilbilgisi, Dinleme ve Okuma. Sırayla ilerleyerek gerçek durumlarda pratik yaparsın.",
   completedPractiseAgain: "Tamamlandı · Yeniden çalış",
   shortStory: "Kısa anlatı",
   guidedSteps: "{count} öğretim adımı",

@@ -52,7 +52,7 @@ export function ProfileScreen({
           onOpenAuth={onAccountPress || (() => {})}
           level={level}
           xp={xp}
-          streak={streak}
+          streak={xp > 0 ? streak : 0}
           onChangeLevel={onChangeLevel}
         />
 

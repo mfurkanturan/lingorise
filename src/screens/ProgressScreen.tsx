@@ -53,7 +53,7 @@ export function ProgressScreen({
           <Text style={S.pageSubtitle}>{collected}</Text>
         </View>
 
-        <ProgressAnalyticsCard copy={copy} accuracy={accuracy} answered={answered} streak={streak} />
+        <ProgressAnalyticsCard copy={copy} accuracy={accuracy} answered={answered} streak={answered > 0 ? streak : 0} />
 
         {/* Today: the current unit fills up word by word */}
         <HerbariumGrid copy={copy} unitNumber={unitNumber} slots={slots} onSeeAll={() => setNotebookVisible(true)} />

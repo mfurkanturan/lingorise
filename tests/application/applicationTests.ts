@@ -8,6 +8,7 @@ import { Account, ApplicationDependencies, CatalogueResult } from "../../src/app
 import { restoreSession } from "../../src/application/sessionRestoration";
 import { allQuestions, CONTENT_VERSION } from "../support/bundledCatalogue";
 import { createDailyQuests } from "../../src/domain/gamification/badges";
+import { recordLearningOutcome } from "../../src/domain/learning/mastery";
 import { UserData } from "../../src/domain/models/user";
 import { applyPracticeAnswer } from "../../src/domain/practice/answer";
 import { summarizeSession } from "../../src/domain/practice/sessionSummary";
@@ -64,6 +65,96 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
 }
 
 export async function runApplicationTests() {
+  {
+    const pool = allQuestions.filter(q => q.level === "A1").slice(0, 7);
+    const due = recordLearningOutcome(undefined, true, "2026-10-03", epoch - 2 * 86400000);
+    const stale: UserData = {
+      ...clone(DEFAULT_USER_DATA), lastActiveDate: "2026-10-04", practiceSessionSize: 5,
+      learningProgress: Object.fromEntries(pool.map(q => [q.id, due])),
+      rewardedQuestionIds: pool.map(q => q.id),
+    };
+    const { deps, state } = fixture(stale);
+    const app = createApplication(deps, pool, CONTENT_VERSION);
+    const checkTarget = (path: string, data = app.progress.getSnapshot().userData) => {
+      const quest = data.dailyQuests.find(q => q.id === "quest_daily_practice");
+      assert(quest?.target === 3 && app.sessions.buildDailySession(data).length === 3,
+        path + " caps the practice target at the review-only session length");
+    };
+    await app.progress.hydrate();
+    checkTarget("Startup");
+    state.data = clone(stale);
+    await app.progress.getSnapshot().refresh();
+    checkTarget("Refresh");
+    state.data = clone(stale);
+    await app.progress.getSnapshot().reloadLocalOnly();
+    checkTarget("Local reload");
+    state.data = clone(stale);
+    checkTarget("Sign-in", await app.synchronization.signIn(account.uid));
+    state.data = { ...stale, learningProgress: {}, rewardedQuestionIds: [] };
+    state.remoteResult = { status: "found", data: clone(stale) };
+    const fromCloud = await app.synchronization.signIn(account.uid);
+    checkTarget("Sign-in with remote-only reviews", fromCloud);
+    assert(fromCloud.dailyQuests.some(q => q.id === "quest_daily_review"),
+      "A new day with stale copies issues quests from the combined review backlog");
+    await app.progress.beginProfileTransition();
+    app.progress.activateProfile("guest", clone(stale));
+    checkTarget("Managed activation");
+    deps.local.loadProfile = async () => clone(stale);
+    await app.progress.getSnapshot().refresh();
+    checkTarget("Managed refresh");
+  }
+  {
+    const { app } = fixture({ ...clone(DEFAULT_USER_DATA), lastActiveDate: "2026-10-04" });
+    await app.progress.hydrate();
+    const question = allQuestions[0];
+    const xpReward = question.xp || 10;
+    const before = app.progress.getSnapshot().userData;
+    const preview = app.calculateAnswerXp(before, question, question.meaning, xpReward, "PRACTICE");
+    app.progress.getSnapshot().recordAnswer({
+      question, picked: question.meaning, xpReward, sessionMode: "PRACTICE",
+      quality: { responseTimeMs: 2400, attemptNumber: 1 },
+    });
+    const after = app.progress.getSnapshot().userData;
+    assert(after.learningProgress[question.id].intervalDays === 7 && after.xp - before.xp === preview,
+      "Application forwards quality to scheduling and preserves the XP preview");
+  }
+  {
+    const due = recordLearningOutcome(undefined, true, "2026-10-03", epoch - 2 * 86400000);
+    const stale = { ...clone(DEFAULT_USER_DATA), lastActiveDate: "2026-10-04", learningProgress: { retired: due } };
+    const { app, state, deps } = fixture(stale);
+    const hasReview = (data: UserData) => data.dailyQuests.some(q => q.id === "quest_daily_review");
+    const pendingCounts = () => state.events.filter(e => e.name === "daily_rollover_applied")
+      .map(e => (e.params as { pendingReviewsAtOpen: number }).pendingReviewsAtOpen);
+    await app.progress.hydrate();
+    assert(!hasReview(app.progress.getSnapshot().userData) && pendingCounts().join() === "0",
+      "Startup excludes retired words from the quest and pending review telemetry");
+    assert(state.data.learningProgress.retired.nextReviewAt === due.nextReviewAt,
+      "Startup persists orphaned progress unchanged");
+
+    const added = { ...allQuestions[0], id: "runtime-only" };
+    deps.catalogue.load = async () => ({ questions: [added], version: "test", source: "bundled" });
+    await app.loadCatalogue(added.level);
+    state.data = { ...stale, learningProgress: { retired: due, [added.id]: due } };
+    await app.progress.getSnapshot().refresh();
+    assert(hasReview(app.progress.getSnapshot().userData) && pendingCounts().join() === "0,1",
+      "Refresh counts only the due word in the current runtime catalogue");
+    assert(app.sessions.buildDailySession(state.data)[0].id === added.id,
+      "The review issued on refresh is playable");
+
+    state.data = clone(stale);
+    const merged = await app.synchronization.signIn(account.uid);
+    assert(!hasReview(merged) && Boolean(merged.learningProgress.retired),
+      "Sign-in rollover preserves orphaned records without issuing a quest");
+    await app.progress.beginProfileTransition();
+    app.progress.activateProfile("guest", stale);
+    assert(!hasReview(app.progress.getSnapshot().userData), "Managed activation also excludes retired reviews");
+    deps.local.loadProfile = async () => ({ ...stale, learningProgress: { retired: due, [added.id]: due } });
+    await app.progress.getSnapshot().refresh();
+    assert(hasReview(app.progress.getSnapshot().userData), "Managed refresh uses the same live catalogue");
+    deps.local.loadProfile = async () => stale;
+    await app.progress.getSnapshot().refresh();
+    assert(!hasReview(app.progress.getSnapshot().userData), "Managed refresh skips an orphan-only backlog");
+  }
   {
     const { app, state, deps } = fixture();
     deps.local.saveProfile = async () => {};

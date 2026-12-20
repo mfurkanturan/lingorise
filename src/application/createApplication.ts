@@ -1,3 +1,5 @@
+import { rolloverToToday } from "../domain/gamification/dailyRollover";
+import { UserData } from "../domain/models/user";
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { calculatePracticeAnswerXp, PracticeAnswer } from "../domain/practice/answer";
 
@@ -80,10 +82,13 @@ export function createApplication(
 ) {
   const catalogue = createQuestionCatalogue(bundled, contentVersion);
   const account = createAccountService(deps.account, deps.remote, deps.telemetry, deps.clock);
-  const synchronization = createSynchronization(deps.local, deps.remote, deps.clock, deps.telemetry);
-  const sessions = createSessionBuilder(catalogue, deps.random);
+  const rollDay = (data: UserData) => rolloverToToday(
+    data, deps.clock.nowDate(), catalogue.getAllQuestions(),
+  );
+  const synchronization = createSynchronization(deps, rollDay, catalogue);
+  const sessions = createSessionBuilder(catalogue, deps.random, deps.clock);
   const learning = createLearningCatalogue(catalogue, deps.random);
-  const progress = createProgressController(deps, catalogue, uid => void closeAccount(uid));
+  const progress = createProgressController(deps, catalogue, rollDay, uid => void closeAccount(uid));
   const profiles = createManagedProfiles(deps);
   const flows = { deps, account, progress };
   const signOutProfile = createSignOutProfile(flows);

@@ -146,7 +146,7 @@ function normalizeDailyQuests(parsed: RawUserData, practiceSessionSize: Practice
   const rawQuests = (parsed.dailyQuests as UserData["dailyQuests"]) || DEFAULT_USER_DATA.dailyQuests;
   return rawQuests.map((quest) => {
     if (quest.id !== DAILY_QUEST_PRACTICE_ID) return quest;
-    if (![5, 10, 20, 30].includes(quest.target) || quest.target === practiceSessionSize) return quest;
+    if (quest.target <= practiceSessionSize) return quest;
     const current = Math.min(quest.current, practiceSessionSize);
     return {
       ...quest,

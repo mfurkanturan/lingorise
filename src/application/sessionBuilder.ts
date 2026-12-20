@@ -2,9 +2,13 @@ import { getCurriculumTopics, getNextCurriculumLesson } from "../domain/learning
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { UserData } from "../domain/models/user";
 import { randomizeDistractors } from "../domain/practice/distractors";
+import { dailyPlan, interleave } from "../domain/practice/dailyPlan";
 import { QuestionCatalogue } from "./catalogue";
-import { RandomSource } from "./ports";
-export function createSessionBuilder(catalogue: QuestionCatalogue, random: RandomSource) {
+import { Clock, RandomSource } from "./ports";
+
+export function createSessionBuilder(
+  catalogue: QuestionCatalogue, random: RandomSource, clock: Pick<Clock, "now">,
+) {
   const { getQuestionsByLevel } = catalogue;
   /**
    * Picks new words ordered by increasing difficulty (1-5), with randomized order
@@ -19,29 +23,15 @@ export function createSessionBuilder(catalogue: QuestionCatalogue, random: Rando
     }
     const ordered = [...byDifficulty.keys()].sort((a, b) => a - b).flatMap((d) => {
       const group = byDifficulty.get(d)!;
-      return [...group].sort(() => random.next() - 0.5); // grup içinde hâlâ rastgele — ezber riski kalmıyor
+      return [...group].sort(() => random.next() - 0.5);
     });
     return ordered.slice(0, count);
   }
 
-  /**
-   * Daily practice, always and only new words. A word the learner has already
-   * met correctly is never shown here again, by construction — there is no
-   * review queue mixing anything back in. Level completion is decided
-   * separately and explicitly, by the level exam (domain/learning/levelExam.ts),
-   * not by resurfacing individual words for reinforcement.
-   *
-   * Draws from the active curriculum lesson -> unit -> topic first, and
-   * continues across subsequent curriculum topics in the level when needed so
-   * the learner always receives their selected `practiceSessionSize` (5/10/20/30)
-   * unless the entire level has fewer unrewarded words remaining.
-   */
-  function buildDailySessionCore(userData: UserData): MeaningMatchQuestion[] {
-    const sessionSize = userData.practiceSessionSize || 20;
+  /** Preserve lesson, unit and topic priority within the fresh share. */
+  function curriculumWords(userData: UserData, freshLevelQuestions: MeaningMatchQuestion[], sessionSize: number) {
     const levelQuestions = getQuestionsByLevel(userData.level);
-    const rewardedSet = new Set(userData.rewardedQuestionIds || []);
-    const freshLevelQuestions = levelQuestions.filter((q) => !rewardedSet.has(q.id));
-    if (freshLevelQuestions.length === 0) return [];
+    if (!freshLevelQuestions.length || !sessionSize) return [];
 
     const knownIds = Array.from(
       new Set([...(userData.solvedQuestionIds || []), ...(userData.rewardedQuestionIds || [])])
@@ -60,7 +50,7 @@ export function createSessionBuilder(catalogue: QuestionCatalogue, random: Rando
     const appendGroup = (group: MeaningMatchQuestion[]) => {
       const remainingNeeded = sessionSize - orderedCandidates.length;
       if (remainingNeeded <= 0) return;
-      const unseen = group.filter((q) => !rewardedSet.has(q.id) && !seenIds.has(q.id));
+      const unseen = group.filter((q) => !seenIds.has(q.id));
       if (unseen.length === 0) return;
       const picked = pickNewWords(unseen, remainingNeeded);
       for (const q of picked) {
@@ -85,7 +75,7 @@ export function createSessionBuilder(catalogue: QuestionCatalogue, random: Rando
       appendGroup(freshLevelQuestions);
     }
 
-    return orderedCandidates.slice(0, sessionSize);
+    return orderedCandidates;
   }
 
   /**
@@ -96,10 +86,17 @@ export function createSessionBuilder(catalogue: QuestionCatalogue, random: Rando
     return questions.map((q) => randomizeDistractors(q, getQuestionsByLevel(q.level), random.next));
   }
 
-  function buildDailySession(userData: UserData): MeaningMatchQuestion[] {
-    return withFreshDistractors(buildDailySessionCore(userData));
+  function planDailySession(user: UserData) {
+    const { reviews, freshWords, freshCount } = dailyPlan(user, catalogue.getAllQuestions(), clock.now());
+    const fresh = curriculumWords(user, freshWords, freshCount);
+    return {
+      questions: withFreshDistractors(interleave(reviews, fresh)),
+      reviewCount: reviews.length,
+      freshCount: fresh.length,
+    };
   }
 
+  const buildDailySession = (user: UserData) => planDailySession(user).questions;
 
-  return { pickNewWords, buildDailySession, withFreshDistractors };
+  return { pickNewWords, buildDailySession, planDailySession, withFreshDistractors };
 }

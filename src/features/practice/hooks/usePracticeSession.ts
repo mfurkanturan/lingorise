@@ -21,6 +21,7 @@ export function usePracticeSession(
   // use, retry count) collected without asking the learner anything new.
   const questionShownAtRef = useRef(Date.now());
   const attemptNumberRef = useRef(1);
+  const usedHintRef = useRef(false);
 
   // Shuffle options on question change
   useEffect(() => {
@@ -36,9 +37,11 @@ export function usePracticeSession(
     setRemindSuccess(false);
     questionShownAtRef.current = Date.now();
     attemptNumberRef.current = 1;
+    usedHintRef.current = false;
   }, [question.id, correctAnswer, question.options, question.wrongOptions]);
 
   const toggleHint = useCallback(() => {
+    usedHintRef.current = true;
     setShowHint((prev) => !prev);
   }, []);
 
@@ -50,6 +53,7 @@ export function usePracticeSession(
       const quality: AnswerQualityMeta = {
         responseTimeMs: Date.now() - questionShownAtRef.current,
         attemptNumber: attemptNumberRef.current,
+        usedHint: usedHintRef.current,
       };
       // A wrong attempt (via "Tekrar Dene") means the NEXT check on this same
       // question is no longer a clean first try — count it, then reset the

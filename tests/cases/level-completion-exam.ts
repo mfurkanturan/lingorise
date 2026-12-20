@@ -2,7 +2,7 @@ import { getCurriculumTopics } from "../../src/content/curriculum";
 import { buildLevelExam } from "../support/learningFixtures";
 import { countExamCorrectAnswers, isExamPassed, EXAM_PASS_COUNT, EXAM_QUESTION_COUNT } from "../../src/domain/learning/levelExam";
 import { assert } from "../support/assertions";
-import { a1Pool } from "./daily-practice-never-repeats-a-word";
+import { a1Pool } from "./daily-practice-reviews";
 // 52. Level Completion Exam (roadmap 18-srs-flow-hardening.md "sınav"
 // redesign, 2026-08-26 — replaces per-word spaced-repetition mastery as the
 // promotion gate entirely): 60 questions from across the whole level, evenly

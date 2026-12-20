@@ -1,7 +1,8 @@
 import { evaluateBadges, updateDailyQuests } from "../gamification/badges";
-import { createLearningOutcomeRecorder, recordLearningOutcome } from "../learning/mastery";
+import { AnswerQualityMeta, inferQuality } from "../review/qualitySignal";
+import { createLearningOutcomeRecorder } from "../learning/mastery";
 import { MeaningMatchQuestion } from "../models/content";
-import { PracticeHistoryEntry, UserData } from "../models/user";
+import { LearningItemProgress, PracticeHistoryEntry, UserData } from "../models/user";
 import { addToHistoryEntry, addXp, LEGACY_SOURCE } from "../sync/sourceCounters";
 import { isItemDue } from "../review/spacedRepetition";
 
@@ -17,6 +18,7 @@ export interface PracticeAnswer {
   picked: string;
   xpReward: number;
   sessionMode?: PracticeSessionMode;
+  quality?: AnswerQualityMeta;
 }
 
 /** When the answer was given; `today` defaults to the UTC date of `now`. */
@@ -30,60 +32,23 @@ type AnswerXpState = Pick<UserData, "learningProgress" | "rewardedQuestionIds" |
 
 const isAssessmentSession = (sessionMode: PracticeSessionMode) => sessionMode === "EXAM" || sessionMode === "CHECKPOINT";
 
-function wordXpFor(previous: AnswerXpState, answer: PracticeAnswer, now: number): number {
-  const { question, xpReward } = answer;
-  if (!previous.rewardedQuestionIds.includes(question.id)) return xpReward;
-  const existingItem = previous.learningProgress?.[question.id];
-  const alreadyPaidToday = (previous.dailyReviewXpIds || []).includes(question.id);
-  return isItemDue(existingItem, now) && !alreadyPaidToday ? REVIEW_XP_REWARD : 0;
-}
-
-/** Calculates the XP delta for one submitted answer using the same rules as the state transition. */
-export function calculatePracticeAnswerXp(previous: AnswerXpState, answer: PracticeAnswer, now: number): number {
+/** Classify before recording the answer, while its original due time is still available. */
+function answerRewards(previous: AnswerXpState, answer: PracticeAnswer, now: number) {
   const { question, picked, sessionMode = "PRACTICE" } = answer;
   const isCorrect = picked === (question.meaning || question.answer);
-  if (!isCorrect) return 0;
-
-  const wordXp = wordXpFor(previous, answer, now);
-  if (isAssessmentSession(sessionMode)) return wordXp;
-
-  const isFirstEncounter = !previous.rewardedQuestionIds.includes(question.id);
-  const questEvent = isFirstEncounter ? "PRACTICE" : "REVIEW";
-  const questResult = updateDailyQuests(previous.dailyQuests, { type: questEvent, isCorrect });
-  return wordXp + questResult.bonusXpEarned;
+  const isNew = !previous.rewardedQuestionIds.includes(question.id);
+  const due = isItemDue(previous.learningProgress?.[question.id], now);
+  const paid = previous.dailyReviewXpIds?.includes(question.id);
+  const credit = isCorrect && (isNew || due) && !paid;
+  const wordXp = credit ? (isNew ? answer.xpReward : REVIEW_XP_REWARD) : 0;
+  const quests = credit && !isAssessmentSession(sessionMode)
+    ? updateDailyQuests(previous.dailyQuests, { type: due ? "REVIEW" : "PRACTICE", isCorrect })
+    : { updatedQuests: previous.dailyQuests, bonusXpEarned: 0 };
+  return { isCorrect, due, isNew, credit, dailyQuests: quests.updatedQuests, xpEarned: wordXp + quests.bonusXpEarned };
 }
 
-interface RewardLists {
-  solvedQuestionIds: string[];
-  rewardedQuestionIds: string[];
-  dailyReviewXpIds: string[];
-}
-
-function nextRewardLists(previous: UserData, questionId: string, isCorrect: boolean, wasDue: boolean): RewardLists {
-  const nextSolved = [...previous.solvedQuestionIds];
-  const nextRewarded = [...previous.rewardedQuestionIds];
-  const nextReviewXpIds = [...(previous.dailyReviewXpIds || [])];
-  const lists = { solvedQuestionIds: nextSolved, rewardedQuestionIds: nextRewarded, dailyReviewXpIds: nextReviewXpIds };
-  if (!isCorrect) return lists;
-
-  if (!nextRewarded.includes(questionId)) {
-    nextRewarded.push(questionId);
-    if (!nextSolved.includes(questionId)) {
-      nextSolved.push(questionId);
-    }
-  } else if (wasDue && !nextReviewXpIds.includes(questionId)) {
-    // One payout per word per day, and only for words that were actually
-    // due — otherwise replaying known words would mint XP on demand.
-    nextReviewXpIds.push(questionId);
-  }
-  return lists;
-}
-
-function nextDailyQuests(previous: UserData, answer: PracticeAnswer, isCorrect: boolean): UserData["dailyQuests"] {
-  const isFirstEncounter = !previous.rewardedQuestionIds.includes(answer.question.id);
-  if (isAssessmentSession(answer.sessionMode ?? "PRACTICE")) return previous.dailyQuests;
-  const questEvent = isFirstEncounter ? "PRACTICE" : "REVIEW";
-  return updateDailyQuests(previous.dailyQuests, { type: questEvent, isCorrect }).updatedQuests;
+export function calculatePracticeAnswerXp(previous: AnswerXpState, answer: PracticeAnswer, now: number): number {
+  return answerRewards(previous, answer, now).xpEarned;
 }
 
 interface HistoryEntryUpdate {
@@ -103,37 +68,57 @@ function nextPracticeHistory(previous: UserData, today: string, update: HistoryE
   return history.slice(-30);
 }
 
+export function usedAnswerHint(answer: PracticeAnswer) {
+  return Boolean(answer.quality?.usedHint) || answer.xpReward < (answer.question.xp || 10);
+}
+
+function fastFirstRecall(answer: PracticeAnswer, firstCorrect: boolean, item?: LearningItemProgress) {
+  const { quality } = answer;
+  if (!firstCorrect || item?.attempts || quality?.attemptNumber !== 1) return false;
+  if (!Number.isFinite(quality.responseTimeMs) || quality.responseTimeMs < 0) return false;
+  return inferQuality(quality.responseTimeMs, usedAnswerHint(answer), true, quality.attemptNumber) >= 4;
+}
+
+function recordSubmittedAnswer(
+  item: LearningItemProgress | undefined,
+  { isCorrect, due, fastFirst }: { isCorrect: boolean; due: boolean; fastFirst: boolean },
+  clock: PracticeAnswerClock & { today: string },
+) {
+  // Early successes break a run of mistakes but provide no spaced recall evidence.
+  if (isCorrect && item?.attempts && !due) {
+    return {
+      ...item,
+      attempts: item.attempts + 1,
+      correctCount: item.correctCount + 1,
+      lastAnsweredAt: clock.now,
+      consecutiveWrongCount: 0,
+    };
+  }
+  const recordOutcome = createLearningOutcomeRecorder(clock.random, fastFirst);
+  return recordOutcome(item, isCorrect, clock.today, clock.now);
+}
+
 /** Applies one submitted answer without depending on React or navigation. */
 export function applyPracticeAnswer(previous: UserData, answer: PracticeAnswer, clock: PracticeAnswerClock): UserData {
-  const { question, picked } = answer;
+  const { question } = answer;
   const { now, today = new Date(now).toISOString().slice(0, 10) } = clock;
-  const isCorrect = picked === (question.meaning || question.answer);
-
-  // What a word is worth follows the word's own state, not the label on the
-  // session it appeared in — a single daily session now mixes both kinds.
-  const existingItem = previous.learningProgress?.[question.id];
-  const rewardLists = nextRewardLists(previous, question.id, isCorrect, isItemDue(existingItem, now));
-
-  // Keep the persisted transition and the UI/session summary on the same
-  // single XP calculation path.
-  const xpEarned = calculatePracticeAnswerXp(previous, answer, now);
-  // Counted under this profile copy's own source so other copies' XP is never overwritten.
+  const { isCorrect, due, isNew, credit, dailyQuests, xpEarned } = answerRewards(previous, answer, now);
+  const firstCorrect = isCorrect && isNew;
   const source = previous.counterSource ?? LEGACY_SOURCE;
 
-  // The recall record is the single source of truth for both progress and
-  // scheduling, so it is updated for every answer.
-  const recordOutcome = clock.random ? createLearningOutcomeRecorder(clock.random) : recordLearningOutcome;
-  const nextLearningProgress = {
-    ...(previous.learningProgress || {}),
-    [question.id]: recordOutcome(existingItem, isCorrect, today, now),
-  };
+  const item = previous.learningProgress?.[question.id];
+  const fastFirst = fastFirstRecall(answer, firstCorrect, item) && !previous.solvedQuestionIds.includes(question.id);
+  const nextItem = recordSubmittedAnswer(item, { isCorrect, due, fastFirst }, { ...clock, today });
 
   const intermediateState: UserData = {
     ...previous,
     ...addXp(previous, source, xpEarned),
-    ...rewardLists,
-    learningProgress: nextLearningProgress,
-    dailyQuests: nextDailyQuests(previous, answer, isCorrect),
+    rewardedQuestionIds: firstCorrect ? [...previous.rewardedQuestionIds, question.id] : previous.rewardedQuestionIds,
+    solvedQuestionIds: firstCorrect && !previous.solvedQuestionIds.includes(question.id)
+      ? [...previous.solvedQuestionIds, question.id] : previous.solvedQuestionIds,
+    dailyReviewXpIds: credit ? [...(previous.dailyReviewXpIds || []), question.id] : previous.dailyReviewXpIds,
+    learningProgress: { ...previous.learningProgress, [question.id]: nextItem },
+    dailyQuests,
     practiceHistory: nextPracticeHistory(previous, today, { source, isCorrect, xpEarned }),
     lastCompletedWord: {
       word: question.word || question.prompt || "",

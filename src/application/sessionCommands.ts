@@ -15,11 +15,12 @@ export function createSessionCommands(
       custom?: MeaningMatchQuestion[],
       reverse?: boolean,
     ) {
-      let questions = custom && custom.length > 0
-        ? builder.withFreshDistractors(custom)
-        : builder.buildDailySession(user);
+      const daily = custom?.length ? undefined : builder.planDailySession(user);
+      let questions = daily ? daily.questions : builder.withFreshDistractors(custom ?? []);
       if (!questions.length) return null;
-      if (!custom) track("practice_session_started", { freshCount: questions.length, reverseMode: Boolean(reverse) });
+      if (daily) track("practice_session_started", {
+        freshCount: daily.freshCount, reviewCount: daily.reviewCount, reverseMode: Boolean(reverse),
+      });
       if (reverse && canUsePickTheWord(questions.length)) questions = toPickTheWordSession(questions, random.next);
       return questions;
     },

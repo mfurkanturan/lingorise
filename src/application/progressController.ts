@@ -16,7 +16,7 @@ import { UpdateAndPersist } from "./progressActionTypes";
 type ProfileGate = ReturnType<typeof createProfileGate>;
 type HydrationHooks = Pick<
   Parameters<typeof createProgressHydration>[1],
-  "setUserData" | "setIsHydrated" | "noteCloudSyncOutcome"
+  "rollDay" | "setUserData" | "setIsHydrated" | "noteCloudSyncOutcome"
 >;
 
 /** Records a suspicious jump between the device date and the last server date (signed-in users only). */
@@ -47,7 +47,12 @@ function createProfileHydration(deps: ApplicationDependencies, profiles: Profile
     if (!profiles.isManaged()) return reloadLocalOnly();
     return refreshActiveProfile();
   };
-  return { initialize, refreshActiveProfile, reloadActiveProfile };
+  let hydration: Promise<void> | null = null;
+  function hydrate() {
+    hydration ||= initialize();
+    return hydration;
+  }
+  return { hydrate, refreshActiveProfile, reloadActiveProfile };
 }
 
 interface AnswerRecorderContext {
@@ -118,6 +123,7 @@ function noticeSnapshot(notices: ReturnType<typeof createProgressNotices>) {
 export function createProgressController(
   deps: ApplicationDependencies,
   catalogue: QuestionCatalogue,
+  rollDay: HydrationHooks["rollDay"],
   onAccountClosed: (uid: string) => void = () => {},
 ) {
   const track = deps.telemetry.track;
@@ -140,6 +146,7 @@ export function createProgressController(
   const cloud = createCloudSync(deps, notices.noteCloudSyncOutcome, onAccountClosed);
 
   const profiles = createProfileGate(deps, {
+    rollDay,
     getUserData: () => userData,
     load(data) {
       userData = data;
@@ -156,8 +163,8 @@ export function createProgressController(
     profiles, notices, cloud, state: { get: () => userData, set: setUserData },
   });
   const replaceManagedProfile = createManagedProfileReplacement(profiles, updateAndPersist);
-  const { initialize, refreshActiveProfile, reloadActiveProfile } = createProfileHydration(deps, profiles, {
-    setUserData, setIsHydrated, noteCloudSyncOutcome: notices.noteCloudSyncOutcome,
+  const { hydrate, refreshActiveProfile, reloadActiveProfile } = createProfileHydration(deps, profiles, {
+    rollDay, setUserData, setIsHydrated, noteCloudSyncOutcome: notices.noteCloudSyncOutcome,
   });
   const recordAnswer = createAnswerRecorder(deps, catalogue, {
     canWrite: profiles.canWrite, getUserData: () => userData, updateAndPersist,
@@ -184,13 +191,9 @@ export function createProgressController(
     };
   }
 
-  let hydration: Promise<void> | null = null;
   let snapshot = buildSnapshot();
   return {
-    hydrate() {
-      hydration ||= initialize();
-      return hydration;
-    },
+    hydrate,
     beginProfileTransition: profiles.beginTransition,
     activateProfile: profiles.activate,
     getManagedProfile: profiles.getManagedProfile,

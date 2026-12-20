@@ -1,10 +1,10 @@
-import { rolloverToToday } from "../domain/gamification/dailyRollover";
+import { RolloverResult } from "../domain/gamification/dailyRollover";
 import { UserData } from "../domain/models/user";
-import { getDueReviewItems } from "../domain/review/spacedRepetition";
 import { daysBetween } from "../domain/sync/clockAnomaly";
 import { ApplicationDependencies } from "./ports";
 
 interface ProgressHydrationHelpers {
+  rollDay: (data: UserData) => RolloverResult;
   loadUserData: () => Promise<UserData>;
   saveUserData: (data: UserData) => Promise<boolean>;
   fetchUserData: (uid: string) => Promise<UserData | null>;
@@ -19,7 +19,7 @@ export function createProgressHydration(deps: ApplicationDependencies, helpers: 
     checkServerDateAnomaly, noteCloudSyncOutcome } = helpers;
   async function initialize() {
     const loaded = await loadUserData();
-    const { data: updated, isNewDay, todayFormatted } = rolloverToToday(loaded, deps.clock.nowDate());
+    const { data: updated, isNewDay, todayFormatted, pendingReviewsAtOpen } = helpers.rollDay(loaded);
 
     checkServerDateAnomaly(loaded.lastKnownServerDate, todayFormatted);
 
@@ -33,7 +33,7 @@ export function createProgressHydration(deps: ApplicationDependencies, helpers: 
       deps.telemetry.track("daily_rollover_applied", {
         streakBefore: loaded.streak,
         streakAfter: updated.streak,
-        pendingReviewsAtOpen: getDueReviewItems(loaded.learningProgress || {}, deps.clock.now()).length,
+        pendingReviewsAtOpen,
       });
     }
 
@@ -47,7 +47,7 @@ export function createProgressHydration(deps: ApplicationDependencies, helpers: 
 
   const refresh = async () => {
     const loaded = await loadUserData();
-    const { data: rolledUpdate, isNewDay, todayFormatted } = rolloverToToday(loaded, deps.clock.nowDate());
+    const { data: rolledUpdate, isNewDay, todayFormatted, pendingReviewsAtOpen } = helpers.rollDay(loaded);
 
     // The locally cached lastKnownServerDate is only ever written at sign-in
     // (AppBootstrap's onAuthStateChanged flow) or here. A long session between
@@ -69,7 +69,7 @@ export function createProgressHydration(deps: ApplicationDependencies, helpers: 
       deps.telemetry.track("daily_rollover_applied", {
         streakBefore: loaded.streak,
         streakAfter: rolledUpdate.streak,
-        pendingReviewsAtOpen: getDueReviewItems(loaded.learningProgress || {}, deps.clock.now()).length,
+        pendingReviewsAtOpen,
       });
     }
     const updated: UserData = { ...rolledUpdate, lastKnownServerDate };
@@ -89,7 +89,7 @@ export function createProgressHydration(deps: ApplicationDependencies, helpers: 
   /** Local resets must never overwrite remote account progress. */
   const reloadLocalOnly = async () => {
     const loaded = await loadUserData();
-    const { data: updated } = rolloverToToday(loaded, deps.clock.nowDate());
+    const { data: updated } = helpers.rollDay(loaded);
     setUserData(updated);
     await saveUserData(updated);
   };

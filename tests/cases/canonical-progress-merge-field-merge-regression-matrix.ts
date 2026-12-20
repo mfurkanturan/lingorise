@@ -421,7 +421,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     );
 
     // Layer 2, exercised together with layer 1 (the actual production AppBootstrap sequence).
-    const { data: rolledLocal } = rolloverToToday(staleRawLocal, today);
+    const { data: rolledLocal } = rolloverToToday(staleRawLocal, today, []);
     const mergedWithBothLayers = mergeUserData(rolledLocal, freshRemote, today);
     assert(
       mergedWithBothLayers.streak <= 2,
@@ -430,7 +430,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
 
     // Legitimate same-day reopen must not be treated as a gap.
     const localAlreadyToday = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 5, lastActiveDate: todayISO });
-    const sameDayRollover = rolloverToToday(localAlreadyToday, today);
+    const sameDayRollover = rolloverToToday(localAlreadyToday, today, []);
     assert(sameDayRollover.isNewDay === false, "rolloverToToday is a no-op when the device was already opened today");
     assert(sameDayRollover.data.streak === 5, "rolloverToToday preserves today's streak unchanged when no day boundary was crossed");
 
@@ -438,7 +438,7 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
     // side (not just local) is exactly the case a local-only rollover could not have fixed by itself —
     // this is what layer 1 (normalizing REMOTE too, inside mergeUserData) specifically closes.
     const bothStaleRemote = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 8, lastActiveDate: fiveDaysAgo });
-    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal, today);
+    const { data: rolledLocalBothStale } = rolloverToToday(staleRawLocal, today, []);
     const mergedBothStale = mergeUserData(rolledLocalBothStale, bothStaleRemote, today);
     assert(
       mergedBothStale.streak === 1,

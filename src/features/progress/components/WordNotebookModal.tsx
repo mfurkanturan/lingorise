@@ -23,9 +23,7 @@ import { filterNotebookWords, NOTEBOOK_STATUSES, NotebookStatus } from "../noteb
 interface Props {
   copy: Copy;
   visible: boolean;
-  /** A word is either learned (answered correctly at least once) or not —
-   * there is no separate in-between "mastery" status any more (roadmap
-   * 18-srs-flow-hardening.md "sınav" redesign, 2026-08-26). */
+  /** Notebook labels use first correct answers independently of review status. */
   learningProgress?: import("../../../domain/models/user").UserData["learningProgress"];
   practiceSessionSize?: number;
   onPracticeGroup?: (questions: MeaningMatchQuestion[]) => void;

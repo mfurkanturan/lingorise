@@ -14,7 +14,7 @@ console.log("\n39. Telemetry Event Recording (roadmap Birim 5):");
   try {
     track("session_started", { daysSinceLastOpen: 1 });
     track("daily_rollover_applied", { streakBefore: 3, streakAfter: 4, pendingReviewsAtOpen: 2 });
-    track("practice_session_started", { freshCount: 17, reverseMode: false });
+    track("practice_session_started", { freshCount: 17, reviewCount: 3, reverseMode: false });
     track("question_answered", { questionId: "a1-mm-01", isCorrect: true, isFirstEncounter: true, wasDue: false, usedHint: false, level: "A1", responseTimeMs: 2100, inferredQuality: 5 });
     track("word_mastery_changed", { fromStatus: "review", toStatus: "mastered", questionId: "a1-mm-01" });
     track("garden_stage_changed", { fromStage: "sprout", toStage: "leaf", masteredWords: 25 });

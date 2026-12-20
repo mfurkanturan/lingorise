@@ -106,16 +106,17 @@ export function mergeDailyQuestsSameDay(local: DailyQuest[] = [], remote: DailyQ
   for (const quest of remote) byId.set(quest.id, quest);
   for (const quest of local) {
     const existing = byId.get(quest.id);
-    byId.set(
-      quest.id,
-      existing
-        ? {
-          ...existing,
-          current: Math.max(existing.current, quest.current),
-          completed: existing.completed || quest.completed,
-        }
-        : quest
-    );
+    if (!existing) {
+      byId.set(quest.id, quest);
+      continue;
+    }
+    // A fuller catalogue on another device must not enlarge a short day's goal.
+    const target = Math.min(existing.target, quest.target);
+    const current = Math.min(target, Math.max(existing.current, quest.current));
+    byId.set(quest.id, {
+      ...existing, target, current,
+      completed: existing.completed || quest.completed || current >= target,
+    });
   }
   return Array.from(byId.values());
 }

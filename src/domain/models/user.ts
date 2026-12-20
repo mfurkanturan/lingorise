@@ -185,7 +185,7 @@ export interface UserData {
   rewardedQuestionIds: string[];
   unlockedBadges: string[];
   dailyQuests: DailyQuest[];
-  /** Words that already paid out review XP today; cleared on daily rollover. */
+  /** Words already credited today, including first correct answers; cleared on daily rollover. */
   dailyReviewXpIds: string[];
   /**
    * Per-word recall record, keyed by question id. This — not

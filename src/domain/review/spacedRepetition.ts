@@ -13,7 +13,8 @@ const MAX_EASE_FACTOR = 2.8;
 const EASE_BONUS = 0.1;
 const EASE_PENALTY = 0.2;
 
-/** First two steps are fixed; after that the ease factor takes over. */
+/** A fast first recall skips the ordinary one- and three-day steps. */
+const FAST_FIRST_INTERVAL_DAYS = 7;
 const FIRST_INTERVAL_DAYS = 1;
 const SECOND_INTERVAL_DAYS = 3;
 /** Caps runaway spacing so nothing disappears for years. */
@@ -35,7 +36,8 @@ export function applyIntervalJitter(days: number, random: () => number = Math.ra
 
 /**
  * The next spacing for a word, in days, after a successful recall.
- * Repetition 1 → 1 day, 2 → 3 days, then previous × ease. With the default
+ * Normally 1 day, then 3 days, then previous × ease. A seven-day start
+ * goes straight to multiplication on the next recall. With the default
  * ease this walks out to roughly 8, 20, 50, 125 days on its own, so a mastered
  * word keeps a long, quiet schedule instead of being deleted.
  */
@@ -46,7 +48,7 @@ export function nextIntervalDays(
   random: () => number = Math.random
 ): number {
   if (repetitions <= 1) return FIRST_INTERVAL_DAYS;
-  if (repetitions === 2) return SECOND_INTERVAL_DAYS;
+  if (repetitions === 2 && previousInterval < FAST_FIRST_INTERVAL_DAYS) return SECOND_INTERVAL_DAYS;
   const grown = Math.round(Math.max(previousInterval, SECOND_INTERVAL_DAYS) * easeFactor);
   const clamped = Math.min(MAX_INTERVAL_DAYS, Math.max(SECOND_INTERVAL_DAYS + 1, grown));
   return applyIntervalJitter(clamped, random);
@@ -58,7 +60,7 @@ export function nextIntervalDays(
  * system rather than a list of mistakes.
  */
 export function scheduleNextReview(
-  item: Pick<LearningItemProgress, "repetitions" | "intervalDays" | "easeFactor">,
+  item: Pick<LearningItemProgress, "repetitions" | "intervalDays" | "easeFactor"> & { fastFirst?: boolean },
   isCorrect: boolean,
   now: number,
   random: () => number = Math.random
@@ -74,7 +76,9 @@ export function scheduleNextReview(
   }
 
   const easeFactor = Math.min(MAX_EASE_FACTOR, currentEase + EASE_BONUS);
-  const intervalDays = nextIntervalDays(item.repetitions, item.intervalDays || 0, easeFactor, random);
+  const intervalDays = item.fastFirst && item.repetitions === 1
+    ? FAST_FIRST_INTERVAL_DAYS
+    : nextIntervalDays(item.repetitions, item.intervalDays || 0, easeFactor, random);
 
   return {
     intervalDays,
@@ -89,10 +93,7 @@ export function isItemDue(item: LearningItemProgress | undefined, now: number): 
   return item.nextReviewAt <= now;
 }
 
-/**
- * Every word whose scheduled time has passed, soonest first, so the most
- * overdue material is always what the learner sees next.
- */
+/** Weakest first, with stable tie breaks across devices and object insertion orders. */
 export function getDueReviewItems(
   learningProgress: Record<string, LearningItemProgress>,
   now: number
@@ -106,7 +107,8 @@ export function getDueReviewItems(
       repetitions: item.repetitions,
       easeFactor: item.easeFactor,
     }))
-    .sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+    .sort((a, b) => a.intervalDays - b.intervalDays || a.nextReviewAt - b.nextReviewAt ||
+      (a.questionId < b.questionId ? -1 : a.questionId > b.questionId ? 1 : 0));
 }
 
 /**

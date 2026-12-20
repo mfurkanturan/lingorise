@@ -1,8 +1,7 @@
 import { inferQuality } from "../../src/domain/review/qualitySignal";
 import { assert } from "../support/assertions";
 
-// 46. Indirect quality signal (roadmap Birim 3 §3.1) — observational only,
-// not yet driving scheduleNextReview (that's §3.2, deferred to S12).
+// 46. Quality scores determine eligibility for a longer first interval.
 console.log("\n46. Indirect Quality Signal (roadmap Birim 3 §3.1):");
 {
   assert(inferQuality(2000, false, false) === 0, "A wrong answer with no hint scores the lowest quality (0)");

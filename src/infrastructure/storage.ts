@@ -58,7 +58,7 @@ export async function loadUserData(): Promise<UserData> {
         fromVersion,
         toVersion: CURRENT_SCHEMA_VERSION,
         hadLegacyReviewQueue: Array.isArray(parsedRaw.reviewQueue) && parsedRaw.reviewQueue.length > 0,
-        hadLegacyQuestSet: isLegacyQuestSet(parsedRaw.dailyQuests),
+        hadLegacyQuestSet: isLegacyQuestSet(parsedRaw.dailyQuests, parsedRaw.schemaVersion),
       });
     }
     return normalized;

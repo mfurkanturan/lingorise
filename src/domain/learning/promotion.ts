@@ -4,10 +4,7 @@ import { LevelCode } from "../models/content";
 /**
  * A level is complete when its 60-question exam is passed (50+ correct —
  * see domain/learning/levelExam.ts), not by a per-word mastery percentage.
- * Reinforcement/spaced-repetition tracking of individual words was retired
- * (roadmap 18-srs-flow-hardening.md, 2026-08-26): daily practice never
- * repeats a word, and "finishing" a level is a single deliberate exam, not
- * something that quietly accumulates over days of resurfaced words.
+ * Daily reviews build individual word mastery independently of promotion.
  */
 export interface PromotionState {
   /** True once the level's completion exam has been passed. */

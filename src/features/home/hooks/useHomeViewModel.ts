@@ -1,5 +1,5 @@
 import { useApplication } from "../../../context/ApplicationContext";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { UserData } from "../../../domain/models/user";
 import { Copy, Locale } from "../../../i18n/en";
 import { HomeViewModel } from "../home.types";
@@ -10,6 +10,32 @@ import { buildDailyPractice, buildLevelLearning, greetingEyebrowFor } from "../h
 
 const COLLECTION_SIZE = 8;
 
+function useDueReviews(userData: UserData) {
+  const application = useApplication();
+  const questions = application.catalogue.getAllQuestions();
+  const { learningProgress } = userData;
+  const { now } = application.clock;
+  const [reviewTick, setReviewTick] = useState(0);
+  const nextReview = useMemo(() => {
+    let earliest = Infinity;
+    for (const question of questions) {
+      const item = learningProgress?.[question.id];
+      if (item?.attempts) earliest = Math.min(earliest, item.nextReviewAt);
+    }
+    return earliest;
+  }, [questions, learningProgress]);
+  const hasDueReviews = nextReview <= now();
+  useEffect(() => {
+    if (hasDueReviews || !Number.isFinite(nextReview)) return;
+    // Wake the entry points when a reminder matures while the screen is open.
+    const delay = Math.min(2_147_483_647, Math.max(0, nextReview - now()));
+    const timer = setTimeout(() => setReviewTick(tick => tick + 1), delay);
+    return () => clearTimeout(timer);
+  }, [hasDueReviews, nextReview, now, reviewTick]);
+
+  return hasDueReviews;
+}
+
 export function useHomeViewModel(userData: UserData, copy: Copy, locale: Locale): HomeViewModel {
   const application = useApplication();
   const { todayISO, nowDate } = application.clock;
@@ -17,6 +43,7 @@ export function useHomeViewModel(userData: UserData, copy: Copy, locale: Locale)
   const { getLevelUnitInfo } = application.catalogue;
   const { getRecommendedWord } = application.content;
 
+  const hasDueReviews = useDueReviews(userData);
   return useMemo(() => {
     const levelQuestions = getQuestionsByLevel(userData.level);
     const rewardedIds = userData.rewardedQuestionIds || [];
@@ -70,6 +97,7 @@ export function useHomeViewModel(userData: UserData, copy: Copy, locale: Locale)
       unitLearned: unitInfo.learnedInUnit,
       unitTotal: unitInfo.questions.length,
       isLevelFullyLearned,
+      hasDueReviews,
       masteredWords: learnedWordsGlobal,
       questHistory: userData.questHistory || [],
       greetingEyebrow,
@@ -81,5 +109,6 @@ export function useHomeViewModel(userData: UserData, copy: Copy, locale: Locale)
       collection,
       badges: userData.unlockedBadges || [],
     };
-  }, [userData, copy, locale, getQuestionsByLevel, getLevelUnitInfo, getRecommendedWord, todayISO, nowDate]);
+  }, [userData, copy, locale, getQuestionsByLevel, getLevelUnitInfo, getRecommendedWord, todayISO, nowDate,
+    hasDueReviews]);
 }

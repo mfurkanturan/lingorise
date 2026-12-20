@@ -1,3 +1,4 @@
+import { PrimaryButton } from "../components/PrimaryButton";
 import { UnitPath } from "../features/units/UnitPath";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -68,6 +69,10 @@ export function HomeScreen({
 
         {/* 1. Primary Action Card (Center Deep Plum Card) */}
         {unitPath ? <UnitPath {...unitPath} compact fallback={dailyCard} /> : dailyCard}
+
+        {viewModel.isLevelFullyLearned && viewModel.hasDueReviews && (
+          <PrimaryButton label={copy.home.heroReviewCta} onPress={onQuestPress} />
+        )}
 
         {/* 2. Recently learned words */}
         <WordCollectionStrip

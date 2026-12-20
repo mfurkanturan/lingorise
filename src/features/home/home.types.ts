@@ -54,11 +54,9 @@ export interface HomeViewModel {
   unitCount: number;
   unitLearned: number;
   unitTotal: number;
-  /**
-   * True once every word in the current level has been rewarded —
-   * buildDailySession has nothing left to draw from (CORE-004).
-   */
+  /** Every word has earned its first reward. Reviews may still be due. */
   isLevelFullyLearned: boolean;
+  hasDueReviews: boolean;
   /** Words recalled reliably across every level — what the garden grows on. */
   masteredWords: number;
   questHistory: QuestHistoryEntry[];

@@ -52,6 +52,7 @@ export function PracticeHubRoute({
       isExamAvailable={isExamAvailable(userData.level)}
       isExamPassed={(userData.passedLevelExams || []).includes(userData.level)}
       onStartExam={startExamSafe}
+      hasDueReviews={homeViewModel.hasDueReviews}
       isLevelFullyLearned={homeViewModel.isLevelFullyLearned}
       onTabPress={handleTabPress}
     />

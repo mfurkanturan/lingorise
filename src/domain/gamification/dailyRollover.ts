@@ -1,5 +1,5 @@
 import { UserData } from "../models/user";
-import { getDueReviewItems } from "../review/spacedRepetition";
+import { dailyPlan, DailyQuestion } from "../practice/dailyPlan";
 import { archiveDailyQuests, createDailyQuests } from "./badges";
 
 import { updateDailyStreak } from "./streak";
@@ -9,28 +9,41 @@ const QUEST_HISTORY_LIMIT = 120;
 
 /**
  * Turns the page on a new day: files the closing day's completed quests into
- * history, issues fresh quests sized to the user's own session length, and
+ * history, issues fresh quests sized to the available session, and
  * clears the per-day review XP guard.
  *
  * Without this the quest list stays permanently completed after day one and
  * the whole daily loop — home screen included — freezes.
  */
-export function applyDailyRollover(previous: UserData, todayFormatted: string, now: number): UserData {
+export function applyDailyRollover(
+  previous: UserData, todayFormatted: string, now: number, questions: readonly DailyQuestion[],
+): UserData {
+  return startDay(previous, todayFormatted, now, questions).data;
+}
+
+export function questsForDay(user: UserData, questions: readonly DailyQuestion[], now: number) {
+  const { reviews, freshCount, pendingReviewsAtOpen } = dailyPlan(user, questions, now);
+  const dailyQuests = createDailyQuests(reviews.length + freshCount, pendingReviewsAtOpen > 0);
+  return { dailyQuests, pendingReviewsAtOpen };
+}
+
+function startDay(
+  previous: UserData, todayFormatted: string, now: number, questions: readonly DailyQuestion[],
+) {
   const closingDate = previous.lastActiveDate || todayFormatted;
   const archived = archiveDailyQuests(previous.dailyQuests || [], closingDate);
-  // Only issue a review quest when the learner will actually have something
-  // due today; an impossible quest would keep the day from ever completing.
-  const hasReviewBacklog = getDueReviewItems(previous.learningProgress || {}, now).length > 0;
-
-  return {
+  const { dailyQuests, pendingReviewsAtOpen } = questsForDay(previous, questions, now);
+  const data: UserData = {
     ...previous,
-    dailyQuests: createDailyQuests(previous.practiceSessionSize || 20, hasReviewBacklog),
+    dailyQuests,
     dailyReviewXpIds: [],
     questHistory: [...(previous.questHistory || []), ...archived].slice(-QUEST_HISTORY_LIMIT),
   };
+  return { data, pendingReviewsAtOpen };
 }
 
 export interface RolloverResult {
+  pendingReviewsAtOpen: number;
   data: UserData;
   isNewDay: boolean;
   todayFormatted: string;
@@ -38,7 +51,7 @@ export interface RolloverResult {
 
 /**
  * Recomputes `streak`/`lastActiveDate` against the device's actual current
- * date and applies `applyDailyRollover` if a day genuinely passed — the one
+ * date and starts a new day only if one genuinely passed — the one
  * normalization step that must run on any `UserData` BEFORE it can
  * participate in a cross-device merge (DATA-QA-006). Without this, a
  * long-unopened device's frozen-stale `streak` can be merged (via
@@ -50,15 +63,20 @@ export interface RolloverResult {
  * influence canonical state: `useUserProgress`'s `init()`/`refresh()`, and
  * `AppBootstrap`'s sign-in merge.
  */
-export function rolloverToToday(data: UserData, today: Date): RolloverResult {
+export function rolloverToToday(
+  data: UserData, today: Date, questions: readonly DailyQuestion[],
+): RolloverResult {
   const streakResult = updateDailyStreak(data.lastActiveDate, data.streak, today);
-  const rolled = streakResult.isNewDay ? applyDailyRollover(data, streakResult.todayFormatted, today.getTime()) : data;
+  const rolled = streakResult.isNewDay
+    ? startDay(data, streakResult.todayFormatted, today.getTime(), questions)
+    : { data, pendingReviewsAtOpen: 0 };
   return {
     data: {
-      ...rolled,
+      ...rolled.data,
       streak: streakResult.newStreak,
       lastActiveDate: streakResult.todayFormatted,
     },
+    pendingReviewsAtOpen: rolled.pendingReviewsAtOpen,
     isNewDay: streakResult.isNewDay,
     todayFormatted: streakResult.todayFormatted,
   };

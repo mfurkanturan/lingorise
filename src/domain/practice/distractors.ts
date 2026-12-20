@@ -11,18 +11,55 @@ function shuffle<T>(items: T[], random: () => number) {
 
 const key = (text: string) => text.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
 
+const qualifiedPairs = new Set(["he/she", "husband/wife", "month/moon", "client/customer"]);
+
+function senses(meaning: string) {
+  return key(meaning).replace(/\([^)]*\)/g, "").split(/[,;/]/).map(s => s.trim()).filter(Boolean);
+}
+
+/** Carry sense overlap into the definition pool without retaining Turkish display text. */
+export function indexSenses(questions: MeaningMatchQuestion[]) {
+  const index = new Map<string, string[]>();
+  const keys = (q: MeaningMatchQuestion) => senses(q.meaning).map(part => q.level + ":" + part);
+  for (const q of questions) {
+    for (const token of keys(q)) {
+      const ids = index.get(token) ?? [];
+      ids.push(q.id);
+      index.set(token, ids);
+    }
+  }
+  return (q: MeaningMatchQuestion) => keys(q).flatMap(token => index.get(token) ?? []).filter(id => id !== q.id);
+}
+
+function conflicts(question: MeaningMatchQuestion) {
+  const pair = wordPair(question);
+  const parts = senses(pair.meaning);
+  return (other: MeaningMatchQuestion) => {
+    if (key(other.word) === key(pair.word) || key(other.meaning) === key(pair.meaning)) return true;
+    if (question.inEnglish) {
+      const shared = question.overlappingIds?.includes(other.id);
+      const qualified = qualifiedPairs.has([pair.word, other.word].sort().join("/"));
+      return shared && (!qualified || question.mode === "FILL_BLANK");
+    }
+    if (!senses(other.meaning).some(part => parts.includes(part))) return false;
+    if (question.mode === "FILL_BLANK") return true;
+    const left = pair.meaning.match(/\([^)]+\)/)?.[0];
+    const right = other.meaning.match(/\([^)]+\)/)?.[0];
+    return !(left && right && left !== right && qualifiedPairs.has([pair.word, other.word].sort().join("/")));
+  };
+}
+
 /** Exclude every translation of this prompt, including other senses in the level. */
 function decoyTiers(question: MeaningMatchQuestion, levelPool: MeaningMatchQuestion[]) {
   const reverse = englishAnswer(question);
-  const pair = wordPair(question);
-  const prompt = key(reverse ? pair.meaning : pair.word);
+  const ambiguous = conflicts(question);
   const blocked = new Set([key(question.meaning), ""]);
   const tiers: string[][] = [[], [], []];
   for (const other of levelPool) {
     if (other.level !== question.level) continue;
     const answer = reverse ? other.word : other.meaning;
     if (!answer) continue;
-    if (other.id === question.id || key(reverse ? other.meaning : other.word) === prompt) {
+    if (other.id === question.id || ambiguous(other)) {
       blocked.add(key(answer));
       continue;
     }

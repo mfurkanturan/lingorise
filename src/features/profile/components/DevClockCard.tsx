@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { C, radius } from "../../../theme/colors";
 import { UpdateDialog } from "../../../components/UpdateDialog";
-import type { Locale } from "../../../i18n/en";
+import { copyByLocale, Locale } from "../../../i18n/en";
 import { advanceDevClock, getDevClockOffsetDays, resetDevClock, todayISO } from "../../../utils/clock";
 
 interface Props {
@@ -31,6 +31,7 @@ export function DevClockCard({ onRefresh, locale = "tr", reduceMotion }: Props) 
   const [showUpdate, setShowUpdate] = useState(false);
 
   if (!__DEV__) return null;
+  const c = copyByLocale[locale].profile;
 
   const advance = (days: number) => {
     advanceDevClock(days);
@@ -48,27 +49,23 @@ export function DevClockCard({ onRefresh, locale = "tr", reduceMotion }: Props) 
     <View style={S.card}>
       <View style={S.headerRow}>
         <Ionicons name="time-outline" size={16} color={C.attentionText} />
-        <Text style={S.headerTitle}>Dev — Zaman Kaydırma</Text>
+        <Text style={S.headerTitle}>{c.devClock}</Text>
       </View>
       <Text style={S.sub}>
-        Bugün: {todayISO()} {offsetDays > 0 ? `(+${offsetDays} gün)` : ""}
+        {c.today} {todayISO()} {offsetDays > 0 ? `(+${offsetDays} ${c.days})` : ""}
       </Text>
       <View style={S.row}>
-        <Pressable style={S.btn} onPress={() => advance(1)} accessibilityRole="button" accessibilityLabel="1 gün ilerlet">
-          <Text style={S.btnTxt}>+1 gün</Text>
-        </Pressable>
-        <Pressable style={S.btn} onPress={() => advance(7)} accessibilityRole="button" accessibilityLabel="7 gün ilerlet">
-          <Text style={S.btnTxt}>+7 gün</Text>
-        </Pressable>
-        <Pressable style={S.btn} onPress={() => advance(30)} accessibilityRole="button" accessibilityLabel="30 gün ilerlet">
-          <Text style={S.btnTxt}>+30 gün</Text>
-        </Pressable>
-        <Pressable style={S.resetBtn} onPress={reset} accessibilityRole="button" accessibilityLabel="Zamanı sıfırla">
-          <Text style={S.resetBtnTxt}>Sıfırla</Text>
+        {[1, 7, 30].map(days => (
+          <Pressable key={days} style={S.btn} onPress={() => advance(days)} accessibilityRole="button">
+            <Text style={S.btnTxt}>+{days} {days === 1 ? c.day : c.days}</Text>
+          </Pressable>
+        ))}
+        <Pressable style={S.resetBtn} onPress={reset} accessibilityRole="button">
+          <Text style={S.btnTxt}>{c.resetClock}</Text>
         </Pressable>
       </View>
-      <Pressable style={S.btn} onPress={() => setShowUpdate(true)} accessibilityRole="button" accessibilityLabel="Güncelleme penceresini dene">
-        <Text style={S.btnTxt}>Güncelleme penceresini dene</Text>
+      <Pressable style={S.btn} onPress={() => setShowUpdate(true)} accessibilityRole="button">
+        <Text style={S.btnTxt}>{c.testUpdate}</Text>
       </Pressable>
       <UpdateDialog
         visible={showUpdate}

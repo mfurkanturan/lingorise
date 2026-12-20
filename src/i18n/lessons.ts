@@ -1,5 +1,6 @@
 /** Copy for everyday units, reading notes and skill lessons. */
 export const lessonsEn = {
+  gotIt: "Got it",
   close: "Close",
   back: "Back",
   stop: "Stop",
@@ -50,6 +51,7 @@ export const lessonsEn = {
 };
 
 export const lessonsTr: Record<keyof typeof lessonsEn, string> = {
+  gotIt: "Anladım",
   close: "Kapat",
   back: "Geri",
   stop: "Durdur",

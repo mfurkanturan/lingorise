@@ -29,6 +29,7 @@ export function PracticeHubRoute({
 
   return (
     <PracticeHubScreen
+      key={userData.meaningLanguage}
       copy={copy}
       locale={userData.locale}
       level={userData.level}

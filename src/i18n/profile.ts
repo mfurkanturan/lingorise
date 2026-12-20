@@ -1,4 +1,10 @@
 export const profileEn = {
+  devClock: "Dev — Time shift", today: "Today", day: "day", days: "days",
+  resetClock: "Reset", testUpdate: "Test update dialog",
+  meaningLanguage: "Word meanings",
+  turkish: "Turkish",
+  english: "English",
+  notificationChannel: "Daily practice reminders",
   headerTitle: "Profile",
   pageEyebrow: "ACCOUNT & SETTINGS",
   userStatsTitle: "Gardener Stats",
@@ -115,6 +121,12 @@ export const profileEn = {
 } as const;
 
 export const profileTr = {
+  devClock: "Dev — Zaman Kaydırma", today: "Bugün", day: "gün", days: "gün",
+  resetClock: "Sıfırla", testUpdate: "Güncelleme penceresini dene",
+  meaningLanguage: "Anlam dili",
+  turkish: "Türkçe",
+  english: "English",
+  notificationChannel: "Günlük pratik hatırlatıcıları",
   headerTitle: "Profil",
   pageEyebrow: "HESAP VE AYARLAR",
   userStatsTitle: "Öğrenme İstatistikleri",

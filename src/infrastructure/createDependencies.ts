@@ -1,3 +1,4 @@
+import { deviceProfile } from "./deviceProfile";
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { deleteUser, onAuthStateChanged, updateProfile, User } from "firebase/auth";
@@ -19,7 +20,7 @@ function mapAccount(user: User): Account {
   return { uid: user.uid, email: user.email, displayName: user.displayName, emailVerified: user.emailVerified };
 }
 
-export function createDependencies(): ApplicationDependencies {
+export function createDependencies(channels: Record<"en" | "tr", string>): ApplicationDependencies {
   // Preserve the SDK identity selected before an asynchronous account operation.
   const knownUsers = new Map<string, User>();
   function remember(user: User): Account {
@@ -27,6 +28,7 @@ export function createDependencies(): ApplicationDependencies {
     return mapAccount(user);
   }
   return {
+    initialProfile: deviceProfile(),
     local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData,
       saveWritingAttempt: local.saveWritingAttempt,
       loadProfile: local.loadProfile, saveProfile: local.saveProfile, backupLegacyProfile: local.backupLegacyProfile,
@@ -71,14 +73,20 @@ export function createDependencies(): ApplicationDependencies {
       sleep: ms => new Promise(resolve => setTimeout(resolve, ms)) },
     random: { next: Math.random },
     telemetry: { track: telemetry.track, clear: telemetry.clearTelemetry },
-    notifications,
+    notifications: {
+      cancelDailyReminder: notifications.cancelDailyReminder,
+      scheduleDailyReminder: (locale = "tr", askPermission = true, hour = 19, lastPracticeDate) =>
+        notifications.scheduleDailyReminder({
+          locale, askPermission, hour, lastPracticeDate, channel: channels[locale],
+        }),
+    },
     speech: speechService,
     backup: {
       async export(json) {
         const file = new File(Paths.cache, `lingterra-backup-${Date.now()}.json`);
         file.write(json);
         if (!await Sharing.isAvailableAsync()) return false;
-        await Sharing.shareAsync(file.uri, { mimeType: "application/json", dialogTitle: "Lingterra yedeğini dışa aktar" });
+        await Sharing.shareAsync(file.uri, { mimeType: "application/json" });
         return true;
       },
     },

@@ -28,6 +28,7 @@ export function ProfileRoute({
       onDataReset={userProgress.reloadLocalOnly}
       onRefresh={userProgress.refresh}
       onLocaleChange={setLocale}
+      meaningLanguage={userData.meaningLanguage} onMeaningChange={userProgress.setMeaningLanguage}
       onChangeLevel={() => setLevelSwitcherOpen(true)}
       onBack={session.goToHome}
       onAccountPress={onAccountPress}

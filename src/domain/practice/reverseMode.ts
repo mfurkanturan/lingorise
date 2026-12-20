@@ -9,6 +9,6 @@ export function toPickTheWordSession(
   random: () => number,
 ): MeaningMatchQuestion[] {
   return questions.map(q => randomizeDistractors(
-    presentQuestion(q, "PICK_THE_WORD"), getQuestionsByLevel(q.level), random,
+    { ...presentQuestion(q, "PICK_THE_WORD"), manualReverse: true }, getQuestionsByLevel(q.level), random,
   ));
 }

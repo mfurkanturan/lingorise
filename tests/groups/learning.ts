@@ -1,3 +1,4 @@
+import "../cases/meaning-language";
 import "../cases/spaced-repetition";
 import "../cases/e2e-user-journey";
 import "../cases/review-xp-farming-guard";

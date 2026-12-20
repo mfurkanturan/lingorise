@@ -47,7 +47,8 @@ function LevelOptionRow({ entry, copy, current, ready, seen, total, earned, onPi
   seen: number; total: number; earned: boolean; onPick: () => void;
 }) {
   return (
-    <Pressable key={entry.code} accessibilityRole="button" accessibilityLabel={`${entry.code} ${entry.title}`}
+    <Pressable key={entry.code} accessibilityRole="button"
+      accessibilityLabel={`${entry.code} ${copy.onboarding[`title${entry.code}`]}`}
       accessibilityState={{ selected: current, disabled: !ready }} disabled={!ready}
       style={({ pressed }) => [S.row, current && S.rowCurrent, !ready && S.rowDisabled, pressed && ready && S.pressed]}
       onPress={onPick}>
@@ -55,7 +56,7 @@ function LevelOptionRow({ entry, copy, current, ready, seen, total, earned, onPi
         <Text style={[S.codeTxt, current && S.codeTxtCurrent]}>{entry.code}</Text>
       </View>
       <View style={S.rowCopy}>
-        <Text style={S.rowTitle}>{entry.title}</Text>
+        <Text style={S.rowTitle}>{copy.onboarding[`title${entry.code}`]}</Text>
         <Text style={S.rowMeta}>{ready ? `${seen} / ${total} ${copy.home.levelSwitchWordCountSuffix}` : ""}</Text>
       </View>
       <LevelStatusTag copy={copy} current={current} earned={earned} ready={ready} />

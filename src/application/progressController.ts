@@ -136,7 +136,7 @@ export function createProgressController(
     isHydrated = typeof value === 'function' ? value(isHydrated) : value;
     emit();
   }
-  let userData: UserData = DEFAULT_USER_DATA;
+  let userData: UserData = deps.initialProfile ?? DEFAULT_USER_DATA;
   function setUserData(value: UserData | ((previous: UserData) => UserData)) {
     userData = typeof value === 'function' ? value(userData) : value;
     badges.collect(userData.unlockedBadges, isHydrated);

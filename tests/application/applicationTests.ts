@@ -1,3 +1,6 @@
+import { displayLocale } from "../../src/domain/models/locale";
+import { mergeUserData } from "../../src/domain/sync/progressMerge";
+import { copyByLocale } from "../../src/i18n/en";
 import * as ts from "typescript";
 import { boundaryViolation, dependencySpecifiers, importCycles } from "../../scripts/checkArchitecture";
 import { PartialAccountDeletionError, RecentSignInRequiredError } from "../../src/application/account";
@@ -55,7 +58,11 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
     random: { next: () => 0.5 },
     telemetry: { track(name, params) { state.events.push({ name, params }); }, async clear() { } },
     notifications: {
-      async scheduleDailyReminder() { if (state.notificationScheduleFails) throw new Error("permission unavailable"); return state.notificationScheduleGranted; },
+      async scheduleDailyReminder(locale, askPermission) {
+        state.calls.push("reminder:" + locale + ":" + askPermission);
+        if (state.notificationScheduleFails) throw new Error("permission unavailable");
+        return state.notificationScheduleGranted;
+      },
       async cancelDailyReminder() { state.calls.push("notifications.cancel"); },
     },
     backup: { async export() { return false; } },
@@ -65,6 +72,83 @@ function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
 }
 
 export async function runApplicationTests() {
+  {
+    const { app, state } = fixture({ ...DEFAULT_USER_DATA, locale: "en", meaningLanguage: "en", notificationsEnabled: true });
+    await app.progress.hydrate();
+    const actions = app.progress.getSnapshot();
+    const english = app.content;
+    const recommendation = english.getRecommendedWord;
+    assert(app.content === english && app.content.getRecommendedWord === recommendation,
+      "Repeated Home queries retain their object and function identity");
+    function choose(change: () => void, expected: string, reminder?: string) {
+      state.calls.length = 0;
+      change();
+      const current = app.progress.getSnapshot().userData;
+      assert(current.locale + "/" + current.meaningLanguage === expected &&
+        state.data.locale === current.locale && state.data.meaningLanguage === current.meaningLanguage &&
+        state.calls.filter(call => call === "local.save").length === 1,
+        "One atomic language update for " + expected);
+      assert(state.calls.filter(call => call.startsWith("reminder:")).join() ===
+        (reminder ? "reminder:" + reminder + ":false" : ""), "Exactly the required reminder change for " + expected);
+    }
+    choose(() => actions.setLocale("tr"), "tr/tr", "tr");
+    const turkish = app.content;
+    assert(turkish !== english && turkish.getRecommendedWord !== recommendation, "Each language has its own queries");
+    choose(() => actions.setLocale("en"), "en/tr", "en");
+    assert(app.content === turkish, "Interface-only changes keep the same meaning queries");
+    choose(() => actions.setMeaningLanguage("en"), "en/en");
+    assert(app.content === english, "Returning to English reuses the same catalogue queries");
+    choose(() => actions.setMeaningLanguage("tr"), "en/tr");
+    choose(() => actions.setLocale("tr"), "tr/tr", "tr");
+    choose(() => actions.setMeaningLanguage("en"), "en/en", "en");
+    await app.loadCatalogue("A1");
+    assert(app.content !== english && app.content.getRecommendedWord === app.content.getRecommendedWord,
+      "Replacing the English catalogue refreshes queries once");
+  }
+  {
+    const mixed = mergeUserData(
+      { ...DEFAULT_USER_DATA, locale: "tr", settingsChangedAt: { locale: 20 } },
+      { ...DEFAULT_USER_DATA, locale: "en", meaningLanguage: "en", settingsChangedAt: { meaningLanguage: 30 } },
+      new Date(epoch),
+    );
+    const { app, state } = fixture({ ...mixed, notificationsEnabled: true });
+    await app.progress.hydrate();
+    const profile = app.progress.getSnapshot().userData;
+    assert(profile.locale === "tr" && profile.meaningLanguage === "en" && displayLocale(profile) === "en",
+      "Independent timestamps can merge to a guarded English display");
+    state.calls.length = 0;
+    app.progress.getSnapshot().setLocale("tr");
+    assert(state.data.meaningLanguage === "tr" && displayLocale(state.data) === "tr" &&
+      state.calls.filter(call => call.startsWith("reminder:")).join() === "reminder:tr:false",
+      "Choosing Turkish from a guarded merge changes the visible language and schedules once");
+    assert(copyByLocale.en.onboarding.welcomeKicker === "WELCOME TO LINGTERRA" &&
+      copyByLocale.tr.onboarding.welcomeKicker === "LINGTERRA'YA HOŞ GELDİN", "Both welcome screens use Lingterra");
+  }
+  {
+    const { app, state } = fixture();
+    await app.progress.hydrate();
+    app.progress.getSnapshot().setMeaningLanguage("en");
+    await settle();
+    const profile = app.progress.getSnapshot().userData;
+    const sample = allQuestions[0];
+    const exam = app.sessionCommands.exam("A1");
+    const checkpoint = app.sessionCommands.checkpoint("A1", sample.topicId!);
+    const practice = app.sessionCommands.practice(profile);
+    const manual = app.sessionCommands.practice(profile, [sample], true);
+    assert(state.data.meaningLanguage === "en" && profile.locale === "en" &&
+      profile.settingsChangedAt?.meaningLanguage === epoch && profile.settingsChangedAt.locale === epoch,
+      "English definitions and interface persist together with the same timestamp");
+    assert([exam, checkpoint, practice, manual].every(session => session?.length && session.every(q =>
+      q.inEnglish && q.options?.length === 4 && (q.word === q.definitionEn || q.meaning === q.definitionEn))),
+      "Practice, exam, checkpoint and manual reverse all use the English level pool");
+    assert(app.catalogue.allQuestions.every(q => q.meaning === q.definitionEn) &&
+      app.content.getRecommendedWord("A1").meaning === app.catalogue.getQuestionById(
+        app.catalogue.findQuestionByWord(app.content.getRecommendedWord("A1").word)!.id)?.definitionEn,
+      "Notebook and Home read the current definition view");
+    app.progress.getSnapshot().setMeaningLanguage("tr");
+    assert(app.catalogue.getQuestionById(sample.id)?.meaning === sample.meaning,
+      "Changing the language restores original catalogue text without a reload");
+  }
   {
     const pool = allQuestions.filter(q => q.level === "A1").slice(0, 7);
     const due = recordLearningOutcome(undefined, true, "2026-10-03", epoch - 2 * 86400000);

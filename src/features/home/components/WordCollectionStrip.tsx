@@ -55,7 +55,7 @@ export function WordCollectionStrip({ copy, words, onWordPress, onSeeAll }: {
             <Text numberOfLines={1} style={S.word}>{word.word}</Text>
             {word.phonetic ? <Text numberOfLines={1} style={S.phonetic}>{word.phonetic}</Text> : null}
             <View style={S.rule} />
-            <Text numberOfLines={1} style={S.meaning}>{word.meaning}</Text>
+            <Text style={S.meaning}>{word.meaning}</Text>
           </Pressable>
         ))}
         {words.length < 3 && (

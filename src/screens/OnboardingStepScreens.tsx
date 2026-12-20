@@ -1,5 +1,7 @@
 import { Pressable, ScrollView, StatusBar, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LanguagePicker } from "../components/LanguagePicker";
+import { Locale } from "../domain/models/locale";
 import { Brand } from "../components/Brand";
 import { Copy } from "../i18n/en";
 import { LevelCode } from "../domain/models/content";
@@ -31,11 +33,31 @@ function StepHeader({ copy, step, backLabel, onBack }: {
   );
 }
 
-export function WelcomeOnboardingPage({ copy, onStep }: { copy: Copy; onStep: (step: number) => void }) {
+export interface LanguageChoices {
+  locale: Locale;
+  meaningLanguage: Locale;
+  onLocale: (language: Locale) => void;
+  onMeaning: (language: Locale) => void;
+}
+
+export function WelcomeOnboardingPage({ copy, onStep, choices }: {
+  copy: Copy; onStep: (step: number) => void; choices: LanguageChoices;
+}) {
   return <SafeAreaView style={S.safe} edges={["top", "bottom"]}><StatusBar barStyle="dark-content" />
-    <View style={S.page}><View style={S.header}><Brand /><StepCounter copy={copy} step={1} /></View>
+    <ScrollView contentContainerStyle={S.scroll}>
+      <View style={S.header}><Brand /><StepCounter copy={copy} step={1} /></View>
+      <View style={S.header}>
+        <Text style={S.step}>{copy.profile.languageTitle}</Text>
+        <LanguagePicker copy={copy} label={copy.profile.languageTitle} value={choices.locale}
+          onChange={choices.onLocale} />
+      </View>
+      <View style={S.header}>
+        <Text style={S.step}>{copy.profile.meaningLanguage}</Text>
+        <LanguagePicker copy={copy} label={copy.profile.meaningLanguage} value={choices.meaningLanguage}
+          onChange={choices.onMeaning} />
+      </View>
       <WelcomeStep copy={copy} onNext={() => onStep(1)} onSkip={() => onStep(3)} />
-    </View>
+    </ScrollView>
   </SafeAreaView>;
 }
 

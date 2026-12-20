@@ -69,7 +69,7 @@ function PromptText({ question, submitted, copy, dynamicFontSize }: Pick<Props,
   "question" | "submitted" | "copy" | "dynamicFontSize">) {
   const blank = question.mode === "FILL_BLANK";
   const text = blank ? question.prompt : question.word;
-  const size = blank ? 20 : dynamicFontSize;
+  const size = blank || (question.inEnglish && !canRevealEnglish(question, false)) ? 20 : dynamicFontSize;
   return (
     <View style={S.titleWrap}>
       <Text
@@ -98,7 +98,7 @@ export function WordPrompt({
   onToggleSpeech,
   audioError,
 }: Props) {
-  const posLabel = formatPartOfSpeech(question.partOfSpeech, "tr");
+  const posLabel = formatPartOfSpeech(question.partOfSpeech, question.inEnglish ? "en" : "tr");
   const [directionLabel, instructionText] = promptLabels(question, copy);
   const revealAudio = canRevealEnglish(question, submitted);
 

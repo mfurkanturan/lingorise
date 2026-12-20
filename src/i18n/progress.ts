@@ -1,4 +1,6 @@
 export const progressEn = {
+  gridInfo: "Each box stands for a word in this unit. Answer correctly to fill it with a leaf.",
+  rulerInfo: "The line tracks words you have seen from A1 to C2. A check mark means you passed the level exam.",
   headerTitle: "Garden Progress",
   pageEyebrow: "PROGRESS",
   pageSubtitle: "Small steps, a big garden.",
@@ -56,6 +58,8 @@ export const progressEn = {
 } as const;
 
 export const progressTr = {
+  gridInfo: "Her kutu bu bölümdeki bir kelimeyi temsil eder. Kelimeyi doğru bildiğinde kutu bir yaprakla dolar.",
+  rulerInfo: "A1'den C2'ye kadar her seviyedeki ilerlemeni gösterir. Çizgi görülen kelimelerle dolar; onay işareti tamamlama sınavının geçildiğini gösterir.",
   headerTitle: "Kelime İlerlemesi",
   pageEyebrow: "İLERLEME",
   pageSubtitle: "Küçük adımlar, büyük bir bahçe.",

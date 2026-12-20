@@ -21,7 +21,9 @@ export interface ProfileStorage {
  * UI/write barrier until commit has finished, and verify the account identity
  * after every asynchronous step.
  */
-export function createProfileCoordinator(storage: ProfileStorage, remote: RemoteProgressRepository, now: () => Date) {
+export function createProfileCoordinator(
+  storage: ProfileStorage, remote: RemoteProgressRepository, now: () => Date, initial = DEFAULT_USER_DATA,
+) {
   const accountKey = (uid: string) => `account:${uid}`;
   function ensureIdentity(uid: string, currentUid: () => string | null) {
     if (currentUid() !== uid) throw new Error("Account changed during profile transition");
@@ -45,9 +47,9 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
       // have practised as a guest or offline since the interruption, and the
       // commit below clears the guest. Merging is repeat-safe.
       const local = cache ? mergeUserData(pending.data, cache, now()) : pending.data;
-      const importing = pending.choice === "merge" ? guest ?? DEFAULT_USER_DATA : DEFAULT_USER_DATA;
+      const importing = pending.choice === "merge" ? guest ?? initial : initial;
       const data = selectAccountProgress(
-        importing, { cache: local, remote: cloud, empty: DEFAULT_USER_DATA }, pending.choice, now(),
+        importing, { cache: local, remote: cloud, empty: initial }, pending.choice, now(),
       );
       return { uid, data, choice: pending.choice };
     },
@@ -60,7 +62,7 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
       ]);
       ensureIdentity(uid, currentUid);
       const data = selectAccountProgress(
-        guest ?? DEFAULT_USER_DATA, { cache, remote: cloud, empty: DEFAULT_USER_DATA }, choice, now(),
+        guest ?? initial, { cache, remote: cloud, empty: initial }, choice, now(),
       );
       return { uid, data, choice };
     },
@@ -79,13 +81,13 @@ export function createProfileCoordinator(storage: ProfileStorage, remote: Remote
       // The account now holds the guest's progress; the guest starts over, so
       // signing out shows a fresh guest and nothing is offered twice. Before
       // the pending record is cleared, so an interrupted commit repeats it.
-      if (prepared.choice === "merge") await storage.saveProfile("guest", DEFAULT_USER_DATA);
+      if (prepared.choice === "merge") await storage.saveProfile("guest", initial);
       await storage.clearPending?.(prepared.uid);
       ensureIdentity(prepared.uid, currentUid);
       return prepared.data;
     },
     async loadGuest() {
-      return (await storage.loadProfile("guest")) ?? DEFAULT_USER_DATA;
+      return (await storage.loadProfile("guest")) ?? initial;
     },
   };
 }

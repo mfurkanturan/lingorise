@@ -166,6 +166,7 @@ export interface UserData {
    */
   levelSetAt?: number;
   locale: Locale;
+  meaningLanguage: Locale;
   streak: number;
   lastActiveDate: string; // YYYY-MM-DD
   dailyGoalMinutes: 2 | 5 | 10 | 15;
@@ -234,7 +235,7 @@ export type LearningProgress = Pick<UserData,
   "unlockedBadges" | "dailyQuests" | "dailyReviewXpIds" | "learningProgress" |
   "topicAssessments" | "productionAttempts" | "passedLevelExams" | "practiceHistory" | "questHistory">;
 export type UserPreferences = Pick<UserData,
-  "level" | "levelSetAt" | "locale" | "dailyGoalMinutes" | "practiceSessionSize" |
+  "level" | "levelSetAt" | "locale" | "meaningLanguage" | "dailyGoalMinutes" | "practiceSessionSize" |
   "reminderHour" | "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
 export type SessionSnapshot = ActiveSessionState;
 export type PersistenceMetadata = Pick<UserData, "lastSyncSuccessAt" | "lastKnownServerDate" | "schemaVersion">;

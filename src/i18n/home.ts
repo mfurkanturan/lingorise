@@ -1,4 +1,7 @@
 export const homeEn = {
+  levelHint: "Change the level and content filter",
+  refreshHint: "Reload saved progress and daily activity",
+  refreshLabel: "Refresh progress",
   wordCountSuffix: "words",
   weekdayShort: "Mon|Tue|Wed|Thu|Fri|Sat|Sun",
   streakDayLabel: "day streak",
@@ -173,6 +176,9 @@ export const homeEn = {
 } as const;
 
 export const homeTr = {
+  levelHint: "Seviye ve içerik filtresini değiştir",
+  refreshHint: "Kayıtlı ilerleme ve günlük durumu yeniden yükler",
+  refreshLabel: "İlerlemeni yenile",
   wordCountSuffix: "kelime",
   weekdayShort: "Pzt|Sal|Çar|Per|Cum|Cmt|Paz",
   streakDayLabel: "gün seri",

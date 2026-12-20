@@ -1,6 +1,5 @@
 import { createQuestionCatalogue } from "../../src/application/catalogue";
 import { createLearningCatalogue } from "../../src/application/learningCatalogue";
-import { prepareLessons } from "../../src/application/lessonCatalogue";
 import { createSessionBuilder } from "../../src/application/sessionBuilder";
 import { createSessionCommands } from "../../src/application/sessionCommands";
 import { buildActiveSession, restoreSession } from "../../src/application/sessionRestoration";
@@ -125,15 +124,19 @@ function quizzes(lessons: LessonCatalogue): Pick<LessonQuestion, "options" | "an
   return [
     ...Object.values(lessons.skillLessons).flatMap(level =>
       [...level.grammar, ...level.listening].flatMap(lesson => lesson.questions)),
-    ...lessons.everydayUnits.flatMap(unit => [unit.wordCheck, unit.reading, unit.listening]),
+    ...lessons.everydayUnits.flatMap(unit => [unit.wordCheck, unit.listening, unit.reading]),
     ...lessons.readingNotes,
   ];
 }
-const originals = quizzes(LESSON_CATALOGUE);
-const prepared = quizzes(prepareLessons(LESSON_CATALOGUE));
+const prepared = quizzes(LESSON_CATALOGUE);
+const correct = ["They are my friends.", "am", "Ada walks.", "He watches TV every evening.", "Her brother",
+  "A restaurant table", "By car", "The rain", "We went yesterday.", "They didn’t visit us.",
+  "This ticket is more expensive than that one.", "busier", "To move their meeting later", "Catch the next train",
+  "The reading room is still closed", "At the library", "from", "Ben", "Your student card", "please",
+  "The coffee machine is broken", "Tea and toast", "opposite", "To reach the station", "Through the door beside the café",
+  "The meeting place", "The west gate"];
 assert(prepared.length === 27 && prepared.every((q, i) => q.options.length === 4 &&
-  q.options[q.answer] === originals[i].options[originals[i].answer] &&
-  new Set(q.options.map(o => norm(o.en))).size === 4 && new Set(q.options.map(o => norm(o.tr))).size === 4),
+  q.options[q.answer].en === correct[i] && new Set(q.options.map(o => norm(o.en))).size === 4 && new Set(q.options.map(o => norm(o.tr))).size === 4),
   "All bilingual lesson quizzes have four choices and keep the original correct answer");
 
 const target: MeaningMatchQuestion = {
@@ -157,3 +160,29 @@ for (const form of ["MEANING_MATCH", "PICK_THE_WORD"] as const) {
 }
 const reloaded = normalizeUserData({ ...DEFAULT_USER_DATA, learningProgress: { [sample.id]: item(0, 3) } });
 assert(formFor(reloaded.learningProgress[sample.id]) === "SUPPORTED", "A three-miss streak survives profile reload");
+
+const storedManual = buildActiveSession({ questions: manual, currentIndex: 0, sessionMode: "PRACTICE",
+  startedAt: now, answers: [], submitted: true, pickedAnswer: manual[0].wrongOptions[0] });
+const resumedManual = restoreSession(normalizeUserData({ activeSession: storedManual }), catalogue).questions;
+for (const q of [manual[0], resumedManual[0]]) {
+  const retry = sessions.retryQuestion(q, { [q.id]: item(0, 1) });
+  assert(retry.mode === "PICK_THE_WORD" && retry.meaning === sample.word, "Live and restored manual retries stay reverse");
+}
+const parts = (s: string) => norm(s).replace(/\(.*?\)/g, "").split(/[,;/]/).map(v => v.trim()).filter(Boolean);
+let overlaps = 0;
+for (const q of allQuestions) {
+  const meanings = parts(q.meaning);
+  for (const other of pool.get(q.level)!) {
+    if (q.id === other.id || !parts(other.meaning).some(m => meanings.includes(m))) continue;
+    overlaps++;
+    const qualified = ["he/she", "husband/wife", "month/moon", "client/customer"].includes([q.word, other.word].sort().join("/"));
+    for (const form of ["MEANING_MATCH", "PICK_THE_WORD", "FILL_BLANK"] as const) {
+      const prompt = presentQuestion(q, form);
+      const candidate = form === "MEANING_MATCH" ? other.meaning : other.word;
+      const result = randomizeDistractors(prompt, pool.get(q.level)!, random.next, [candidate]);
+      assert(result.wrongOptions.includes(candidate) === (qualified && prompt.mode !== "FILL_BLANK"),
+        q.word + "/" + other.word + " respects sense overlap in " + prompt.mode);
+    }
+  }
+}
+assert(overlaps >= 36, "Checks at least 18 ambiguous pairs in both directions");

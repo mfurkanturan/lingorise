@@ -1,5 +1,11 @@
 export const onboardingEn = {
-  welcomeKicker: "WELCOME TO LINGORISE",
+  titleA1: "Beginner", hintA1: "I know a few words",
+  titleA2: "Elementary", hintA2: "I can have simple conversations",
+  titleB1: "Intermediate", hintB1: "I can share my ideas",
+  titleB2: "Upper intermediate", hintB2: "I can speak with confidence",
+  titleC1: "Advanced", hintC1: "I use English at work",
+  titleC2: "Proficient", hintC2: "I understand subtle differences",
+  welcomeKicker: "WELCOME TO LINGTERRA",
   welcomeTitle: "English, one small win at a time.",
   welcomeBody: "Short, playful lessons that help you build a habit and feel your progress.",
   goalsKicker: "MAKE IT YOURS",
@@ -36,7 +42,13 @@ export const onboardingEn = {
 } as const;
 
 export const onboardingTr = {
-  welcomeKicker: "LINGORISE'A HOŞ GELDİN",
+  titleA1: "Başlangıç", hintA1: "Birkaç kelime biliyorum",
+  titleA2: "Temel", hintA2: "Basit sohbetler yapabiliyorum",
+  titleB1: "Orta seviye", hintB1: "Fikirlerimi paylaşabiliyorum",
+  titleB2: "Orta-üstü", hintB2: "Kendime güvenerek konuşuyorum",
+  titleC1: "İleri seviye", hintC1: "İngilizceyi iş hayatında kullanıyorum",
+  titleC2: "Ustalık", hintC2: "Her nüansı anlayabiliyorum",
+  welcomeKicker: "LINGTERRA'YA HOŞ GELDİN",
   welcomeTitle: "İngilizceni küçük adımlarla geliştir.",
   welcomeBody: "Her gün kısa ve etkili pratiklerle kelime dağarcığını kalıcı olarak geliştir.",
   goalsKicker: "SANA ÖZEL",

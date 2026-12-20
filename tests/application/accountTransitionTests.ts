@@ -80,6 +80,20 @@ export async function runAccountTransitionTests() {
   const progress = { ...clone(DEFAULT_USER_DATA), onboardingCompleted: true, xp: 40, solvedQuestionIds: ["q1"] };
 
   {
+    const { app, state, signIn } = world();
+    state.profiles.set("guest", { ...progress, meaningLanguage: "en" });
+    app.profileSwitch!.start();
+    signIn(null);
+    await until(() => app.profileSwitch!.getState().stage === "ready");
+    signIn(user);
+    await until(() => app.profileSwitch!.getState().profile === "account:u1");
+    assert(app.progress.getSnapshot().userData.meaningLanguage === "en" &&
+      state.profiles.get("account:u1")?.meaningLanguage === "en" &&
+      state.profiles.get("guest")?.meaningLanguage === "tr",
+      "Signing up retains the guest's English meanings and initializes a separate fresh guest");
+  }
+
+  {
     // Offline: an upload that never settles must not hold back local saves or sign-out.
     const { app, state } = world();
     state.signedIn = user; state.hangUploads = true;

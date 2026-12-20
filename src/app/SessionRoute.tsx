@@ -1,3 +1,4 @@
+import { displayLocale } from "../domain/models/locale";
 import { ReactElement } from "react";
 import { useApplication } from "../context/ApplicationContext";
 import { MeaningMatchQuestion } from "../domain/models/content";
@@ -26,6 +27,8 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
         copy={copy}
         level={userData.level}
         step={session.onboardingStep}
+        choices={{ locale: displayLocale(userData), meaningLanguage: userData.meaningLanguage,
+          onLocale: userProgress.setLocale, onMeaning: userProgress.setMeaningLanguage }}
         dailyGoalMinutes={userData.dailyGoalMinutes}
         notificationsEnabled={userData.notificationsEnabled}
         onStep={session.setOnboardingStep}
@@ -51,7 +54,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
         index={session.currentIndex}
         totalQuestions={session.sessionQuestions.length || 1}
         sessionMode={session.sessionMode}
-        locale={userData.locale}
+        locale={displayLocale(userData)}
         writingOffer={session.writingOffer}
         onWritingOfferChange={session.setWritingOffer}
         picked={session.picked}
@@ -84,7 +87,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
       />
       <BadgeUnlockCelebration
         badgeId={userProgress.badgeUnlockQueue[0]}
-        locale={userData.locale}
+        locale={displayLocale(userData)}
         reduceMotion={userData.reduceMotion}
         onDismiss={userProgress.dismissBadgeUnlock}
       />

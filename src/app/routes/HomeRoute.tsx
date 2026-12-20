@@ -15,6 +15,7 @@ export function HomeRoute({
 
   return (
     <HomeScreen
+      key={userData.meaningLanguage}
       copy={copy}
       locale={userData.locale}
       viewModel={homeViewModel}

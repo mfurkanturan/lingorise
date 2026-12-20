@@ -8,6 +8,7 @@ export const DEFAULT_USER_DATA: UserData = {
   xp: 0,
   level: "A1",
   locale: "tr",
+  meaningLanguage: "tr",
   streak: 0,
   lastActiveDate: "",
   dailyGoalMinutes: 5,
@@ -34,3 +35,8 @@ export const DEFAULT_USER_DATA: UserData = {
   activeSession: null,
 };
 
+/** Only absent profiles use the device preference. Stored profiles follow normalization. */
+export function newProfile(languageTag: string): UserData {
+  const locale = /^tr(?:[-_]|$)/i.test(languageTag) ? "tr" : "en";
+  return { ...DEFAULT_USER_DATA, locale, meaningLanguage: locale };
+}

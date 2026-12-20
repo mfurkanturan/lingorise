@@ -5,7 +5,7 @@ import { Brand } from "../../../components/Brand";
 import { C, radius } from "../../../theme/colors";
 import { LevelCode } from "../../../domain/models/content";
 import { formatDays } from "../../../utils/formatters";
-import { Locale } from "../../../i18n/en";
+import { Locale, copyByLocale } from "../../../i18n/en";
 import { fonts } from "../../../theme/typography";
 
 interface Props {
@@ -22,8 +22,8 @@ export function HomeHeader({
   level,
   streak,
   locale,
-  levelLabel = "Seviye",
-  streakLabel = "günlük çalışma serisi",
+  levelLabel = copyByLocale[locale].home.levelPrefix,
+  streakLabel = copyByLocale[locale].home.streakAccessibility,
   onLevelPress,
   onRefresh,
 }: Props) {
@@ -38,8 +38,8 @@ export function HomeHeader({
       <View style={S.actions}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="İlerlemeni yenile"
-          accessibilityHint="Kayıtlı ilerleme ve günlük durumu yeniden yükler"
+          accessibilityLabel={copyByLocale[locale].home.refreshLabel}
+          accessibilityHint={copyByLocale[locale].home.refreshHint}
           style={({ pressed }) => [S.devBtn, pressed && S.btnPre]}
           disabled={refreshing || !onRefresh}
           onPress={async () => {
@@ -73,7 +73,7 @@ export function HomeHeader({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${levelLabel}: ${level}`}
-          accessibilityHint="Seviye ve içerik filtresini değiştir"
+          accessibilityHint={copyByLocale[locale].home.levelHint}
           style={({ pressed }) => [S.level, pressed && S.btnPre]}
           onPress={onLevelPress}
         >

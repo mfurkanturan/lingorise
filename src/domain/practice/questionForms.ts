@@ -37,15 +37,17 @@ export function blankSentence(word: string, sentence?: string): string | undefin
   return occurrences === 1 ? masked : undefined;
 }
 
-/** Keep the Turkish meaning in word for both English-answer forms. Only prompt contains the blank. */
+/** Keep the meaning in word for both English-answer forms. Only prompt contains the blank. */
 export function presentQuestion(q: MeaningMatchQuestion, form: QuestionForm): MeaningMatchQuestion {
   const { word, meaning } = wordPair(q);
   if (form === "MEANING_MATCH" || form === "SUPPORTED") {
     return { ...q, mode: "MEANING_MATCH", word, prompt: word, meaning, answer: meaning, supported: form === "SUPPORTED" };
   }
-  const blank = form === "FILL_BLANK" && q.exampleTranslation?.trim() && blankSentence(word, q.exampleSentence);
+  const translation = q.inEnglish ? meaning : q.exampleTranslation;
+  const blank = form === "FILL_BLANK" && translation?.trim() && blankSentence(word, q.exampleSentence);
   return {
     ...q, mode: blank ? "FILL_BLANK" : "PICK_THE_WORD", supported: false,
+    exampleTranslation: blank ? translation : q.exampleTranslation,
     word: meaning, prompt: blank || meaning, meaning: word, answer: word,
   };
 }

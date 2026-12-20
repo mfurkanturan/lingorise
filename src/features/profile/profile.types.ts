@@ -4,6 +4,8 @@ import { Copy, Locale } from "../../i18n/en";
 export interface ProfileScreenProps {
   copy: Copy;
   locale: Locale;
+  meaningLanguage: Locale;
+  onMeaningChange: (language: Locale) => void;
   level: LevelCode;
   xp: number;
   streak: number;

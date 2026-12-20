@@ -1,6 +1,6 @@
 import { useSpeakWord } from "../../../state/useSpeakWord";
 import { Ionicons } from "@expo/vector-icons";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { C, radius, spacing } from "../../../theme/colors";
 import { fonts } from "../../../theme/typography";
 import { Copy } from "../../../i18n/en";
@@ -30,7 +30,7 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
   return (
     <Modal visible={visible} transparent animationType={reduceMotion ? "none" : "fade"} onRequestClose={onClose}>
       <View style={S.overlay}>
-        <View style={S.card}>
+        <ScrollView style={S.card} contentContainerStyle={S.cardContent}>
           <View style={S.topRow}>
             <Text style={S.badgeTxt}>{wordData.level} · {getTopicLabel(copy, wordData.topic)}</Text>
             <Pressable
@@ -78,7 +78,7 @@ export function WordDetailModal({ copy, wordData, visible, onPracticeWord, onClo
               onPress={() => { onClose(); onPracticeWord(wordData); }}
             />
           </View>
-        </View>
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -88,10 +88,11 @@ const S = StyleSheet.create({
   overlay: { flex: 1, backgroundColor: "rgba(28, 27, 26, 0.5)", alignItems: "center", justifyContent: "center", padding: spacing.xl },
   card: {
     width: "100%", maxWidth: 380, backgroundColor: C.surface, borderRadius: radius.xl,
-    padding: 22, gap: 14, borderWidth: 1, borderColor: C.line, elevation: 2,
+    flexGrow: 0, borderWidth: 1, borderColor: C.line, elevation: 2,
   },
+  cardContent: { padding: 22, gap: 14 },
   topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  badgeTxt: { color: C.muted, fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.6 },
+  badgeTxt: { flexShrink: 1, color: C.muted, fontFamily: fonts.bodyBold, fontSize: 11.5, letterSpacing: 0.6 },
   closeBtn: { padding: 4 },
   wordRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   wordInfo: { flex: 1, gap: 2 },

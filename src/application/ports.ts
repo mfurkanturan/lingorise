@@ -92,6 +92,7 @@ export interface SpeechPort {
   stop(): Promise<void>;
 }
 export interface ApplicationDependencies {
+  initialProfile?: UserData;
   local: LocalProgressRepository;
   remote: RemoteProgressRepository;
   catalogue: CatalogueRepository;

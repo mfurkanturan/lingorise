@@ -29,7 +29,7 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
           </Text>
           <InfoButton
             title={formatTemplate(copy.progress.herbariumTitle, { unit: unitNumber })}
-            message="Her kutu bu bölümdeki bir kelimeyi temsil eder. Kelimeyi doğru bildiğinde kutu bir yaprakla dolar."
+            confirmLabel={copy.lessons.gotIt} message={copy.progress.gridInfo}
           />
         </View>
         <Text style={S.count}>
@@ -43,7 +43,7 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
             <View key={slot.id} accessible accessibilityLabel={`${slot.word}, ${slot.meaning}`} style={[S.slot, S.slotFilled]}>
               <Ionicons name="leaf" size={22} color={C.success} />
               <Text numberOfLines={1} adjustsFontSizeToFit style={S.word}>{slot.word}</Text>
-              <Text numberOfLines={1} style={S.meaning}>{slot.meaning}</Text>
+              <Text style={S.meaning}>{slot.meaning}</Text>
             </View>
           ) : (
             <View key={slot.id} accessible={false} style={[S.slot, S.slotEmpty]}>

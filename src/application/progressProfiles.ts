@@ -49,9 +49,9 @@ function assertSignedIn(deps: ApplicationDependencies, uid: string) {
 }
 
 /** A cleared account profile starts again from its cloud copy, without the in-progress practice. */
-function cloudCopyOrEmpty(remote: RemoteUserDataResult): UserData {
+function cloudCopyOrEmpty(remote: RemoteUserDataResult, empty = DEFAULT_USER_DATA): UserData {
   if (remote.status === "failed") throw remote.error;
-  return remote.status === "found" ? { ...remote.data, activeSession: null } : DEFAULT_USER_DATA;
+  return remote.status === "found" ? { ...remote.data, activeSession: null } : empty;
 }
 
 /**
@@ -126,10 +126,10 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     try {
       await beginTransition();
       const uid = accountUid(owner);
-      let replacement = DEFAULT_USER_DATA;
+      let replacement = deps.initialProfile ?? DEFAULT_USER_DATA;
       if (uid !== null) {
         assertSignedIn(deps, uid);
-        replacement = cloudCopyOrEmpty(await deps.remote.fetch(uid));
+        replacement = cloudCopyOrEmpty(await deps.remote.fetch(uid), replacement);
         assertSignedIn(deps, uid);
       }
       await deps.local.clearWritingAttempts?.(owner);
@@ -157,7 +157,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     const owner = activeProfile;
     const data = await deps.local.loadProfile(owner);
     if (!canWrite() || activeProfile !== owner) return;
-    activate(owner, data ?? DEFAULT_USER_DATA);
+    activate(owner, data ?? deps.initialProfile ?? DEFAULT_USER_DATA);
   }
 
   return {

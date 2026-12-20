@@ -6,17 +6,12 @@ import { fonts } from "../../../theme/typography";
 import { copyByLocale } from "../../../i18n/en";
 import { formatTemplate } from "../../../utils/formatters";
 
-const BADGES: Record<string, { titleTr: string; titleEn: string; icon: keyof typeof Ionicons.glyphMap }> = {
-  badge_first_step: { titleTr: "İlk Adım", titleEn: "First Step", icon: "leaf" },
-  badge_quick_grow: { titleTr: "Hızlı İlerleme", titleEn: "Quick Grow", icon: "flash" },
-  badge_garden_lover: { titleTr: "Kelime Sever", titleEn: "Garden Lover", icon: "flower" },
-  badge_streak_3: { titleTr: "3 Gün Seri", titleEn: "3 Day Streak", icon: "flame" },
-  // Roadmap Birim 11.1/11.2: this key used to be "badge_review_master" here
-  // while badges.ts actually emits "badge_master_review" — the mismatch
-  // meant this celebration silently never fired for the badge (this lookup
-  // always missed, `badge` stayed undefined, and the effect below returns
-  // early). Fixed to match the id badges.ts actually produces.
-  badge_master_review: { titleTr: "Kararlı Öğrenci", titleEn: "Committed Learner", icon: "ribbon" },
+const BADGES: Record<string, { key: keyof typeof copyByLocale.en.home; icon: keyof typeof Ionicons.glyphMap }> = {
+  badge_first_step: { key: "badgeNameFirstStep", icon: "leaf" },
+  badge_quick_grow: { key: "badgeNameQuickGrow", icon: "flash" },
+  badge_garden_lover: { key: "badgeNameGardenLover", icon: "flower" },
+  badge_streak_3: { key: "badgeNameStreak3", icon: "flame" },
+  badge_master_review: { key: "badgeNameMasterReview", icon: "ribbon" },
 };
 
 /** badge_level_a1_complete → "A1"; every level shares one dynamic entry
@@ -41,10 +36,10 @@ export function BadgeUnlockCelebration({ badgeId, locale, reduceMotion = false, 
   // Memoised: a new object each render would restart the animation and the dismiss timer.
   const badge = useMemo(() => {
     if (!badgeId) return undefined;
+    const fixed = BADGES[badgeId];
+    if (fixed) return { title: copyByLocale[locale].home[fixed.key], icon: fixed.icon };
     const dynamicLevelTitle = levelCompleteBadgeTitle(badgeId, locale);
-    return BADGES[badgeId] || (dynamicLevelTitle
-      ? { titleTr: dynamicLevelTitle, titleEn: dynamicLevelTitle, icon: "trophy" as const }
-      : undefined);
+    return dynamicLevelTitle ? { title: dynamicLevelTitle, icon: "trophy" as const } : undefined;
   }, [badgeId, locale]);
 
   useEffect(() => {
@@ -63,7 +58,7 @@ export function BadgeUnlockCelebration({ badgeId, locale, reduceMotion = false, 
   }, [badge, onDismiss, opacity, reduceMotion, scale]);
 
   if (!badge) return null;
-  const title = locale === "tr" ? badge.titleTr : badge.titleEn;
+  const { title } = badge;
   const copy = copyByLocale[locale].game;
   return (
     <Modal transparent visible animationType="none" statusBarTranslucent>

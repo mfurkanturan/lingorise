@@ -71,6 +71,10 @@ export interface MeaningMatchQuestion {
   // Only the session copy carries a rotated form or extra support.
   mode: GameMode;
   supported?: boolean;
+  manualReverse?: boolean;
+  definitionEn?: string;
+  inEnglish?: boolean;
+  overlappingIds?: readonly string[];
   level: LevelCode;
   topic: string;
   /** Stable curriculum identity; user-facing topic text remains localized separately. */

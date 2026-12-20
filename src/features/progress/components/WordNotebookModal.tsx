@@ -83,7 +83,8 @@ function NotebookWordCard({ item, copy, learned, onSpeak, onSlow, onPractice }: 
           <Pressable accessibilityRole="button" accessibilityLabel={copy.progress.slowSpeech} style={S.iconBtn} onPress={onSlow}>
             <Ionicons name="speedometer-outline" size={19} color={C.primary} />
           </Pressable>
-          <Pressable accessibilityRole="button" accessibilityLabel={`${word} seslendir`} style={S.iconBtn} onPress={onSpeak}>
+          <Pressable accessibilityRole="button" accessibilityLabel={`${word}, ${copy.game.listenTooltip}`}
+            style={S.iconBtn} onPress={onSpeak}>
             <Ionicons name="volume-medium" size={20} color={C.primary} />
           </Pressable>
         </View>

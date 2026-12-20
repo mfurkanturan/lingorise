@@ -1,4 +1,6 @@
 export const practiceEn = {
+  directionInfo: "Automatic practice alternates recognition, recall and sentence completion. Reverse practice always asks for the English word.",
+  examInfo: "Answer 50 of 60 questions correctly to pass the level. You can retake the exam as often as you like.",
   headerTitle: "Vocabulary Practice",
   levelLabel: "Level",
   instruction: "Choose the Turkish meaning",
@@ -133,6 +135,8 @@ export const practiceEn = {
 } as const;
 
 export const practiceTr = {
+  directionInfo: "İngilizce → Türkçe anlam tanımayı güçlendirir. Türkçe → İngilizce ise kelimeyi aktif olarak hatırlayıp kullanmana yardımcı olur.",
+  examInfo: "Seviyenin tamamından 60 soru sorulur. 50 doğruyla seviyeyi tamamlarsın; sınavı istediğin kadar tekrarlayabilirsin.",
   headerTitle: "Kelime Pratiği",
   levelLabel: "Seviye",
   instruction: "Doğru Türkçe anlamı seç",

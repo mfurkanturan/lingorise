@@ -16,7 +16,9 @@ export function createSessionCommands(
       reverse?: boolean,
     ) {
       const daily = custom?.length ? undefined : builder.planDailySession(user, reverse);
-      const questions = daily?.questions ?? builder.prepareQuestions(custom ?? [], user.learningProgress, reverse);
+      const questions = daily?.questions ?? builder.prepareQuestions(
+        custom ?? [], user.learningProgress, reverse, user.meaningLanguage,
+      );
       if (!questions.length) return null;
       if (daily) track("practice_session_started", {
         freshCount: daily.freshCount, reviewCount: daily.reviewCount, reverseMode: Boolean(reverse),

@@ -12,11 +12,12 @@ type AnswerXpArgs = [
   sessionMode?: PracticeAnswer["sessionMode"],
 ];
 import { createAccountService } from "./account";
+import { createMeaningCatalogue } from "./meaningCatalogue";
 import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
 import { createDataManagement } from "./dataManagement";
 import { createLearningCatalogue } from "./learningCatalogue";
-import { prepareLessons, EMPTY_LESSON_CATALOGUE } from "./lessonCatalogue";
+import { EMPTY_LESSON_CATALOGUE, englishLessons } from "./lessonCatalogue";
 import { ApplicationDependencies } from "./ports";
 import { createProgressController, ProgressController } from "./progressController";
 import { closeDeletedAccount, createDeleteAccountProfile, createSignOutProfile } from "./profileFlows";
@@ -41,7 +42,7 @@ function createManagedProfiles(deps: ApplicationDependencies) {
     loadPending: local.loadPending,
     savePending: local.savePending,
     clearPending: local.clearPending,
-  }, deps.remote, deps.clock.nowDate);
+  }, deps.remote, deps.clock.nowDate, deps.initialProfile);
 }
 
 /** Local storage as data management sees it: the open managed profile, when there is one. */
@@ -81,14 +82,19 @@ export function createApplication(
   contentVersion: string,
 ) {
   const catalogue = createQuestionCatalogue(bundled, contentVersion);
+  const forLanguage = createMeaningCatalogue(catalogue);
+  const queries = new WeakMap<typeof catalogue, ReturnType<typeof createContentQueries>>();
   const account = createAccountService(deps.account, deps.remote, deps.telemetry, deps.clock);
   const rollDay = (data: UserData) => rolloverToToday(
-    data, deps.clock.nowDate(), catalogue.getAllQuestions(),
+    data, deps.clock.nowDate(), forLanguage(data.meaningLanguage).getAllQuestions(),
   );
   const synchronization = createSynchronization(deps, rollDay, catalogue);
-  const sessions = createSessionBuilder(catalogue, deps.random, deps.clock);
-  const learning = createLearningCatalogue(catalogue, deps.random);
   const progress = createProgressController(deps, catalogue, rollDay, uid => void closeAccount(uid));
+  const language = () => progress.getSnapshot().userData.meaningLanguage;
+  const sessions = createSessionBuilder(catalogue, deps.random, deps.clock, language);
+  const learning = createLearningCatalogue(catalogue, deps.random);
+  const lessons = deps.catalogue.getLessons?.() ?? EMPTY_LESSON_CATALOGUE;
+  const definitions = englishLessons(lessons);
   const profiles = createManagedProfiles(deps);
   const flows = { deps, account, progress };
   const signOutProfile = createSignOutProfile(flows);
@@ -100,15 +106,23 @@ export function createApplication(
     : null;
   const deleteAccountProfile = createDeleteAccountProfile(flows);
   return {
-    catalogue,
+    get catalogue() { return forLanguage(language()); },
+    sessionCatalogue: catalogue,
     writing: { getTask: (questionId: string) => deps.catalogue.getWritingTask?.(questionId) },
-    lessons: prepareLessons(deps.catalogue.getLessons?.() ?? EMPTY_LESSON_CATALOGUE),
+    get lessons() { return language() === "en" ? definitions : lessons; },
     learning,
     sessions,
     sessionCommands: createSessionCommands(
       sessions, learning, deps.telemetry.track, () => progress.getSnapshot().userData.learningProgress,
     ),
-    content: createContentQueries(catalogue, deps.clock, deps.random),
+    get content() {
+      const view = forLanguage(language());
+      const cached = queries.get(view);
+      if (cached) return cached;
+      const content = createContentQueries(view, deps.clock, deps.random);
+      queries.set(view, content);
+      return content;
+    },
     progress,
     calculateAnswerXp: (...[previous, question, picked, xpReward, sessionMode]: AnswerXpArgs) =>
       calculatePracticeAnswerXp(previous, { question, picked, xpReward, sessionMode }, deps.clock.now()),

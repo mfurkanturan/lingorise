@@ -92,6 +92,7 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   level: "MOST_RECENTLY_SET_LEVEL",
   levelSetAt: "LATEST_TIMESTAMP_NUMBER",
   locale: "LAST_WRITE_WINS",
+  meaningLanguage: "LAST_WRITE_WINS",
   streak: "MONOTONIC_MAX_NUMBER",
   lastActiveDate: "LATER_DATE_STRING",
   dailyGoalMinutes: "LAST_WRITE_WINS",

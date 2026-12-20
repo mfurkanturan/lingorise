@@ -1,4 +1,6 @@
-Ana sayfa, pratik, ilerleme ve profil ekranlarını daha anlaşılır ve kullanışlı hâle getirdik.
-B1 seviyesinde isteğe bağlı cümle kurma alıştırmalarını ekledik.
-Kelime seslendirmesini iyileştirdik.
-Çeşitli görünüm ve kullanım iyileştirmeleri yaptık.
+Öğrendiğin kelimeler artık günler sonra, farklı sorularla yeniden karşına çıkıyor.
+Sorularda dört seçenek var; anlamı seç, kelimeyi bul ya da cümleyi tamamla.
+İstersen uygulamayı tamamen İngilizce kullan, kelimelerin İngilizce açıklamalarıyla çalış.
+Günlük hayattan yeni üniteler ile dinleme ve dil bilgisi dersleri ekledik.
+Hatırlatma saatini kendin seçebilirsin.
+Kelimeleri ve örnek cümleleri gözden geçirdik, görünümü yeniledik.

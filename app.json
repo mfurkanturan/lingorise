@@ -3,7 +3,7 @@
     "name": "Lingterra",
     "slug": "lingterra",
     "scheme": "lingterra",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/lingorise-app-icon.png",

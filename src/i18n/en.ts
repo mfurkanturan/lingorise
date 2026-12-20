@@ -54,3 +54,17 @@ export const copyByLocale: Record<Locale, Copy> = {
   en: en as unknown as Copy,
   tr: tr as unknown as Copy,
 };
+
+const definitionCopy: Copy = {
+  ...en,
+  game: {
+    ...en.game, instruction: "Choose the definition", modeLabel: "WORD → DEFINITION",
+    modeLabelReversed: "DEFINITION → WORD", hubModePickWord: "Definition → word",
+  },
+  home: { ...en.home, wordDetailMeaning: "Definition" },
+  progress: { ...en.progress, searchWordPlaceholder: "Search words or definitions..." },
+};
+
+export function studyCopy(locale: Locale, meaningLanguage: Locale): Copy {
+  return meaningLanguage === "en" ? definitionCopy : copyByLocale[locale];
+}

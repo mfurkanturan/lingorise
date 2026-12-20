@@ -1,6 +1,7 @@
+import { deviceProfile } from "./deviceProfile";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { UserData } from "../domain/models/user";
-import { CURRENT_SCHEMA_VERSION, DEFAULT_USER_DATA, detectStoredSchemaVersion, isLegacyQuestSet, normalizeUserData } from "../domain/user/normalization";
+import { CURRENT_SCHEMA_VERSION, detectStoredSchemaVersion, isLegacyQuestSet, normalizeUserData } from "../domain/user/normalization";
 import { track } from "./telemetry";
 import { createLocalWritingRepository, LOCAL_WRITING_KEY, writingKeyForProfile } from "../application/localWritingRepository";
 import { createProfileStorage } from "../application/profileStorage";
@@ -47,7 +48,7 @@ export async function loadUserData(): Promise<UserData> {
     }
 
     if (!raw) {
-      return DEFAULT_USER_DATA;
+      return deviceProfile();
     }
 
     const parsedRaw = JSON.parse(raw);
@@ -58,13 +59,13 @@ export async function loadUserData(): Promise<UserData> {
         fromVersion,
         toVersion: CURRENT_SCHEMA_VERSION,
         hadLegacyReviewQueue: Array.isArray(parsedRaw.reviewQueue) && parsedRaw.reviewQueue.length > 0,
-        hadLegacyQuestSet: isLegacyQuestSet(parsedRaw.dailyQuests),
+        hadLegacyQuestSet: isLegacyQuestSet(parsedRaw.dailyQuests, parsedRaw.schemaVersion),
       });
     }
     return normalized;
   } catch (error) {
     console.warn("Lingterra: Error loading user data, fallback to defaults", error);
-    return DEFAULT_USER_DATA;
+    return deviceProfile();
   }
 }
 
@@ -102,5 +103,5 @@ export async function clearAllLocalData(): Promise<ClearLocalDataResult> {
     console.warn("AsyncStorage clear error", err);
     success = false;
   }
-  return { success, data: DEFAULT_USER_DATA };
+  return { success, data: deviceProfile() };
 }

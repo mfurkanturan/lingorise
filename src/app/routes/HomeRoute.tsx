@@ -15,6 +15,7 @@ export function HomeRoute({
 
   return (
     <HomeScreen
+      key={userData.meaningLanguage}
       copy={copy}
       locale={userData.locale}
       viewModel={homeViewModel}
@@ -22,7 +23,8 @@ export function HomeRoute({
       unitPath={userData.level === "A1" && !userData.activeSession && !pendingCheckpoint && !homeViewModel.isLevelFullyLearned ? { locale: userData.locale, history: userData.everydayProgress ?? {}, complete: userProgress.completeEverydayStep } : undefined}
       activeTab="garden"
       onLevelPress={() => setLevelSwitcherOpen(true)}
-      onQuestPress={pendingCheckpoint ? session.goToPracticeHome : () => startPracticeSafe()}
+      onQuestPress={pendingCheckpoint && !homeViewModel.isLevelFullyLearned
+        ? session.goToPracticeHome : () => startPracticeSafe()}
       onPracticePress={session.goToPracticeHome}
       onWordPress={wordData => {
         const match = allQuestions.find(question =>

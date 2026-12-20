@@ -3,20 +3,21 @@ import { deriveStatus, isLeech } from "../domain/learning/mastery";
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { TelemetryEvent } from "../domain/models/telemetry";
 import { UserData } from "../domain/models/user";
-import { applyPracticeAnswer, PracticeAnswer, PracticeSessionMode } from "../domain/practice/answer";
-import { AnswerQualityMeta, inferQuality } from "../domain/review/qualitySignal";
+import { applyPracticeAnswer, PracticeAnswer, PracticeSessionMode, usedAnswerHint } from "../domain/practice/answer";
+import { isItemDue } from "../domain/review/spacedRepetition";
+import { inferQuality } from "../domain/review/qualitySignal";
 import { QuestionCatalogue } from "./catalogue";
 import { Clock, RandomSource } from "./ports";
 
 /** One submitted answer, as the session reports it. */
 export interface RecordedAnswer extends PracticeAnswer {
   sessionMode: PracticeSessionMode;
-  quality?: AnswerQualityMeta;
 }
 
 type Track = <E extends TelemetryEvent>(name: E["name"], params: E["params"]) => void;
 
 interface AnsweredContext {
+  now: number;
   prev: UserData;
   next: UserData;
   question: MeaningMatchQuestion;
@@ -24,12 +25,12 @@ interface AnsweredContext {
 }
 
 function trackQuestionAnswered(
-  { prev, question, track }: AnsweredContext,
-  answer: { isCorrect: boolean; xpReward: number; quality?: AnswerQualityMeta },
+  { prev, question, track, now }: AnsweredContext,
+  answer: RecordedAnswer, isCorrect: boolean,
 ) {
-  const { isCorrect, xpReward, quality } = answer;
-  const wasDue = Boolean(prev.learningProgress?.[question.id]?.attempts);
-  const usedHint = xpReward < (question.xp || 10);
+  const { quality } = answer;
+  const wasDue = isItemDue(prev.learningProgress?.[question.id], now);
+  const usedHint = usedAnswerHint(answer);
   track("question_answered", {
     questionId: question.id,
     isCorrect,
@@ -37,8 +38,6 @@ function trackQuestionAnswered(
     wasDue,
     usedHint,
     level: question.level,
-    // roadmap Birim 3 §3.1 — observational only; not yet consumed by
-    // scheduleNextReview (that's §3.2, deferred to S12).
     responseTimeMs: quality?.responseTimeMs ?? null,
     inferredQuality: quality
       ? inferQuality(quality.responseTimeMs, usedHint, isCorrect, quality.attemptNumber)
@@ -66,11 +65,7 @@ function trackMasteryChanges({ prev, next, question, track }: AnsweredContext) {
   }
 }
 
-// The garden grows with words genuinely learned (answered correctly
-// at least once), matching the exact metric useHomeViewModel.ts
-// renders — not a repetition-based mastery count, which would no
-// longer track real progress once daily practice never repeats a
-// word (roadmap 18-srs-flow-hardening.md "sınav" redesign).
+// The garden counts first correct answers, matching Home.
 function trackGardenStage({ prev, next, track }: AnsweredContext) {
   const fromStage = calculateGardenProgress((prev.rewardedQuestionIds || []).length).stage;
   const toStage = calculateGardenProgress((next.rewardedQuestionIds || []).length).stage;
@@ -95,17 +90,18 @@ function trackCompletedQuests({ prev, next, track }: AnsweredContext) {
 export function createAnswerTransition(catalogue: QuestionCatalogue, clock: Clock, random: RandomSource) {
   const detectUnitJustCompleted = catalogue.detectUnitJustCompleted;
   return (prev: UserData, answer: RecordedAnswer) => {
-    const { question, picked, xpReward, sessionMode, quality } = answer;
+    const { question, picked } = answer;
     const events: TelemetryEvent[] = [];
     const track: Track = (name, params) => { events.push({ name, params } as TelemetryEvent); };
-    const next = applyPracticeAnswer(prev, { question, picked, xpReward, sessionMode }, {
-      now: clock.now(), today: clock.todayISO(), random: random.next,
+    const now = clock.now();
+    const next = applyPracticeAnswer(prev, answer, {
+      now, today: clock.todayISO(), random: random.next,
     });
     const correctAnswer = question.meaning || question.answer;
     const isCorrect = picked === correctAnswer;
-    const context: AnsweredContext = { prev, next, question, track };
+    const context: AnsweredContext = { prev, next, question, track, now };
 
-    trackQuestionAnswered(context, { isCorrect, xpReward, quality });
+    trackQuestionAnswered(context, answer, isCorrect);
 
     const completedUnit = detectUnitJustCompleted(
       question.level,

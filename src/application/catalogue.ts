@@ -4,7 +4,7 @@ import { LevelCode, MeaningMatchQuestion } from "../domain/models/content";
 
 /** Teaching-enrichment fields backfilled from the bundled item when the remote one lacks them. */
 const BACKFILLED_FIELDS = [
-  "exampleSentence", "exampleTranslation", "contextNote", "hint", "phonetic", "pronunciation",
+  "definitionEn", "exampleSentence", "exampleTranslation", "contextNote", "hint", "phonetic", "pronunciation",
   "partOfSpeech", "cefr", "senseId", "learningItemKind", "register", "source", "reviewer",
   "reviewedAt", "editorialReview", "editorialStatus",
 ] as const satisfies readonly (keyof MeaningMatchQuestion)[];

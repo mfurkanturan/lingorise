@@ -9,7 +9,7 @@ export function usePracticeSession(
   correctAnswer: string,
   onCheckAnswer: (xpReward: number, quality: AnswerQualityMeta) => void
 ) {
-  const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
+  const shuffledOptions = question.options ?? [correctAnswer, ...question.wrongOptions];
   const [showHint, setShowHint] = useState(false);
   const [isChecking, setIsChecking] = useState(false);
   const [remindSuccess, setRemindSuccess] = useState(false);
@@ -21,24 +21,20 @@ export function usePracticeSession(
   // use, retry count) collected without asking the learner anything new.
   const questionShownAtRef = useRef(Date.now());
   const attemptNumberRef = useRef(1);
+  const usedHintRef = useRef(false);
 
-  // Shuffle options on question change
+  // The builder owns option order so keyboard, visible choices and restore agree.
   useEffect(() => {
-    const rawList = question.options || [correctAnswer, ...(question.wrongOptions || [])];
-    const list = [...rawList];
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    setShuffledOptions(list);
     setShowHint(false);
     setIsChecking(false);
     setRemindSuccess(false);
     questionShownAtRef.current = Date.now();
     attemptNumberRef.current = 1;
-  }, [question.id, correctAnswer, question.options, question.wrongOptions]);
+    usedHintRef.current = false;
+  }, [question.id]);
 
   const toggleHint = useCallback(() => {
+    usedHintRef.current = true;
     setShowHint((prev) => !prev);
   }, []);
 
@@ -50,6 +46,7 @@ export function usePracticeSession(
       const quality: AnswerQualityMeta = {
         responseTimeMs: Date.now() - questionShownAtRef.current,
         attemptNumber: attemptNumberRef.current,
+        usedHint: usedHintRef.current || Boolean(question.supported),
       };
       // A wrong attempt (via "Tekrar Dene") means the NEXT check on this same
       // question is no longer a clean first try — count it, then reset the
@@ -63,7 +60,7 @@ export function usePracticeSession(
         onCheckAnswer(xpReward, quality);
       }, 240);
     },
-    [isChecking, onCheckAnswer, xpReward, correctAnswer]
+    [isChecking, onCheckAnswer, xpReward, correctAnswer, question.supported]
   );
 
   return {

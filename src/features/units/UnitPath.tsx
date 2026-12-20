@@ -56,7 +56,7 @@ function UnitList({ c, locale, units, history, due, onStart, onReview }: {
         <Text accessibilityRole="header" style={s.heading}>{c.everydayEnglish}</Text>
         <InfoButton
           title={c.everydayEnglish}
-          message={c.everydayEnglishInfo}
+          confirmLabel={c.gotIt} message={c.everydayEnglishInfo}
         />
       </View>
       {units.map((unit, idx) => {

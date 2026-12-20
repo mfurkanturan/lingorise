@@ -2,11 +2,13 @@ import { ScrollView, StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Copy, Locale } from "../i18n/en";
 import { MeaningMatchQuestion } from "../domain/models/content";
+import { canRevealEnglish, wordPair } from "../domain/practice/questionForms";
 import { SessionMode } from "../state/useAppSession";
 import { useSpeech } from "../features/practice/hooks/useSpeech";
 import { usePracticeSession, AnswerQualityMeta } from "../features/practice/hooks/usePracticeSession";
 import { usePracticeFeedback } from "../features/practice/hooks/usePracticeFeedback";
 import { usePracticeExit } from "../features/practice/hooks/usePracticeExit";
+import { usePracticeScroll } from "../features/practice/hooks/usePracticeScroll";
 
 import { ActiveSessionState } from "../domain/models/user";
 import { PracticeHeader } from "../features/practice/components/PracticeHeader";
@@ -40,8 +42,7 @@ interface Props {
 /** The answer to check against and the English word to speak for this question. */
 function questionWords(question: MeaningMatchQuestion) {
   const correctAnswer = question.meaning || question.answer || "";
-  const wordPrompt = question.word || question.prompt || "";
-  const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : wordPrompt;
+  const englishWord = wordPair(question).word;
   return { correctAnswer, englishWord };
 }
 
@@ -53,9 +54,11 @@ export function PracticeScreen(props: Props) {
   const isCorrect = submitted && picked === correctAnswer;
   const isLastQuestion = index + 1 >= totalQuestions;
 
-  const speech = useSpeech(englishWord, question.pronunciation, soundEnabled, reduceMotion);
+  const canSpeak = soundEnabled && (canRevealEnglish(question, submitted));
+  const speech = useSpeech(canSpeak ? englishWord : "", question.pronunciation, canSpeak, reduceMotion);
   const session = usePracticeSession(question, correctAnswer, props.onCheck);
   const feedback = usePracticeFeedback(submitted, isCorrect, reduceMotion);
+  const { scrollProps, feedbackLayout } = usePracticeScroll(question.id, submitted, feedback.isMotionReduced);
   const { activeOffer, content: writingContent } = useWritingOffer({
     copy, locale: props.locale, question, englishWord,
     eligible: submitted && isCorrect && sessionMode === "PRACTICE",
@@ -96,12 +99,12 @@ export function PracticeScreen(props: Props) {
           onBack={exit.requestExit}
         />
 
-        <ScrollView contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scrollProps} contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
           <PracticeQuestionContent
             copy={copy} question={question} session={session} speech={speech} feedback={feedback}
             correctAnswer={correctAnswer} picked={picked} submitted={submitted} isCorrect={isCorrect}
             isLastQuestion={isLastQuestion} displayedXpEarned={displayedXpEarned}
-            writingContent={writingContent}
+            writingContent={writingContent} feedbackLayout={feedbackLayout}
             onPick={onPick} onNext={advance} onRetry={props.onRetry} onRemindLater={props.onRemindLater}
             sessionMode={sessionMode} onCheckAnswer={() => session.handleCheck(picked, submitted)}
           />

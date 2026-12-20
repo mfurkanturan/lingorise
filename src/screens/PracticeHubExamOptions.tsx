@@ -17,7 +17,7 @@ interface Props {
 export function PracticeHubExamOptions({ copy, level, isExamPassed, showExamOptionCard, onStartExam }: Props) {
   if (!showExamOptionCard) return null;
   const title = formatTemplate(copy.game.examCardTitle, { level });
-  const a11yLabel = isExamPassed ? `${level} ${copy.game.examCardPassedTitle}` : `${level} ${copy.game.examCardTitle}`;
+  const a11yLabel = isExamPassed ? `${level} ${copy.game.examCardPassedTitle}` : title;
   return (
     <Pressable
       accessibilityRole="button"
@@ -29,7 +29,7 @@ export function PracticeHubExamOptions({ copy, level, isExamPassed, showExamOpti
         <Text style={S.examEyebrow}>{level} · {isExamPassed ? "✓" : "60"}</Text>
         <InfoButton
           title={title}
-          message="Seviyenin tamamından 60 soru sorulur. 50 doğruyla seviyeyi tamamlarsın; sınavı istediğin kadar tekrarlayabilirsin."
+          confirmLabel={copy.lessons.gotIt} message={copy.game.examInfo}
         />
       </View>
       <Text style={S.examTitle}>{title}</Text>

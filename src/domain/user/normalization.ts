@@ -35,8 +35,14 @@ function normalizeReversedOptions(
   questionIds: string[],
 ): ActiveSessionState["reversedOptions"] {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const isValidOptions = (options: unknown) => Array.isArray(options) && options.length >= 2 && options.length <= 4 &&
-    options.every((option) => typeof option === "string");
+  const isValidOptions = (options: unknown) => {
+    if (!Array.isArray(options) || !options.every(option => typeof option === "string")) return false;
+    if (options.length === 5) {
+      const form = options[4].replace(/^EN:/, "");
+      return ["MEANING_MATCH", "PICK_THE_WORD", "FILL_BLANK", "SUPPORTED", "MANUAL_REVERSE"].includes(form);
+    }
+    return options.length >= 2 && options.length <= 4;
+  };
   return Object.fromEntries(Object.entries(value)
     .filter(([id, options]) => questionIds.includes(id) && isValidOptions(options)));
 }
@@ -121,6 +127,7 @@ function stripSeededDemoProfile(data: RawUserData): RawUserData {
     onboardingCompleted: data.onboardingCompleted,
     level: data.level,
     locale: data.locale,
+    meaningLanguage: data.meaningLanguage,
     dailyGoalMinutes: data.dailyGoalMinutes,
     practiceSessionSize: data.practiceSessionSize,
     reminderHour: data.reminderHour ?? 19,
@@ -146,7 +153,7 @@ function normalizeDailyQuests(parsed: RawUserData, practiceSessionSize: Practice
   const rawQuests = (parsed.dailyQuests as UserData["dailyQuests"]) || DEFAULT_USER_DATA.dailyQuests;
   return rawQuests.map((quest) => {
     if (quest.id !== DAILY_QUEST_PRACTICE_ID) return quest;
-    if (![5, 10, 20, 30].includes(quest.target) || quest.target === practiceSessionSize) return quest;
+    if (quest.target <= practiceSessionSize) return quest;
     const current = Math.min(quest.current, practiceSessionSize);
     return {
       ...quest,
@@ -164,13 +171,15 @@ function normalizeReminderHour(reminderHour: RawUserData["reminderHour"]): RawUs
 
 type SettingField =
   | "dailyGoalMinutes" | "practiceSessionSize" | "reminderHour" | "notificationsEnabled" | "soundEnabled"
-  | "reduceMotion" | "avatarId" | "displayName";
+  | "meaningLanguage" | "locale" | "reduceMotion" | "avatarId" | "displayName";
 
 function normalizeSettings(
   parsed: RawUserData,
   practiceSessionSize: PracticeSessionSize,
 ): Pick<UserData, SettingField> {
   return {
+    locale: parsed.locale === "en" ? "en" : "tr",
+    meaningLanguage: parsed.meaningLanguage === "en" ? "en" : "tr",
     dailyGoalMinutes: parsed.dailyGoalMinutes || DEFAULT_USER_DATA.dailyGoalMinutes,
     practiceSessionSize,
     reminderHour: normalizeReminderHour(parsed.reminderHour) as UserData["reminderHour"],

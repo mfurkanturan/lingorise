@@ -1,26 +1,34 @@
-import { rolloverToToday } from "../domain/gamification/dailyRollover";
+import { questsForDay, RolloverResult } from "../domain/gamification/dailyRollover";
 import { UserData } from "../domain/models/user";
 import { decideMergeAction, RemoteStateUnknownError } from "../domain/sync/remoteSync";
-import { Clock, LocalProgressRepository, RemoteProgressRepository, TelemetryPort } from "./ports";
+import { QuestionCatalogue } from "./catalogue";
+import { ApplicationDependencies } from "./ports";
 
 export function createSynchronization(
-  local: LocalProgressRepository,
-  remote: RemoteProgressRepository,
-  clock: Clock,
-  telemetry: TelemetryPort,
+  deps: Pick<ApplicationDependencies, "local" | "remote" | "clock" | "telemetry">,
+  rollDay: (data: UserData) => RolloverResult,
+  { getAllQuestions }: Pick<QuestionCatalogue, "getAllQuestions">,
 ) {
+  const { local, remote, clock, telemetry } = deps;
   async function mergeAndSync(userId: string, data: UserData) {
-    const decision = decideMergeAction(await remote.fetch(userId), data, clock.nowDate());
+    const localDay = rollDay(data);
+    const cloud = await remote.fetch(userId);
+    const decision = decideMergeAction(cloud, localDay.data, clock.nowDate());
     if (decision.action === "unknown-remote-state") throw new RemoteStateUnknownError(decision.error);
-    await remote.saveProfile(userId, decision.data);
-    await remote.saveProgress(userId, decision.data);
-    return decision.data;
+    // When neither copy started today, only the merged history reveals the playable pool.
+    const bothStale = localDay.isNewDay && cloud.status === "found" &&
+      cloud.data.lastActiveDate < localDay.todayFormatted;
+    const merged = bothStale
+      ? { ...decision.data, dailyQuests: questsForDay(decision.data, getAllQuestions(), clock.now()).dailyQuests }
+      : decision.data;
+    await remote.saveProfile(userId, merged);
+    await remote.saveProgress(userId, merged);
+    return merged;
   }
   return {
     mergeAndSync,
     async signIn(userId: string) {
-      const { data } = rolloverToToday(await local.load(), clock.nowDate());
-      const merged = await mergeAndSync(userId, data);
+      const merged = await mergeAndSync(userId, await local.load());
       await local.save(merged);
       return merged;
     },

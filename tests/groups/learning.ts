@@ -1,3 +1,4 @@
+import "../cases/meaning-language";
 import "../cases/spaced-repetition";
 import "../cases/e2e-user-journey";
 import "../cases/review-xp-farming-guard";
@@ -5,7 +6,9 @@ import "../cases/spaced-repetition-interval-enforcement";
 import "../cases/mastery-derivation";
 import "../cases/mastery-summary-percentages";
 import "../cases/answer-learning-record-wiring";
-import "../cases/daily-practice-never-repeats-a-word";
+import "../cases/daily-practice-reviews";
+import "../cases/light-daily-practice";
+import "../cases/question-forms";
 import "../cases/level-units";
 import "../cases/level-promotion";
 import "../cases/soft-gate-on-level-choice";

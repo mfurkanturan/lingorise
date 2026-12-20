@@ -23,6 +23,7 @@ export interface Lesson {
   introduction: LessonText;
   guided?: GrammarStep[];
   examples?: string[];
+  examplesEn?: string[];
   passage?: string;
   clues?: readonly string[];
   questions: LessonQuestion[];
@@ -33,8 +34,8 @@ export type UnitStage = typeof unitStages[number];
 
 export type UnitWriting = { prompt: LessonText; answers: string[]; hint: LessonText };
 export interface EverydayUnit {
-  id: string; title: LessonText; words: string[]; wordCheck: LessonQuestion;
-  rule: LessonText; example: string; writing: UnitWriting; review: UnitWriting;
+  id: string; title: LessonText; words: string[]; wordsEn: string[]; wordCheck: LessonQuestion;
+  rule: LessonText; example: string; exampleEn?: string; writing: UnitWriting; review: UnitWriting;
   passage: string; evidence: string; listening: LessonQuestion;
   document: string; reading: LessonQuestion;
 }

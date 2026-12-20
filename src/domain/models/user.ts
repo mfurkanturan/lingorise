@@ -74,7 +74,7 @@ export interface ActiveSessionState {
   pickedAnswer?: string | null;
   submitted?: boolean;
   writingOffer?: { questionId: string; status: "offered" | "open" | "done" };
-  /** Original choices for reversed questions, kept locally for session restoration. */
+  /** Four ordered choices and a form tag by id. Legacy entries contain reverse choices only. */
   reversedOptions?: Record<string, string[]>;
 }
 
@@ -166,6 +166,7 @@ export interface UserData {
    */
   levelSetAt?: number;
   locale: Locale;
+  meaningLanguage: Locale;
   streak: number;
   lastActiveDate: string; // YYYY-MM-DD
   dailyGoalMinutes: 2 | 5 | 10 | 15;
@@ -185,7 +186,7 @@ export interface UserData {
   rewardedQuestionIds: string[];
   unlockedBadges: string[];
   dailyQuests: DailyQuest[];
-  /** Words that already paid out review XP today; cleared on daily rollover. */
+  /** Words already credited today, including first correct answers; cleared on daily rollover. */
   dailyReviewXpIds: string[];
   /**
    * Per-word recall record, keyed by question id. This — not
@@ -234,7 +235,7 @@ export type LearningProgress = Pick<UserData,
   "unlockedBadges" | "dailyQuests" | "dailyReviewXpIds" | "learningProgress" |
   "topicAssessments" | "productionAttempts" | "passedLevelExams" | "practiceHistory" | "questHistory">;
 export type UserPreferences = Pick<UserData,
-  "level" | "levelSetAt" | "locale" | "dailyGoalMinutes" | "practiceSessionSize" |
+  "level" | "levelSetAt" | "locale" | "meaningLanguage" | "dailyGoalMinutes" | "practiceSessionSize" |
   "reminderHour" | "notificationsEnabled" | "soundEnabled" | "reduceMotion" | "avatarId" | "displayName" | "favoriteWordIds">;
 export type SessionSnapshot = ActiveSessionState;
 export type PersistenceMetadata = Pick<UserData, "lastSyncSuccessAt" | "lastKnownServerDate" | "schemaVersion">;

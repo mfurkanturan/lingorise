@@ -8,7 +8,7 @@ interface Props {
   title: string;
   message: string;
   accessibilityLabel?: string;
-  confirmLabel?: string;
+  confirmLabel: string;
   tone?: "muted" | "light";
   reduceMotion?: boolean;
 }
@@ -20,7 +20,7 @@ export function InfoButton({
   title,
   message,
   accessibilityLabel,
-  confirmLabel = "Anladım",
+  confirmLabel,
   tone = "muted",
   reduceMotion = false,
 }: Props) {

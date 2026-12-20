@@ -1,3 +1,4 @@
+import { displayLocale } from "../domain/models/locale";
 import { latestPracticeDate } from "../domain/notifications/dailyReminders";
 import { useEffect, useState } from "react";
 import { Fraunces_600SemiBold, Fraunces_700Bold, useFonts } from "@expo-google-fonts/fraunces";
@@ -27,7 +28,9 @@ import { ToastProvider } from "../context/ToastContext";
 initAppCheck();
 
 export function AppBootstrap() {
-  const [application] = useState(() => createApplication(createDependencies(), allQuestions, CONTENT_VERSION));
+  const [application] = useState(() => createApplication(createDependencies({
+    en: copyByLocale.en.profile.notificationChannel, tr: copyByLocale.tr.profile.notificationChannel,
+  }), allQuestions, CONTENT_VERSION));
   return <ApplicationContext.Provider value={application}><ApplicationRoot /></ApplicationContext.Provider>;
 }
 
@@ -43,17 +46,19 @@ function useDailyReminderSync(
   profileSwitch: ReturnType<typeof useProfileSwitch>,
 ) {
   const application = useApplication();
-  const { notificationsEnabled, reminderHour, locale } = userProgress.userData;
+  const { notificationsEnabled, reminderHour } = userProgress.userData;
   const lastPracticeDate = latestPracticeDate(userProgress.userData);
   const { stage, profile } = profileSwitch;
   useEffect(() => {
     if (stage !== "ready") return;
     if (notificationsEnabled) {
+      // Picker changes reschedule directly. Read the latest language on profile or schedule changes.
+      const locale = displayLocale(application.progress.getSnapshot().userData);
       void application.reminders.scheduleDailyReminder(locale, false, reminderHour, lastPracticeDate);
     } else {
       void application.reminders.cancelDailyReminder();
     }
-  }, [application, stage, profile, notificationsEnabled, reminderHour, locale, lastPracticeDate]);
+  }, [application, stage, profile, notificationsEnabled, reminderHour, lastPracticeDate]);
 }
 
 function useUpdateAvailability() {
@@ -107,7 +112,7 @@ function ApplicationRoot() {
   // A failed font load falls back to the system face rather than blocking the app.
   const [fontsLoaded, fontError] = useFonts(APP_FONTS);
 
-  const copy = copyByLocale[userProgress.userData.locale];
+  const copy = copyByLocale[displayLocale(userProgress.userData)];
   if (profileSwitch.stage !== "ready") {
     return <>
       <LoadingScreen text={copy.profile.profilePreparing} />
@@ -119,7 +124,7 @@ function ApplicationRoot() {
     return (
       <ToastProvider>
         <AuthScreen
-          locale={userProgress.userData.locale}
+          locale={displayLocale(userProgress.userData)}
           onBack={() => setShowAuth(false)}
           onContinueAsGuest={() => setShowAuth(false)}
           onSuccess={() => setShowAuth(false)}
@@ -147,7 +152,7 @@ function ApplicationRoot() {
         />
         <UpdateDialog
           visible={showUpdate}
-          locale={userProgress.userData.locale}
+          locale={displayLocale(userProgress.userData)}
           onClose={dismissUpdate}
           reduceMotion={userProgress.userData.reduceMotion}
         />

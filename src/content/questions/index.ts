@@ -1,4 +1,5 @@
 import { MeaningMatchQuestion } from "../../domain/models/content";
+import { definitionsEn } from "../definitions";
 import { a1Questions } from "./a1";
 import { a2Questions } from "./a2";
 import { b1Questions } from "./b1";
@@ -17,6 +18,6 @@ export const allQuestions: MeaningMatchQuestion[] = enrichQuestionsWithCurriculu
   ...b2Questions,
   ...c1Questions,
   ...c2Questions,
-]);
+]).map(q => ({ ...q, definitionEn: definitionsEn[q.id] }));
 
 export { CONTENT_UNIT_SIZE } from "../../domain/learning/constants";

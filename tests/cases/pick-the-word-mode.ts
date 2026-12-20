@@ -1,11 +1,11 @@
 import { getQuestionsByLevel } from "../support/bundledCatalogue";
-import { toPickTheWordSession, canUsePickTheWord } from "../../src/domain/practice/reverseMode";
+import { toPickTheWordSession } from "../../src/domain/practice/reverseMode";
 import { assert } from "../support/assertions";
 
 // 35. Pick the Word — reversed session needs no new content
 console.log("\n35. Pick the Word Mode:");
 export const forwardSession = getQuestionsByLevel("A1").slice(0, 5);
-export const reversed = toPickTheWordSession(forwardSession);
+export const reversed = toPickTheWordSession(forwardSession, getQuestionsByLevel, () => 0.5);
 
 assert(reversed.length === forwardSession.length, "Reversing a session keeps every question");
 assert(
@@ -37,6 +37,6 @@ assert(
   "Example sentence content is untouched by reversal"
 );
 
-assert(canUsePickTheWord(5), "Pick the Word is available for a normal session size");
-assert(!canUsePickTheWord(2), "Pick the Word is withheld when there aren't enough words for decoys");
-
+assert(reversed.every(q => q.options?.length === 4), "Every manual reverse question has four choices");
+const solo = toPickTheWordSession(forwardSession.slice(0, 1), getQuestionsByLevel, () => 0.5);
+assert(solo[0].wrongOptions.length === 3, "Even a one-word reverse session gets three level decoys");

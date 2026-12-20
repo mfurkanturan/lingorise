@@ -3,7 +3,7 @@ import { stampSettingChanges, toggleFavorite } from "../domain/sync/lastWriteWin
 import { DAILY_QUEST_PRACTICE_ID } from "../domain/gamification/badges";
 import { LevelCode } from "../domain/models/content";
 import { ActiveSessionState, UserData } from "../domain/models/user";
-import { Locale } from "../domain/models/locale";
+import { displayLocale, Locale } from "../domain/models/locale";
 import { ApplicationDependencies } from "./ports";
 import { UpdateAndPersist } from "./progressActionTypes";
 
@@ -65,6 +65,32 @@ function applyPracticeSessionSize(previous: UserData, practiceSessionSize: 5 | 1
   };
 }
 
+function languageActions(
+  updateAndPersist: UpdateAndPersist,
+  deps: Pick<ApplicationDependencies, "notifications">,
+  getUserData: () => UserData,
+) {
+  const scheduleReminder = (user: UserData, requestPermission: boolean) =>
+    deps.notifications.scheduleDailyReminder(
+      displayLocale(user), requestPermission, user.reminderHour, latestPracticeDate(user),
+    );
+  function changeLanguage(change: (user: UserData) => UserData) {
+    const before = displayLocale(getUserData());
+    updateAndPersist(change);
+    const current = getUserData();
+    if (current.notificationsEnabled && before !== displayLocale(current)) {
+      void scheduleReminder(current, false).catch(() => {});
+    }
+  }
+  const setLocale = (locale: Locale) => changeLanguage(user => ({
+    ...user, locale, meaningLanguage: locale === "tr" ? "tr" : user.meaningLanguage,
+  }));
+  const setMeaningLanguage = (meaningLanguage: Locale) => changeLanguage(user => ({
+    ...user, meaningLanguage, locale: meaningLanguage === "en" ? "en" : user.locale,
+  }));
+  return { scheduleReminder, setLocale, setMeaningLanguage };
+}
+
 export function createProgressPreferenceActions(
   persist: UpdateAndPersist,
   deps: Pick<ApplicationDependencies, "clock" | "notifications">,
@@ -73,16 +99,7 @@ export function createProgressPreferenceActions(
   // Every setting changed here is stamped, so the latest change wins on other devices.
   const updateAndPersist: UpdateAndPersist = updater =>
     persist(previous => stampSettingChanges(previous, updater(previous), deps.clock.wallNow()));
-  const scheduleReminder = (locale: Locale, requestPermission: boolean) => {
-    const user = getUserData();
-    const lastPractice = latestPracticeDate(user);
-    return deps.notifications.scheduleDailyReminder(locale, requestPermission, user.reminderHour, lastPractice);
-  };
-  const setLocale = (locale: Locale) => {
-    const enabled = getUserData().notificationsEnabled;
-    updateAndPersist(previous => ({ ...previous, locale }));
-    if (enabled) void scheduleReminder(locale, false).catch(() => {});
-  };
+  const { scheduleReminder, setLocale, setMeaningLanguage } = languageActions(updateAndPersist, deps, getUserData);
 
   const setLevel = (level: LevelCode) => updateAndPersist(previous => ({
     ...previous,
@@ -110,7 +127,7 @@ export function createProgressPreferenceActions(
       return;
     }
     try {
-      const granted = await scheduleReminder(getUserData().locale, true);
+      const granted = await scheduleReminder(getUserData(), true);
       updateAndPersist(previous => ({ ...previous, notificationsEnabled: granted }));
     } catch (error) {
       console.warn("Notification preference could not be updated", error);
@@ -129,6 +146,7 @@ export function createProgressPreferenceActions(
   }));
 
   return {
+    setMeaningLanguage,
     setLocale, setLevel, markLevelCelebrated, markGardenExplainerSeen,
     setDailyGoalMinutes, setPracticeSessionSize, setNotificationsEnabled,
     completeEverydayStep: (key: string) => updateAndPersist(previous => ({

@@ -12,9 +12,9 @@ import { copyByLocale } from "../../src/i18n/en";
 import * as fs from "fs";
 import * as path from "path";
 import { assert } from "../support/assertions";
-import { a1Pool } from "./daily-practice-never-repeats-a-word";
+import { a1Pool } from "./daily-practice-reviews";
 // 58. Level-Exhausted Terminal State (CORE-004): once every word in a level
-// is learned, buildDailySession has nothing left to draw from — the daily
+// is learned and no reviews are due, buildDailySession has nothing left to draw from — the daily
 // practice CTA must not stay a live, silently-dead-ending button. This block
 // checks the pure logic the fix relies on directly, and checks the UI
 // components/hook that consume it via source inspection (same pattern as
@@ -33,7 +33,7 @@ console.log("\n58. Level-Exhausted Terminal State (CORE-004):");
   const exhaustedSession = buildDailySession(fullyLearnedUser);
   assert(
     exhaustedSession.length === 0,
-    "buildDailySession returns an empty list once every A1 word is rewarded (the state CORE-004's dead CTA was reachable from)"
+    "buildDailySession returns an empty list when every A1 word is rewarded and nothing is due (the state CORE-004's dead CTA was reachable from)"
   );
 
   // The same "fully learned" formula the fix's isLevelFullyLearned flag uses,
@@ -63,8 +63,8 @@ console.log("\n58. Level-Exhausted Terminal State (CORE-004):");
     "A level that still has unlearned words keeps returning a normal daily session (in-progress behavior unchanged)"
   );
 
-  const commands = createSessionCommands(createSessionBuilder(createQuestionCatalogue(allQuestions, CONTENT_VERSION), { next: () => 0.5 }),
-    createLearningCatalogue(createQuestionCatalogue([], CONTENT_VERSION)), () => {}, { next: () => 0.5 });
+  const commands = createSessionCommands(createSessionBuilder(createQuestionCatalogue(allQuestions, CONTENT_VERSION), { next: () => 0.5 }, Date),
+    createLearningCatalogue(createQuestionCatalogue([], CONTENT_VERSION)), () => {}, () => ({}));
   assert(commands.practice(fullyLearnedUser) === null, "Exhausted practice command explicitly reports no session");
   assert(commands.exam("A1") === null, "An empty exam catalogue explicitly reports no session");
 
@@ -97,6 +97,14 @@ console.log("\n58. Level-Exhausted Terminal State (CORE-004):");
   assert(heroSrc.includes("if (props.isLevelFullyLearned) {"), "PracticeHubScreen branches its hero card on isLevelFullyLearned");
   assert(hubSrc.includes("const heroIsExamCta = isLevelFullyLearned && isExamAvailable && !isExamPassed"), "PracticeHubScreen's level-done hero becomes the exam CTA when an exam is pending");
   assert(heroSrc.includes("disabled={!props.heroIsExamCta}"), "PracticeHubScreen's level-done hero is non-interactive when there is no exam action to take (no silent dead button)");
+
+  const homeSrc = fs.readFileSync(path.join(srcRoot, "screens/HomeScreen.tsx"), "utf-8");
+  assert(homeSrc.includes("viewModel.isLevelFullyLearned && viewModel.hasDueReviews") &&
+    homeSrc.includes("label={copy.home.heroReviewCta} onPress={onQuestPress}"),
+    "Home offers daily reviews alongside its level-complete card");
+  assert(hubSrc.includes("isLevelFullyLearned && hasDueReviews") &&
+    hubSrc.includes("label={copy.home.heroReviewCta} onPress={() => onStartDailyPractice(reverseMode)}"),
+    "The hub starts daily reviews independently of the exam and checkpoint actions");
 
   // F. GardenHeroCard.tsx: the "practice again" dead-end button is not shown
   // once the level is fully learned.

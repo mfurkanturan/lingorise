@@ -1,8 +1,12 @@
 export type LocaleCode = "en" | "tr";
 
-/** Fills `{key}` placeholders in a copy template; unknown placeholders are left as they are. */
+/** Fill {key} and select {key:singular|plural} by count. Preserve unknown placeholders. */
 export function formatTemplate(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) => (key in values ? String(values[key]) : match));
+  return template.replace(/\{(\w+)(?::([^{}|]+)\|([^{}|]+))?\}/g, (match, key: string, one?: string, many?: string) => {
+    if (!(key in values)) return match;
+    if (one && many) return Number(values[key]) === 1 ? one : many;
+    return String(values[key]);
+  });
 }
 
 export function formatDays(count: number, locale: LocaleCode): string {

@@ -67,7 +67,11 @@ async function scheduleReminderPlan(
   }
 }
 
-export function scheduleDailyReminder(locale: Locale = "tr", askPermission = true, hour = 19, lastPracticeDate?: string): Promise<boolean> {
+export function scheduleDailyReminder(
+  { locale, askPermission, hour, lastPracticeDate, channel }: {
+    locale: Locale; askPermission: boolean; hour: number; lastPracticeDate?: string; channel: string;
+  },
+): Promise<boolean> {
   return queueOperation(async () => {
   try {
     const Notifications = getNotifications();
@@ -77,7 +81,7 @@ export function scheduleDailyReminder(locale: Locale = "tr", askPermission = tru
     // Android 13+ shows its notification permission prompt only after a channel exists.
     if (Platform.OS === "android") {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
-        name: "Günlük pratik hatırlatıcıları",
+        name: channel,
         importance: Notifications.AndroidImportance.DEFAULT,
       });
     }

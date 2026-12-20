@@ -28,7 +28,7 @@ export function ProfileScreen({
   onDisplayNameChange,
   onAvatarChange,
   onDataReset,
-  onLocaleChange,
+  onLocaleChange, meaningLanguage, onMeaningChange,
   onChangeLevel,
   onAccountPress,
   onRefresh,
@@ -60,7 +60,7 @@ export function ProfileScreen({
           <LanguageSettingsCard
             copy={copy}
             locale={locale}
-            onLocaleChange={onLocaleChange}
+            onLocaleChange={onLocaleChange} meaningLanguage={meaningLanguage} onMeaningChange={onMeaningChange}
           />
           <SoundAndMotionCard
             copy={copy}
@@ -79,7 +79,7 @@ export function ProfileScreen({
         <DataManagementCard copy={copy} onDataReset={onDataReset} />
 
         {/* Dev-only: renders nothing in a release build */}
-        <DevClockCard onRefresh={onRefresh} locale={locale} reduceMotion={reduceMotion} />
+        <DevClockCard onRefresh={onRefresh} locale={meaningLanguage === "en" ? "en" : locale} reduceMotion={reduceMotion} />
 
         {/* About Lingterra */}
         <View style={S.aboutCard}>

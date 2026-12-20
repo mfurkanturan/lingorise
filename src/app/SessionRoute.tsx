@@ -1,6 +1,8 @@
+import { displayLocale } from "../domain/models/locale";
 import { ReactElement } from "react";
 import { useApplication } from "../context/ApplicationContext";
 import { MeaningMatchQuestion } from "../domain/models/content";
+import { wordPair } from "../domain/practice/questionForms";
 import { shouldOfferWriting } from "../domain/learning/writing";
 import { Copy } from "../i18n/en";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
@@ -25,6 +27,8 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
         copy={copy}
         level={userData.level}
         step={session.onboardingStep}
+        choices={{ locale: displayLocale(userData), meaningLanguage: userData.meaningLanguage,
+          onLocale: userProgress.setLocale, onMeaning: userProgress.setMeaningLanguage }}
         dailyGoalMinutes={userData.dailyGoalMinutes}
         notificationsEnabled={userData.notificationsEnabled}
         onStep={session.setOnboardingStep}
@@ -50,7 +54,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
         index={session.currentIndex}
         totalQuestions={session.sessionQuestions.length || 1}
         sessionMode={session.sessionMode}
-        locale={userData.locale}
+        locale={displayLocale(userData)}
         writingOffer={session.writingOffer}
         onWritingOfferChange={session.setWritingOffer}
         picked={session.picked}
@@ -65,7 +69,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
           const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, sessionMode);
           session.recordSessionStep(isCorrect, actualXpEarned);
           recordAnswer({ question, picked: pickedAnswer, xpReward, sessionMode, quality });
-          const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : question.word;
+          const englishWord = wordPair(question).word;
           const writingTask = application.writing.getTask(question.id);
           const writingQuestion = { id: question.id, level: question.level, word: englishWord };
           const writingAnswer = { mode: sessionMode, isCorrect, alreadyOffered: Boolean(session.writingOffer) };
@@ -74,7 +78,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
           }
           session.setSubmitted(true);
         }}
-        onRetry={session.resetQuestionState}
+        onRetry={session.retryQuestion}
         onNext={session.nextQuestion}
         onRemindLater={item => bookmarkQuestion(item.id)}
         onBack={session.goToHome}
@@ -83,7 +87,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
       />
       <BadgeUnlockCelebration
         badgeId={userProgress.badgeUnlockQueue[0]}
-        locale={userData.locale}
+        locale={displayLocale(userData)}
         reduceMotion={userData.reduceMotion}
         onDismiss={userProgress.dismissBadgeUnlock}
       />

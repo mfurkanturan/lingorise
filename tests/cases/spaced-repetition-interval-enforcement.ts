@@ -13,10 +13,10 @@ export const overdue = { ...freshMistake, nextReviewAt: Date.now() - 1000 };
 assert(getDueReviewItems({ w: overdue }, Date.now()).length === 1, "A word past its scheduled time becomes due");
 assert(getDueReviewItems({}, Date.now()).length === 0, "An empty record produces no due words");
 
-// Most overdue material is surfaced first
+// Among equally weak words, the most overdue material is surfaced first
 export const dueOrder = getDueReviewItems({
   later: { ...freshMistake, nextReviewAt: Date.now() - 1000 },
   earlier: { ...freshMistake, nextReviewAt: Date.now() - 90000 },
 }, Date.now());
-assert(dueOrder[0].questionId === "earlier", "Due words are ordered most-overdue first");
+assert(dueOrder[0].questionId === "earlier", "Equal-interval reviews are ordered most-overdue first");
 

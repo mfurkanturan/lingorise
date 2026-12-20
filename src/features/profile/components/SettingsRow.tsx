@@ -22,7 +22,7 @@ export function SettingsRow({ icon, title, right, onPress, destructive, isFirst 
       <View style={S.icon}>
         <Ionicons name={icon} size={20} color={destructive ? C.errorText : C.muted} />
       </View>
-      <Text numberOfLines={1} style={[S.title, destructive && S.titleDestructive]}>{title}</Text>
+      <Text style={[S.title, destructive && S.titleDestructive]}>{title}</Text>
       {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={C.muted} /> : null)}
     </>
   );

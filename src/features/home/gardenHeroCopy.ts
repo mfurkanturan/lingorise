@@ -1,3 +1,4 @@
+import { formatTemplate } from "../../utils/formatters";
 import { Copy } from "../../i18n/en";
 import { LevelCode } from "../../domain/models/content";
 import { GardenHeroModel } from "./gardenHeroModel";
@@ -35,7 +36,7 @@ export function createGardenHeroCopy(input: GardenHeroCopyInput): GardenHeroCopy
   const unitLabel = home.unitLabel
     .replace("{current}", String(input.unitNumber))
     .replace("{total}", String(input.unitCount));
-  const countLabel = `${practiceTargetCount} ${home.wordCountSuffix}`;
+  const countLabel = `${practiceTargetCount} ${formatTemplate(home.wordCountSuffix, { count: practiceTargetCount })}`;
   const reward = isCompleted ? dailyXpEarned : dailyXpTarget;
   const ctaLabel = removeTrailingArrow(ctaLabelFor(home, model));
   if (isLevelDone) {

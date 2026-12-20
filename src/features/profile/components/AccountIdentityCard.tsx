@@ -3,6 +3,7 @@ import { ReactNode, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { LevelCode } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
+import { formatTemplate } from "../../../utils/formatters";
 import { C } from "../../../theme/colors";
 import { S } from "./AccountManagementCard.styles";
 import { AvatarPicker } from "./AvatarPicker";
@@ -61,7 +62,7 @@ export function AccountIdentityCard(props: AccountIdentityCardProps) {
           </View>
           {extra}
           <Text style={S.identityMeta}>
-            {stats.level} · {stats.xp} XP · {stats.streak} {copy.home.streakSuffix} seri
+            {stats.level} · {stats.xp} XP · {formatTemplate(copy.home.profileStreak, { count: stats.streak })}
           </Text>
         </View>
       </View>

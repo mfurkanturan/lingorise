@@ -65,7 +65,9 @@ export type LearningOutcomeRecorder = (
  * measuring recall instead of counting taps. The random source only jitters
  * the next review time; callers that need determinism inject their own.
  */
-export const createLearningOutcomeRecorder = (random: () => number): LearningOutcomeRecorder => (
+export const createLearningOutcomeRecorder = (
+  random: (() => number) | undefined, fastFirst = false,
+): LearningOutcomeRecorder => (
   previous,
   isCorrect,
   todayDate,
@@ -80,7 +82,7 @@ export const createLearningOutcomeRecorder = (random: () => number): LearningOut
   // Recall record and schedule move together, from one answer, so they can
   // never disagree about how well a word is known.
   const schedule = scheduleNextReview(
-    { repetitions, intervalDays: base.intervalDays, easeFactor: base.easeFactor },
+    { repetitions, intervalDays: base.intervalDays, easeFactor: base.easeFactor, fastFirst },
     isCorrect,
     answeredAt,
     random

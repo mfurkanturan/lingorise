@@ -4,9 +4,7 @@ export const DAILY_QUEST_PRACTICE_ID = "quest_daily_practice";
 export const DAILY_QUEST_REVIEW_ID = "quest_daily_review";
 
 /**
- * Builds a fresh set of quests for one day. The practice target mirrors the
- * user's own session length so the number shown on the home screen is the
- * number they actually have to answer. The review quest is only issued when
+ * Rollover sizes the practice target to the playable session. The review quest is only issued when
  * there is something to review, otherwise the day could never be completed.
  */
 export function createDailyQuests(
@@ -71,11 +69,7 @@ export function evaluateBadges(userData: UserData): string[] {
     currentBadges.add("badge_streak_3");
   }
 
-  // Repurposed from a repetition-based "mastered 25 words" threshold, which
-  // depended entirely on the retired spaced-repetition review queue and had
-  // no real mechanism left to fulfill once daily practice stopped resurfacing
-  // words (roadmap 18-srs-flow-hardening.md "sınav" redesign, 2026-08-26).
-  // The badge id is kept as-is so anyone who already earned it keeps it.
+  // Keep the historical badge id for the two-exam achievement.
   if ((userData.passedLevelExams || []).length >= 2) {
     currentBadges.add("badge_master_review");
   }
@@ -99,7 +93,7 @@ export function updateDailyQuests(
     if (quest.completed) return quest;
 
     let progressIncrement = 0;
-    if (action.type === "PRACTICE" && quest.id === DAILY_QUEST_PRACTICE_ID) {
+    if (quest.id === DAILY_QUEST_PRACTICE_ID) {
       progressIncrement = amount;
     } else if (action.type === "REVIEW" && quest.id === DAILY_QUEST_REVIEW_ID) {
       progressIncrement = amount;

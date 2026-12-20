@@ -53,7 +53,7 @@ export function PracticeHubSettings({
             <Text style={S.settingTitle}>{copy.game.hubDirection}</Text>
             <InfoButton
               title={copy.game.hubDirection}
-              message="İngilizce → Türkçe anlam tanımayı güçlendirir. Türkçe → İngilizce ise kelimeyi aktif olarak hatırlayıp kullanmana yardımcı olur."
+              confirmLabel={copy.lessons.gotIt} message={copy.game.directionInfo}
             />
           </View>
           <Text style={S.settingHint}>{copy.game.hubDirectionHint}</Text>

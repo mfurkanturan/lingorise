@@ -2,6 +2,7 @@ import "../cases/localization-key-parity-check";
 import "../cases/design-system-tokens-touch-targets";
 import "../cases/responsive-screen-width-clamp";
 import "../cases/screen-consistency";
+import "../cases/practice-feedback-scroll";
 import "../cases/dictionary-completeness";
 import "../cases/accessibility-label-localization-scan";
 import "../cases/automated-accessibility-scanner-reducemotion-audit";

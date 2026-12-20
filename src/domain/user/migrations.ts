@@ -15,6 +15,7 @@ function repairStoredItem(item: LearningItemProgress): LearningItemProgress {
     attempts: item.attempts ?? 0,
     correctCount: item.correctCount ?? 0,
     wrongCount: item.wrongCount ?? 0,
+    consecutiveWrongCount: item.consecutiveWrongCount,
     repetitions: item.repetitions ?? 0,
     distinctCorrectDays: item.distinctCorrectDays ?? 0,
     lastCorrectDate: item.lastCorrectDate,
@@ -162,14 +163,15 @@ export function migrateV1ToV2(data: RawUserData, now: () => number = Date.now): 
 
 /**
  * Quests saved before the daily-rollover rewrite counted "answers submitted"
- * with a target of 2 while the UI promised a full session. Detected by
- * shape (see migrateV1ToV2's comment for why), not by trusting a version
- * number.
+ * with a target of 2. Current practice quests can also be short when
+ * the catalogue has only one or two playable words left.
  */
-export function isLegacyQuestSet(quests: unknown): boolean {
+export function isLegacyQuestSet(quests: unknown, schemaVersion?: number): boolean {
   if (!Array.isArray(quests) || quests.length === 0) return true;
   const practice = quests.find((quest) => quest?.id === DAILY_QUEST_PRACTICE_ID);
-  return !practice || typeof practice.target !== "number" || practice.target <= 2;
+  if (!practice || !Number.isInteger(practice.target) || practice.target < 1) return true;
+  if (practice.target > 2) return false;
+  return (schemaVersion !== undefined && schemaVersion < 3) || practice.titleKey !== "questDailyPractice";
 }
 
 /**
@@ -178,7 +180,7 @@ export function isLegacyQuestSet(quests: unknown): boolean {
  * Same self-detecting design as migrateV1ToV2, for the same reason.
  */
 export function migrateV2ToV3(data: RawUserData): RawUserData {
-  if (!isLegacyQuestSet(data.dailyQuests)) return data;
+  if (!isLegacyQuestSet(data.dailyQuests, data.schemaVersion)) return data;
   const sessionSize = [5, 10, 20, 30].includes(data.practiceSessionSize as number)
     ? (data.practiceSessionSize as number)
     : DEFAULT_USER_DATA.practiceSessionSize;

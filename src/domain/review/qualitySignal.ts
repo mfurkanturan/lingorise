@@ -5,21 +5,12 @@ export interface AnswerQualityMeta {
   responseTimeMs: number;
   /** 1 on a clean first try; incremented for each prior wrong attempt on this same question. */
   attemptNumber: number;
+  /** True even when the hint was hidden again before submission. */
+  usedHint?: boolean;
 }
 
 /**
- * Roadmap Birim 3 §3.1 — infers an SM-2-style 0-5 quality signal from data
- * already being collected, without asking the learner a new question. This
- * is deliberately NOT wired into scheduleNextReview yet: §3.2 (using it to
- * actually drive the ease-factor formula) is deferred to S12, pending at
- * least 2 weeks of real usage data per §3.4 so the switch can be judged
- * against the current binary model rather than guessed at. For now this
- * only makes the signal measurable via telemetry.
- *
- * - Wrong answers score 0 (no hint) or 1 (used a hint but still missed) —
- *   the current binary model already treats every wrong answer the same
- *   way (resets the streak, shortens the interval), so this is purely
- *   observational for now.
+ * A clean first encounter scoring at least 4 earns a longer first interval.
  * - A hint or an earlier wrong attempt on the same question caps quality at
  *   3 even if the final answer was correct — it wasn't a clean recall.
  * - A clean, fast correct answer scores 5; clean but slow scores 4; still

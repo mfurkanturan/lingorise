@@ -1,3 +1,4 @@
+import { PrimaryButton } from "../components/PrimaryButton";
 import { ScrollView, Text, View } from "react-native";
 import { S } from "./PracticeHubScreen.styles";
 import { PracticeHubExamOptions } from "./PracticeHubExamOptions";
@@ -31,10 +32,7 @@ interface Props {
   /** Whether the current level's completion exam has already been passed. */
   isExamPassed: boolean;
   onStartExam: () => void;
-  /**
-   * True once every word in the level is learned — the daily-practice CTA has
-   * nothing left to build a session from (CORE-004).
-   */
+  hasDueReviews: boolean;
   isLevelFullyLearned: boolean;
 }
 
@@ -53,6 +51,7 @@ export function PracticeHubScreen({
   isExamPassed,
   onStartExam,
   isLevelFullyLearned,
+  hasDueReviews,
 }: Props) {
   const [reverseMode, setReverseMode] = useState(false);
   const effectiveSessionSize = curriculumNext && curriculumNext.remainingCount > 0
@@ -90,6 +89,10 @@ export function PracticeHubScreen({
           onStartExam={onStartExam}
           onStart={startRecommended}
         />
+
+        {isLevelFullyLearned && hasDueReviews && (
+          <PrimaryButton label={copy.home.heroReviewCta} onPress={() => onStartDailyPractice(reverseMode)} />
+        )}
 
         {unitPath && (level === "A2" ? <ReadingNotes {...unitPath} /> : <UnitPath {...unitPath} />)}
 

@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Copy } from "../i18n/en";
 import { LevelCode } from "../domain/models/content";
 import {
-  GoalOnboardingPage,
+  LanguageChoices, GoalOnboardingPage,
   LevelOnboardingPage,
   ReadyOnboardingPage,
   WelcomeOnboardingPage,
@@ -12,6 +12,7 @@ import {
 interface Props {
   copy: Copy;
   step: number;
+  choices: LanguageChoices;
   level: LevelCode | null;
   dailyGoalMinutes?: 2 | 5 | 10 | 15;
   notificationsEnabled?: boolean;
@@ -25,7 +26,7 @@ interface Props {
 }
 
 export function OnboardingScreen({
-  copy, step, level, dailyGoalMinutes = 5, notificationsEnabled = true,
+  copy, step, choices, level, dailyGoalMinutes = 5, notificationsEnabled = true,
   onStep, onLevel, onGoalSelect, onNotificationToggle, onComplete, onOpenAuth, onBack,
 }: Props) {
   useEffect(() => {
@@ -39,7 +40,7 @@ export function OnboardingScreen({
   }, [step, onStep, onBack]);
 
   const backLabel = copy.auth.backBtn;
-  if (step === 0) return <WelcomeOnboardingPage copy={copy} onStep={onStep} />;
+  if (step === 0) return <WelcomeOnboardingPage choices={choices} copy={copy} onStep={onStep} />;
   if (step === 1) return <GoalOnboardingPage copy={copy} goal={dailyGoalMinutes} onStep={onStep}
     onGoalSelect={onGoalSelect} backLabel={backLabel} />;
   if (step === 2) return <LevelOnboardingPage copy={copy} level={level} onStep={onStep}

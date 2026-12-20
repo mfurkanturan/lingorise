@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import { MeaningMatchQuestion } from "../../../domain/models/content";
+import { canRevealEnglish } from "../../../domain/practice/questionForms";
 import { Copy } from "../../../i18n/en";
 import { C, radius, spacing } from "../../../theme/colors";
 import { formatPartOfSpeech } from "../../../utils/formatters";
@@ -11,6 +12,7 @@ interface Props {
   question: MeaningMatchQuestion;
   dynamicFontSize: number;
   isCompactScreen: boolean;
+  submitted: boolean;
   showHint: boolean;
   onToggleHint: () => void;
   isSpeaking: boolean;
@@ -45,7 +47,7 @@ function AudioButton({ copy, isSpeaking, audioPulse, isMotionReduced, onToggleSp
   return (
     <Animated.View style={!isMotionReduced && isSpeaking ? { transform: [{ scale: audioPulse }] } : undefined}>
       <Pressable
-        style={({ pressed }) => [S.audioBtn, isSpeaking && S.audioBtnAct, pressed && S.audioBtnPre]}
+        style={({ pressed }) => [S.audioSpace, S.audioBtn, isSpeaking && S.audioBtnAct, pressed && S.audioBtnPre]}
         onPress={onToggleSpeech}
         accessibilityRole="button"
         accessibilityLabel={isSpeaking ? (copy.game.playingAudio) : (copy.game.listenTooltip)}
@@ -56,11 +58,47 @@ function AudioButton({ copy, isSpeaking, audioPulse, isMotionReduced, onToggleSp
   );
 }
 
+function promptLabels(question: MeaningMatchQuestion, copy: Copy) {
+  const { game } = copy;
+  if (question.mode === "FILL_BLANK") return [game.modeLabelBlank, game.instructionBlank];
+  if (question.mode === "PICK_THE_WORD") return [game.modeLabelReversed, game.instructionReversed];
+  return [game.modeLabel, game.instruction];
+}
+
+function PromptText({ question, submitted, copy, dynamicFontSize }: Pick<Props,
+  "question" | "submitted" | "copy" | "dynamicFontSize">) {
+  const blank = question.mode === "FILL_BLANK";
+  const concealed = !canRevealEnglish(question, submitted);
+  const text = blank ? question.prompt : question.word;
+  const size = blank || (question.inEnglish && !canRevealEnglish(question, false)) ? 20 : dynamicFontSize;
+  return (
+    <View style={S.titleWrap}>
+      <Text
+        accessibilityLabel={blank ? text?.replace("____", copy.game.blankA11y) : text}
+        style={[S.title, { fontSize: size, lineHeight: Math.round(size * 1.24) }]}
+      >
+        {text}
+      </Text>
+      {blank && <Text style={S.translation}>{question.exampleTranslation}</Text>}
+      {question.phonetic && (
+        <Text
+          style={[S.pho, concealed && S.concealed]}
+          accessibilityElementsHidden={concealed}
+          importantForAccessibility={concealed ? "no-hide-descendants" : "auto"}
+        >
+          {question.phonetic}
+        </Text>
+      )}
+    </View>
+  );
+}
+
 export function WordPrompt({
   copy,
   question,
   dynamicFontSize,
   isCompactScreen,
+  submitted,
   showHint,
   onToggleHint,
   isSpeaking,
@@ -69,15 +107,9 @@ export function WordPrompt({
   onToggleSpeech,
   audioError,
 }: Props) {
-  const wordPrompt = question.word || question.prompt || "";
-  const posLabel = formatPartOfSpeech(question.partOfSpeech, "tr");
-  const isReversed = question.mode === "PICK_THE_WORD";
-  const directionLabel = isReversed
-    ? copy.game.modeLabelReversed
-    : copy.game.modeLabel;
-  const instructionText = isReversed
-    ? copy.game.instructionReversed
-    : copy.game.instruction;
+  const posLabel = formatPartOfSpeech(question.partOfSpeech, question.inEnglish ? "en" : "tr");
+  const [directionLabel, instructionText] = promptLabels(question, copy);
+  const revealAudio = canRevealEnglish(question, submitted);
 
   return (
     <View style={[S.card, isCompactScreen && S.cardCompact]}>
@@ -88,35 +120,20 @@ export function WordPrompt({
           </View>
           {posLabel ? <View style={S.posBadge}><Text style={S.posText}>{posLabel}</Text></View> : null}
         </View>
-        {question.hint && <HintToggle copy={copy} showHint={showHint} onToggleHint={onToggleHint} />}
+        {question.hint && !question.supported && (
+          <HintToggle copy={copy} showHint={showHint} onToggleHint={onToggleHint} />
+        )}
       </View>
 
       <View style={S.cntRow}>
-        <View style={S.titleWrap}>
-          {/*
-            Was numberOfLines={1} + adjustsFontSizeToFit — shrinks this word,
-            the single most important text in the app's core interaction, to
-            fit one line, actively resisting the learner's system font-scale
-            setting instead of respecting it (A11Y-QA-001 / GLOBAL-QA-015).
-            Wrapping to a second line instead lets the text render at the
-            learner's actual requested size; a rare very-long word wraps
-            rather than becoming illegible.
-          */}
-          <Text
-            style={[S.title, { fontSize: dynamicFontSize, lineHeight: Math.round(dynamicFontSize * 1.14) }]}
-            numberOfLines={2}
-          >
-            {wordPrompt}
-          </Text>
-          {question.phonetic && <Text style={S.pho}>{question.phonetic}</Text>}
-        </View>
-        <AudioButton
+        <PromptText question={question} submitted={submitted} copy={copy} dynamicFontSize={dynamicFontSize} />
+        {revealAudio ? <AudioButton
           copy={copy}
           isSpeaking={isSpeaking}
           audioPulse={audioPulse}
           isMotionReduced={isMotionReduced}
           onToggleSpeech={onToggleSpeech}
-        />
+        /> : <View accessible={false} style={S.audioSpace} />}
       </View>
 
       {audioError && (
@@ -126,7 +143,13 @@ export function WordPrompt({
         </View>
       )}
 
-      {showHint && question.hint && (
+      {question.supported && !submitted && (
+        <View style={S.hintBox}>
+          {question.hint && <Text style={S.hintBoxTxt}>{question.hint}</Text>}
+          <Text style={S.hintBoxTxt}>{question.exampleSentence}</Text>
+        </View>
+      )}
+      {!question.supported && showHint && question.hint && (
         <View style={S.hintBox}>
           <Text style={S.hintBoxTxt}>{question.hint}</Text>
           <Text style={S.hintPen}>({copy.game.hintPenaltyNotice})</Text>
@@ -159,8 +182,14 @@ const S = StyleSheet.create({
   cntRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: spacing.md, marginTop: 4 },
   titleWrap: { flex: 1 },
   title: { color: C.ink, fontFamily: fonts.display, letterSpacing: -0.5 },
+  translation: { color: C.ink, fontFamily: fonts.bodyMedium, fontSize: 15, marginTop: 6 },
   pho: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 1 },
-  audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.primaryBorder },
+  concealed: { opacity: 0 },
+  audioSpace: { width: 44, height: 44 },
+  audioBtn: {
+    borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: C.primaryBorder,
+  },
   audioBtnAct: { backgroundColor: C.primary, borderColor: C.primary },
   audioBtnPre: { opacity: 0.8, transform: [{ scale: 0.95 }] },
   errBox: {

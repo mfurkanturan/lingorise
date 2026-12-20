@@ -1,3 +1,5 @@
+import { localDayKey } from "../domain/calendar";
+
 /**
  * The single clock the app's daily-cycle logic reads from.
  *
@@ -32,7 +34,7 @@ export function nowDate(): Date {
 
 /** now(), as a YYYY-MM-DD string — the app's canonical "today". */
 export function todayISO(): string {
-  return nowDate().toISOString().slice(0, 10);
+  return localDayKey(nowDate());
 }
 
 /**

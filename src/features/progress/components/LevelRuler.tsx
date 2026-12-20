@@ -29,7 +29,7 @@ export function LevelRuler({ copy, level, levelProgressList }: Props) {
           <Text accessibilityRole="header" style={S.title}>{copy.progress.levelRulerTitle}</Text>
           <InfoButton
             title={copy.progress.levelRulerTitle}
-            message="A1'den C2'ye kadar her seviyedeki ilerlemeni gösterir. Çizgi görülen kelimelerle dolar; onay işareti tamamlama sınavının geçildiğini gösterir."
+            confirmLabel={copy.lessons.gotIt} message={copy.progress.rulerInfo}
           />
         </View>
         <Text style={S.caption}>{level} · {percentLabel}</Text>

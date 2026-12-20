@@ -33,10 +33,7 @@ export function useFailureNoticeToasts(userProgress: UserProgress, copy: Copy) {
 /**
  * Defensive net for CORE-004: session.startPractice/startExam return false
  * instead of silently no-op'ing when there's nothing to build a session from.
- * The primary fix is the UI never offering that CTA once a level is fully
- * learned (PracticeHubScreen/GardenHeroCard), but every entry point is routed
- * through here too so a missed or future call site still surfaces something
- * instead of going dead and unexplained.
+ * Home and the hub hide daily practice when neither new nor due words remain.
  */
 export function useSafeSessionStarts(session: Session, copy: Copy, level: Parameters<Session["startExam"]>[0]) {
   const { showToast } = useToast();

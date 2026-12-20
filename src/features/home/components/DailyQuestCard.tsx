@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { formatTemplate } from "../../../utils/formatters";
 import { C, radius } from "../../../theme/colors";
 import { Copy } from "../../../i18n/en";
 import { DailyQuest } from "../../../domain/models/user";
@@ -43,7 +44,8 @@ export function DailyQuestCard({ copy, dailyQuests, onHistoryPress }: Props) {
               q.id === "quest_daily_practice"
                 ? copy.home.questDailyPractice
                 : copy.home.questDailyReview;
-            const questTitle = questTemplate.replace("{count}", String(q.target));
+            const questTitle = formatTemplate(questTemplate, { count: q.target });
+            const unit = formatTemplate(copy.home.wordCountSuffix, { count: q.target });
 
             return (
               // Quests report the state of the day; the hero card is the one
@@ -72,7 +74,7 @@ export function DailyQuestCard({ copy, dailyQuests, onHistoryPress }: Props) {
 
                 {!q.completed && (
                   <View style={S.progressPill}>
-                    <Text style={S.progressText}>{q.current} / {q.target} {copy.home.wordCountSuffix}</Text>
+                    <Text style={S.progressText}>{q.current} / {q.target} {unit}</Text>
                   </View>
                 )}
               </View>

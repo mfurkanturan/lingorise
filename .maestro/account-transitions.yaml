@@ -9,6 +9,12 @@ appId: com.lingterra.app
 ---
 - launchApp:
     clearState: true
+# A new profile follows the device language and the CI emulator runs in
+# English, so pick Turkish on the first screen before matching Turkish copy.
+- extendedWaitUntil:
+    visible: "(App Language|Uygulama dili), Türkçe"
+    timeout: 35000
+- tapOn: "(App Language|Uygulama dili), Türkçe"
 - extendedWaitUntil:
     visible: ".*Başla.*"
     timeout: 35000

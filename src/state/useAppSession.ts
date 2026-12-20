@@ -99,20 +99,45 @@ function useSessionStarts(userData: UserData, beginSession: BeginSession) {
   return { startPractice, startExam, startTopicCheckpoint };
 }
 
+function retryCurrent(application: ReturnType<typeof useApplication>, state: {
+  currentQuestion: MeaningMatchQuestion;
+  currentIndex: number;
+  setSessionQuestions: (update: (previous: MeaningMatchQuestion[]) => MeaningMatchQuestion[]) => void;
+  resetQuestionState: () => void;
+}) {
+  return () => {
+    const { learningProgress } = application.progress.getSnapshot().userData;
+    const retry = application.sessions.retryQuestion(state.currentQuestion, learningProgress);
+    state.setSessionQuestions(previous => previous.map((q, i) => i === state.currentIndex ? retry : q));
+    state.resetQuestionState();
+  };
+}
+
+function useLanguageChange(user: UserData, session: PersistedSession, update: {
+  setSessionQuestions: (questions: MeaningMatchQuestion[]) => void;
+  setPicked: (answer: string | null) => void;
+}) {
+  const { sessionCatalogue } = useApplication();
+  const current = session.questions[session.currentIndex];
+  if (session.active && current && !!current.inEnglish !== (user.meaningLanguage === "en")) {
+    const activeSession = buildActiveSession(session);
+    const result = restoreSession({ ...user, activeSession }, sessionCatalogue);
+    update.setSessionQuestions(result.questions);
+    update.setPicked(result.restored?.pickedAnswer ?? null);
+  }
+}
+
 export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
   const application = useApplication();
-  const { CONTENT_VERSION } = application.catalogue;
-  const { now } = application.clock;
   const createSessionId = useSessionIdFactory();
 
-  const restoration = restoreSession(userData, application.catalogue);
-  const { restored, questions: restoredQuestions } = restoration;
+  const [{ restored, questions: restoredQuestions, hasRestorableSession }] = useState(
+    () => restoreSession(userData, application.sessionCatalogue, application.random.next));
   const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
   const [sessionId, setSessionId] = useState(() => restored?.sessionId || createSessionId());
-  const [startedAt, setStartedAt] = useState(() => restored?.startedAt || now());
+  const [startedAt, setStartedAt] = useState(() => restored?.startedAt || application.clock.now());
   const [sessionQuestions, setSessionQuestions] = useState<MeaningMatchQuestion[]>(restoredQuestions);
-  const lastRestoredIndex = Math.max(0, restoredQuestions.length - 1);
-  const [currentIndex, setCurrentIndex] = useState(Math.min(restored?.currentIndex || 0, lastRestoredIndex));
+  const [currentIndex, setCurrentIndex] = useState(restored?.currentIndex ?? 0);
   const [sessionAnswers, setSessionAnswers] = useState<SessionAnswerRecord[]>(restored?.answers || []);
   const [isSessionCompleted, setIsSessionCompleted] = useState(false);
   const [picked, setPicked] = useState<string | null>(restored?.pickedAnswer ?? null);
@@ -126,21 +151,24 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     setIsSessionCompleted(false);
     resetQuestionState();
   }, [resetQuestionState]);
-  const navigation = useScreenNavigation(initialScreen(restoration.hasRestorableSession, userData), leaveSession);
-  const { screen, setScreen } = navigation;
+  const navigation = useScreenNavigation(initialScreen(hasRestorableSession, userData), leaveSession);
 
-  usePersistedSession(setActiveSession, {
-    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: CONTENT_VERSION,
+
+  const { screen, setScreen } = navigation;
+  const running = {
+    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: application.catalogue.CONTENT_VERSION,
     questions: sessionQuestions, currentIndex, answers: sessionAnswers, sessionMode, startedAt,
     pickedAnswer: picked, submitted, writingOffer,
-  });
+  };
+  useLanguageChange(userData, running, { setSessionQuestions, setPicked });
+  usePersistedSession(setActiveSession, running);
 
   const beginSession = useCallback(
     (qList: MeaningMatchQuestion[], mode: SessionMode) => {
       if (qList.length === 0) return false;
       setSessionQuestions(qList);
       setSessionId(createSessionId());
-      setStartedAt(now());
+      setStartedAt(application.clock.now());
       setCurrentIndex(0);
       setSessionAnswers([]);
       setWritingOffer(undefined);
@@ -150,7 +178,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
       setScreen("practice");
       return true;
     },
-    [resetQuestionState, createSessionId, now, setScreen]
+    [resetQuestionState, createSessionId, application, setScreen]
   );
   const starts = useSessionStarts(userData, beginSession);
 
@@ -182,7 +210,9 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     // the running session
     sessionMode, sessionQuestions, currentIndex, sessionAnswers, isSessionCompleted, currentQuestion,
     picked, submitted, writingOffer, setWritingOffer, setPicked, setSubmitted,
-    resetQuestionState, recordSessionStep, nextQuestion,
+    retryQuestion: retryCurrent(application, { currentQuestion, currentIndex, setSessionQuestions,
+      resetQuestionState }),
+    recordSessionStep, nextQuestion,
     // starting sessions and moving between screens
     ...starts,
     goToHome: navigation.goToHome, goToPracticeHome: navigation.goToPracticeHome,

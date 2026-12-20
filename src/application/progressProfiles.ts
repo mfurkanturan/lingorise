@@ -1,4 +1,4 @@
-import { rolloverToToday } from "../domain/gamification/dailyRollover";
+import { RolloverResult } from "../domain/gamification/dailyRollover";
 import { UserData } from "../domain/models/user";
 import { RemoteUserDataResult } from "../domain/sync/remoteSync";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
@@ -6,6 +6,7 @@ import { ApplicationDependencies } from "./ports";
 import { createProgressNotices } from "./progressNotices";
 
 export interface ProfileGateHost {
+  rollDay: (data: UserData) => RolloverResult;
   getUserData(): UserData;
   /** Makes `data` the in-memory profile, resets badge bookkeeping, marks hydration done and emits. */
   load(data: UserData): void;
@@ -48,9 +49,9 @@ function assertSignedIn(deps: ApplicationDependencies, uid: string) {
 }
 
 /** A cleared account profile starts again from its cloud copy, without the in-progress practice. */
-function cloudCopyOrEmpty(remote: RemoteUserDataResult): UserData {
+function cloudCopyOrEmpty(remote: RemoteUserDataResult, empty = DEFAULT_USER_DATA): UserData {
   if (remote.status === "failed") throw remote.error;
-  return remote.status === "found" ? { ...remote.data, activeSession: null } : DEFAULT_USER_DATA;
+  return remote.status === "found" ? { ...remote.data, activeSession: null } : empty;
 }
 
 /**
@@ -115,7 +116,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     activeProfile = profile;
     inTransition = false;
     const counted = data.counterSource ? data : { ...data, counterSource: newCounterSource(deps, profile) };
-    host.load(rolloverToToday(counted, deps.clock.nowDate()).data);
+    host.load(host.rollDay(counted).data);
   }
 
   async function clear(): Promise<{ success: boolean; data: UserData }> {
@@ -125,10 +126,10 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     try {
       await beginTransition();
       const uid = accountUid(owner);
-      let replacement = DEFAULT_USER_DATA;
+      let replacement = deps.initialProfile ?? DEFAULT_USER_DATA;
       if (uid !== null) {
         assertSignedIn(deps, uid);
-        replacement = cloudCopyOrEmpty(await deps.remote.fetch(uid));
+        replacement = cloudCopyOrEmpty(await deps.remote.fetch(uid), replacement);
         assertSignedIn(deps, uid);
       }
       await deps.local.clearWritingAttempts?.(owner);
@@ -156,7 +157,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     const owner = activeProfile;
     const data = await deps.local.loadProfile(owner);
     if (!canWrite() || activeProfile !== owner) return;
-    activate(owner, rolloverToToday(data ?? DEFAULT_USER_DATA, deps.clock.nowDate()).data);
+    activate(owner, data ?? deps.initialProfile ?? DEFAULT_USER_DATA);
   }
 
   return {

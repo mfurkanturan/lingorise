@@ -1,34 +1,93 @@
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { ActiveSessionState, UserData } from "../domain/models/user";
+import { randomizeDistractors } from "../domain/practice/distractors";
+import { presentQuestion, QuestionForm } from "../domain/practice/questionForms";
+import { createMeaningCatalogue } from "./meaningCatalogue";
 import { QuestionCatalogue } from "./catalogue";
 
-export function restoreSession(userData: UserData, catalogue: QuestionCatalogue) {
-  const stored = userData.activeSession || null;
-  const matchesCatalogue = !stored?.catalogVersion || stored.catalogVersion === catalogue.CONTENT_VERSION;
-  const restored = stored && matchesCatalogue ? stored : null;
-  const questions = restored?.questionIds.map(id => catalogue.getQuestionById(id))
-    .filter((question): question is MeaningMatchQuestion => question !== undefined)
-    .map((question) => {
-      const options = restored?.reversedOptions?.[question.id];
-      if (!options || !options.includes(question.word) || question.mode === "PICK_THE_WORD") return question;
-      const wrongOptions = options.filter((option) => option !== question.word);
-      return { ...question, mode: "PICK_THE_WORD" as const, word: question.meaning, prompt: question.meaning,
-        meaning: question.word, answer: question.word, options, wrongOptions };
-    }) || [];
-  return { restored, questions, hasRestorableSession: questions.length > 0 && !!restored };
+function storedForm(saved: string[], question: MeaningMatchQuestion): QuestionForm {
+  const tag = saved[4]?.replace(/^EN:/, "");
+  if (tag === "MANUAL_REVERSE") return "PICK_THE_WORD";
+  if (tag === "MEANING_MATCH" || tag === "PICK_THE_WORD" || tag === "FILL_BLANK" || tag === "SUPPORTED") {
+    return tag;
+  }
+  // Older sessions saved only reverse choices. Forward sessions had no saved order.
+  return saved.includes(question.word) ? "PICK_THE_WORD" : "MEANING_MATCH";
 }
 
-/**
- * The in-progress session as it is persisted, so restoreSession can resume it.
- * Reversed (pick-the-word) questions keep their shuffled options.
- */
-export function buildActiveSession(state: Omit<ActiveSessionState, "questionIds" | "reversedOptions"> & { questions: MeaningMatchQuestion[] }): ActiveSessionState {
+function restoreQuestion(
+  question: MeaningMatchQuestion, stored: ActiveSessionState, catalogue: QuestionCatalogue, random: () => number,
+) {
+  const saved = stored.reversedOptions?.[question.id] ?? [];
+  const presented = presentQuestion(question, storedForm(saved, question));
+  presented.manualReverse = saved[4]?.replace(/^EN:/, "") === "MANUAL_REVERSE" ||
+    (saved.length < 5 && presented.mode === "PICK_THE_WORD");
+  const picked = stored.questionIds[stored.currentIndex] === question.id ? stored.pickedAnswer : null;
+  const pool = catalogue.getQuestionsByLevel(question.level);
+  // Old reverse sessions could mix levels. Retain the learner's actual pick,
+  // but replace unrelated decoys from the old session with same-level words.
+  const choices = saved.length === 5 ? saved.slice(0, 4) : saved.filter(option => pool.some(q => q.word === option));
+  if (picked && !choices.includes(picked) && choices.length < 4) choices.push(picked);
+  return randomizeDistractors(presented, pool, random, choices);
+}
+
+/** Translate saved forward choices by id. Reverse and blank answers are already English words. */
+function switchLanguage(stored: ActiveSessionState, source: QuestionCatalogue, view: QuestionCatalogue) {
+  let pickedAnswer = stored.pickedAnswer;
+  const entries = stored.questionIds.map((id, index) => {
+    const q = source.getQuestionById(id);
+    const saved = stored.reversedOptions?.[id] ?? [];
+    if (!q || Boolean(saved[4]?.startsWith("EN:")) === (source !== view)) return [id, saved];
+    const form = storedForm(saved, q);
+    if (form === "PICK_THE_WORD" || form === "FILL_BLANK") return [id, saved];
+    const pool = source.getQuestionsByLevel(q.level);
+    const translate = (answer: string) => {
+      const matches = (item: MeaningMatchQuestion) =>
+        (source === view ? item.definitionEn : item.meaning) === answer;
+      const original = matches(q) ? q : pool.find(matches);
+      return original && view.getQuestionById(original.id)?.meaning;
+    };
+    if (index === stored.currentIndex && pickedAnswer) pickedAnswer = translate(pickedAnswer) ?? null;
+    return [id, saved.length ? [...saved.slice(0, 4).map(option => translate(option) ?? ""), saved[4]] : []];
+  });
+  return { ...stored, pickedAnswer, reversedOptions: Object.fromEntries(entries) };
+}
+
+export function restoreSession(userData: UserData, catalogue: QuestionCatalogue, random: () => number = () => 0.5) {
+  const stored = userData.activeSession;
+  if (!stored || (stored.catalogVersion && stored.catalogVersion !== catalogue.CONTENT_VERSION)) {
+    return { restored: null, questions: [], hasRestorableSession: false };
+  }
+  const view = createMeaningCatalogue(catalogue)(userData.meaningLanguage);
+  const restored = switchLanguage(stored, catalogue, view);
+  const questions = restored.questionIds.map(id => view.getQuestionById(id))
+    .filter((question): question is MeaningMatchQuestion => question !== undefined)
+    .map(question => restoreQuestion(question, restored, view, random));
+  restored.currentIndex = Math.max(0, Math.min(restored.currentIndex, questions.length - 1));
+  const current = questions[restored.currentIndex];
+  if (current && restored.pickedAnswer && !current.options?.includes(restored.pickedAnswer)) {
+    restored.pickedAnswer = restored.submitted ? current.wrongOptions[0] : null;
+  }
+  return { restored, questions, hasRestorableSession: questions.length > 0 };
+}
+
+type RunningSession = Omit<ActiveSessionState, "questionIds" | "reversedOptions"> & {
+  questions: MeaningMatchQuestion[];
+};
+
+function formTag(q: MeaningMatchQuestion) {
+  const form = q.manualReverse ? "MANUAL_REVERSE" : q.supported ? "SUPPORTED" : q.mode;
+  return q.inEnglish ? "EN:" + form : form;
+}
+
+/** Freeze each form alongside its choices. Progress may already include the submitted answer at restore time. */
+export function buildActiveSession(state: RunningSession): ActiveSessionState {
   const { questions, ...rest } = state;
   return {
     ...rest,
-    questionIds: questions.map((question) => question.id),
+    questionIds: questions.map(question => question.id),
     reversedOptions: Object.fromEntries(questions
-      .filter((question) => question.mode === "PICK_THE_WORD" && question.options?.length)
-      .map((question) => [question.id, question.options!])),
+      .filter(q => q.options?.length === 4)
+      .map(q => [q.id, [...q.options!, formTag(q)]])),
   };
 }

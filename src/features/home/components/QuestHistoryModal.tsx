@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { formatTemplate } from "../../../utils/formatters";
 import { C, radius, spacing } from "../../../theme/colors";
 import { Copy, Locale } from "../../../i18n/en";
 import { QuestHistoryEntry } from "../../../domain/models/user";
@@ -77,7 +78,7 @@ export function QuestHistoryModal({ copy, locale, visible, questHistory, onClose
                   </View>
                   <Text style={S.rowDate}>{formatDate(day.date, locale)}</Text>
                   <Text style={S.rowCount}>
-                    {(copy.home.questHistoryCount).replace("{count}", String(day.count))}
+                    {formatTemplate(copy.home.questHistoryCount, { count: day.count })}
                   </Text>
                 </View>
               ))}

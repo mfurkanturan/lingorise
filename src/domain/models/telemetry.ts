@@ -1,11 +1,7 @@
 export type TelemetryEvent =
   | { name: "session_started"; params: { daysSinceLastOpen: number | null } }
   | { name: "daily_rollover_applied"; params: { streakBefore: number; streakAfter: number; pendingReviewsAtOpen: number } }
-  // Reinforcement/spaced-repetition review was retired entirely (roadmap
-  // 18-srs-flow-hardening.md "sınav" redesign, 2026-08-26) — every practice
-  // session is new words only; level completion is decided by the exam
-  // (see level_exam_started/level_exam_completed below).
-  | { name: "practice_session_started"; params: { freshCount: number; reverseMode: boolean } }
+  | { name: "practice_session_started"; params: { freshCount: number; reviewCount: number; reverseMode: boolean } }
   | {
     name: "question_answered";
     params: {
@@ -15,7 +11,6 @@ export type TelemetryEvent =
       wasDue: boolean;
       usedHint: boolean;
       level: string;
-      /** roadmap Birim 3 §3.1 — observational only, not yet used to schedule reviews. */
       responseTimeMs: number | null;
       inferredQuality: 0 | 1 | 2 | 3 | 4 | 5 | null;
     };

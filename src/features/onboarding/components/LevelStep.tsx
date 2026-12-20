@@ -37,7 +37,7 @@ export function LevelStep({ copy, level, onLevel, onComplete }: Props) {
         {levels.map((item) => (
           <LevelCard
             key={item.code}
-            level={item}
+            level={{ ...item, title: copy.onboarding[`title${item.code}`], hint: copy.onboarding[`hint${item.code}`] }}
             selected={level === item.code}
             onPress={() => onLevel(item.code)}
           />

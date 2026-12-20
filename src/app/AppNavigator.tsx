@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { displayLocale } from "../domain/models/locale";
+import { useEffect, useMemo, useState } from "react";
 import { GlobalAppLayout } from "../components/GlobalAppLayout";
 import { GlobalTopBarProps } from "../components/GlobalTopBar";
 import { useApplication } from "../context/ApplicationContext";
-import { Copy, copyByLocale } from "../i18n/en";
+import { Copy, studyCopy } from "../i18n/en";
 import { HomeTab } from "../features/home/home.types";
 import { useHomeViewModel } from "../features/home/hooks/useHomeViewModel";
 import { useAppSession } from "../state/useAppSession";
@@ -45,11 +46,12 @@ export function AppNavigator({ userProgress, onAccountPress, deepLinkTarget, onD
   const { isExamAvailable } = application.learning;
   const { getTopicProgressSummaries, getNextCurriculumLesson, getPendingTopicCheckpoint } = application.learning;
 
-  const { userData, setLocale, setLevel, markGardenExplainerSeen } = userProgress;
+  const { userData: profile, setLocale, setLevel, markGardenExplainerSeen } = userProgress;
+  const userData = useMemo(() => ({ ...profile, locale: displayLocale(profile) }), [profile]);
   const session = useAppSession(userData, userProgress.setActiveSession);
   const [levelSwitcherOpen, setLevelSwitcherOpen] = useState(false);
 
-  const copy = copyByLocale[userData.locale];
+  const copy = studyCopy(userData.locale, userData.meaningLanguage);
   useFailureNoticeToasts(userProgress, copy);
   const homeViewModel = useHomeViewModel(userData, copy, userData.locale);
 

@@ -5,7 +5,7 @@ export const grammarSteps = {
   be: [
     {
       heading: t("Türkçedeki ek İngilizcede bir kelime olur", "English needs a linking verb"),
-      teaching: t("“Öğrenciyim” derken -yim eki kim olduğumu anlatır. İngilizcede bunu ayrı bir kelimeyle söylerim: I am a student. Aynı yapı bir durumu da anlatır. “Hazırım” derken önce I, sonra am, sonra ready gelir.", "In Turkish, an ending can say who you are. In English, put am between I and the description. Use the same pattern for a feeling or state."),
+      teaching: t("“Öğrenciyim” derken -yim eki kim olduğumu anlatır. İngilizcede bunu ayrı bir kelimeyle söylerim: I am a student. Aynı yapı bir durumu da anlatır. “Hazırım” derken önce I, sonra am, sonra ready gelir.", "To say who you are, put am between I and the description. Use the same pattern for a feeling or state."),
       example: "I am a student. → I am ready.",
       task: t("ready yerine tired kullanarak “Yorgunum” yaz.", "Replace ready with tired to say how you feel."),
       hint: t("Önce kim? I. Sonra bağlayan fiil am. En sona durum gelir.", "Start with I, add am, then the feeling."),

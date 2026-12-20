@@ -8,6 +8,7 @@ export interface HerbariumSlot {
   id: string;
   word: string;
   meaning: string;
+  inEnglish: boolean;
   learned: boolean;
 }
 
@@ -36,6 +37,7 @@ export function useProgressVisuals(
         id: question.id,
         word: question.word || question.prompt || "",
         meaning: question.meaning || question.answer || "",
+        inEnglish: !!question.inEnglish,
         learned: solved.has(question.id),
       })),
       heatmap: buildActivityHeatmap(todayISO(), practiceHistory),

@@ -80,7 +80,7 @@ export function selectAccountProgress(
   if (remote.status === "deleted") throw new AccountClosedError();
   const account = remote.status === "found"
     ? accountCache ? mergeUserData(accountCache, remote.data, now) : remote.data
-    : accountCache ?? empty;
+    : accountCache ?? { ...empty, locale: guest.locale, meaningLanguage: guest.meaningLanguage };
   // A practice in progress belongs to its profile, never the guest being imported.
   const deviceLocal = {
     activeSession: accountCache?.activeSession ?? null,

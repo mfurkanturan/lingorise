@@ -9,6 +9,7 @@ import { C } from "../theme/colors";
 import { useSpeech } from "../features/practice/hooks/useSpeech";
 import { usePracticeSession } from "../features/practice/hooks/usePracticeSession";
 import { usePracticeFeedback } from "../features/practice/hooks/usePracticeFeedback";
+import type { usePracticeScroll } from "../features/practice/hooks/usePracticeScroll";
 import { WordPrompt } from "../features/practice/components/WordPrompt";
 import { AnswerList } from "../features/practice/components/AnswerList";
 import { FeedbackCard } from "../features/practice/components/FeedbackCard";
@@ -83,6 +84,7 @@ export function usePracticeKeyboardShortcuts({
 }
 
 interface PracticeQuestionContentProps {
+  feedbackLayout: ReturnType<typeof usePracticeScroll>["feedbackLayout"];
   copy: Copy; question: MeaningMatchQuestion; session: ReturnType<typeof usePracticeSession>;
   speech: ReturnType<typeof useSpeech>; feedback: ReturnType<typeof usePracticeFeedback>;
   correctAnswer: string; picked: string | null; submitted: boolean; isCorrect: boolean;
@@ -94,7 +96,7 @@ interface PracticeQuestionContentProps {
 
 export function PracticeQuestionContent({
   copy, question, session, speech, feedback, correctAnswer, picked, submitted, isCorrect,
-  isLastQuestion, displayedXpEarned, writingContent,
+  isLastQuestion, displayedXpEarned, writingContent, feedbackLayout,
   onPick, onNext, onRetry, onRemindLater,
   sessionMode, onCheckAnswer,
 }: PracticeQuestionContentProps) {
@@ -113,7 +115,8 @@ export function PracticeQuestionContent({
           <PrimaryButton label={copy.game.checkAnswer} disabled={!picked} onPress={onCheckAnswer} />
         </View>
       ) : (
-        <FeedbackCard copy={copy} question={question} isCorrect={isCorrect} correctAnswer={correctAnswer}
+        <FeedbackCard {...feedbackLayout} copy={copy} question={question}
+          isCorrect={isCorrect} correctAnswer={correctAnswer}
           xpEarned={displayedXpEarned} isLastQuestion={isLastQuestion} onNext={onNext}
           onRetry={getRetryAction(sessionMode, onRetry)}>{writingContent}</FeedbackCard>
       )}

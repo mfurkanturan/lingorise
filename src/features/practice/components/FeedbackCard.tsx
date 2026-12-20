@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
 import { PrimaryButton } from "../../../components/PrimaryButton";
 import { MeaningMatchQuestion } from "../../../domain/models/content";
 import { Copy } from "../../../i18n/en";
@@ -19,6 +19,8 @@ interface Props {
   nextDisabled?: boolean;
   onRetry?: () => void;
   children?: ReactNode;
+  onCardLayout?: (event: LayoutChangeEvent) => void;
+  onActionsLayout?: (event: LayoutChangeEvent) => void;
 }
 
 type HeaderProps = Pick<Props, "copy" | "isCorrect" | "xpEarned" | "correctAnswer">;
@@ -67,13 +69,13 @@ export function FeedbackCard(props: Props) {
   const nextLabel = isLastQuestion ? (copy.game.finishSession) : (copy.game.nextQuestion);
 
   return (
-    <View style={[S.card, isCorrect ? S.cardCor : S.cardWro]}>
+    <View onLayout={props.onCardLayout} style={[S.card, isCorrect ? S.cardCor : S.cardWro]}>
       <FeedbackHeader copy={copy} isCorrect={isCorrect} xpEarned={xpEarned} correctAnswer={correctAnswer} />
       <LearningNotes copy={copy} question={question} isCorrect={isCorrect} />
 
       {children}
 
-      <View style={S.btnRow}>
+      <View onLayout={props.onActionsLayout} style={S.btnRow}>
         {!isCorrect && onRetry && (
           <View style={S.btnFlex}>
             <PrimaryButton label={copy.game.retry} variant="secondary" onPress={onRetry} />
@@ -100,7 +102,10 @@ const S = StyleSheet.create({
   titleCor: { color: C.successText },
   titleWro: { color: C.errorText },
   sub: { color: C.ink, fontSize: 13, fontWeight: "700", lineHeight: 18 },
-  learningBox: { backgroundColor: "rgba(255,255,255,0.75)", padding: 10, borderRadius: radius.md, borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 4 },
+  learningBox: {
+    backgroundColor: "rgba(255,255,255,0.75)", padding: 10, borderRadius: radius.md,
+    borderWidth: 1, borderColor: "rgba(0,0,0,0.06)", gap: 4,
+  },
   sentenceWrap: { gap: 2 },
   exampleTitle: { color: C.muted, fontSize: 10.5, fontWeight: "800", letterSpacing: 0.5 },
   exampleEn: { color: C.ink, fontSize: 13, fontWeight: "700" },

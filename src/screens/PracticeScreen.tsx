@@ -8,6 +8,7 @@ import { useSpeech } from "../features/practice/hooks/useSpeech";
 import { usePracticeSession, AnswerQualityMeta } from "../features/practice/hooks/usePracticeSession";
 import { usePracticeFeedback } from "../features/practice/hooks/usePracticeFeedback";
 import { usePracticeExit } from "../features/practice/hooks/usePracticeExit";
+import { usePracticeScroll } from "../features/practice/hooks/usePracticeScroll";
 
 import { ActiveSessionState } from "../domain/models/user";
 import { PracticeHeader } from "../features/practice/components/PracticeHeader";
@@ -57,6 +58,7 @@ export function PracticeScreen(props: Props) {
   const speech = useSpeech(canSpeak ? englishWord : "", question.pronunciation, canSpeak, reduceMotion);
   const session = usePracticeSession(question, correctAnswer, props.onCheck);
   const feedback = usePracticeFeedback(submitted, isCorrect, reduceMotion);
+  const { scrollProps, feedbackLayout } = usePracticeScroll(question.id, submitted, feedback.isMotionReduced);
   const { activeOffer, content: writingContent } = useWritingOffer({
     copy, locale: props.locale, question, englishWord,
     eligible: submitted && isCorrect && sessionMode === "PRACTICE",
@@ -97,12 +99,12 @@ export function PracticeScreen(props: Props) {
           onBack={exit.requestExit}
         />
 
-        <ScrollView contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
+        <ScrollView {...scrollProps} contentContainerStyle={S.content} showsVerticalScrollIndicator={false}>
           <PracticeQuestionContent
             copy={copy} question={question} session={session} speech={speech} feedback={feedback}
             correctAnswer={correctAnswer} picked={picked} submitted={submitted} isCorrect={isCorrect}
             isLastQuestion={isLastQuestion} displayedXpEarned={displayedXpEarned}
-            writingContent={writingContent}
+            writingContent={writingContent} feedbackLayout={feedbackLayout}
             onPick={onPick} onNext={advance} onRetry={props.onRetry} onRemindLater={props.onRemindLater}
             sessionMode={sessionMode} onCheckAnswer={() => session.handleCheck(picked, submitted)}
           />

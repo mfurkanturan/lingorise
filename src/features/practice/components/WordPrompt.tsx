@@ -47,7 +47,7 @@ function AudioButton({ copy, isSpeaking, audioPulse, isMotionReduced, onToggleSp
   return (
     <Animated.View style={!isMotionReduced && isSpeaking ? { transform: [{ scale: audioPulse }] } : undefined}>
       <Pressable
-        style={({ pressed }) => [S.audioBtn, isSpeaking && S.audioBtnAct, pressed && S.audioBtnPre]}
+        style={({ pressed }) => [S.audioSpace, S.audioBtn, isSpeaking && S.audioBtnAct, pressed && S.audioBtnPre]}
         onPress={onToggleSpeech}
         accessibilityRole="button"
         accessibilityLabel={isSpeaking ? (copy.game.playingAudio) : (copy.game.listenTooltip)}
@@ -68,6 +68,7 @@ function promptLabels(question: MeaningMatchQuestion, copy: Copy) {
 function PromptText({ question, submitted, copy, dynamicFontSize }: Pick<Props,
   "question" | "submitted" | "copy" | "dynamicFontSize">) {
   const blank = question.mode === "FILL_BLANK";
+  const concealed = !canRevealEnglish(question, submitted);
   const text = blank ? question.prompt : question.word;
   const size = blank || (question.inEnglish && !canRevealEnglish(question, false)) ? 20 : dynamicFontSize;
   return (
@@ -79,7 +80,15 @@ function PromptText({ question, submitted, copy, dynamicFontSize }: Pick<Props,
         {text}
       </Text>
       {blank && <Text style={S.translation}>{question.exampleTranslation}</Text>}
-      {(canRevealEnglish(question, submitted)) && question.phonetic && <Text style={S.pho}>{question.phonetic}</Text>}
+      {question.phonetic && (
+        <Text
+          style={[S.pho, concealed && S.concealed]}
+          accessibilityElementsHidden={concealed}
+          importantForAccessibility={concealed ? "no-hide-descendants" : "auto"}
+        >
+          {question.phonetic}
+        </Text>
+      )}
     </View>
   );
 }
@@ -118,13 +127,13 @@ export function WordPrompt({
 
       <View style={S.cntRow}>
         <PromptText question={question} submitted={submitted} copy={copy} dynamicFontSize={dynamicFontSize} />
-        {revealAudio && <AudioButton
+        {revealAudio ? <AudioButton
           copy={copy}
           isSpeaking={isSpeaking}
           audioPulse={audioPulse}
           isMotionReduced={isMotionReduced}
           onToggleSpeech={onToggleSpeech}
-        />}
+        /> : <View accessible={false} style={S.audioSpace} />}
       </View>
 
       {audioError && (
@@ -175,7 +184,12 @@ const S = StyleSheet.create({
   title: { color: C.ink, fontFamily: fonts.display, letterSpacing: -0.5 },
   translation: { color: C.ink, fontFamily: fonts.bodyMedium, fontSize: 15, marginTop: 6 },
   pho: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 1 },
-  audioBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.primaryBorder },
+  concealed: { opacity: 0 },
+  audioSpace: { width: 44, height: 44 },
+  audioBtn: {
+    borderRadius: 22, backgroundColor: C.primarySoft, alignItems: "center", justifyContent: "center",
+    borderWidth: 1, borderColor: C.primaryBorder,
+  },
   audioBtnAct: { backgroundColor: C.primary, borderColor: C.primary },
   audioBtnPre: { opacity: 0.8, transform: [{ scale: 0.95 }] },
   errBox: {

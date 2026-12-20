@@ -17,7 +17,7 @@ interface Props {
 export function PracticeHubExamOptions({ copy, level, isExamPassed, showExamOptionCard, onStartExam }: Props) {
   if (!showExamOptionCard) return null;
   const title = formatTemplate(copy.game.examCardTitle, { level });
-  const a11yLabel = isExamPassed ? `${level} ${copy.game.examCardPassedTitle}` : `${level} ${copy.game.examCardTitle}`;
+  const a11yLabel = isExamPassed ? `${level} ${copy.game.examCardPassedTitle}` : title;
   return (
     <Pressable
       accessibilityRole="button"

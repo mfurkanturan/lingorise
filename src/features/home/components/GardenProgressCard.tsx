@@ -61,7 +61,7 @@ export function GardenProgressCard({ copy, skillProgress, practiceTargetCount = 
   const vocabSkill = skillProgress.find((s) => s.id === "skill_vocab");
   const vocabTag = vocabSkill && vocabSkill.percent > 0
     ? formatTemplate(copy.system.percentValue, { value: vocabSkill.percent })
-    : `${practiceTargetCount} ${copy.home.wordCountSuffix}`;
+    : `${practiceTargetCount} ${formatTemplate(copy.home.wordCountSuffix, { count: practiceTargetCount })}`;
 
   const topRow: TileItem[] = [
     { id: "tile_vocab", icon: "albums-outline", title: copy.home.vocabularyShort, tag: vocabTag, tint: C.attentionSoft },

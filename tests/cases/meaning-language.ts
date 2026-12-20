@@ -132,14 +132,39 @@ for (const form of ["PICK_THE_WORD", "MEANING_MATCH", "FILL_BLANK"] as const) {
   const options = randomizeDistractors(q, [synonym, ...view.getQuestionsByLevel(first.level)], random, [alias]);
   assert(!options.wrongOptions.includes(alias), "Identical English definitions cannot compete in " + form);
 }
-// Include static screen text and accessibility strings, including template fragments.
+// Unlike the language scan, this also catches ASCII-only words such as "seri".
+const allowedWords = new Set(["XP", "Lingterra", "A1", "A2"]);
+const literals: string[] = [];
+
+function isDisplayedLiteral(node: ts.Node): node is ts.StringLiteralLike | ts.JsxText | ts.TemplateLiteralToken {
+  if (ts.isJsxText(node)) return true;
+  if (ts.isTemplateLiteralToken(node)) {
+    // Computed translation keys and ISO midnight suffixes are data, not copy.
+    const template = ts.isTemplateTail(node) || ts.isTemplateMiddle(node) ? node.parent.parent : node.parent;
+    if (ts.isElementAccessExpression(template) || ts.isElementAccessExpression(template.parent)) return false;
+    return !/^T00:00:00Z?$/.test(node.text);
+  }
+  if (!ts.isStringLiteral(node)) return false;
+  let value: ts.Node = node;
+  while (ts.isConditionalExpression(value.parent) && value.parent.condition !== value) value = value.parent;
+  return ts.isJsxExpression(value.parent) && !ts.isJsxAttribute(value.parent.parent);
+}
+
+function checkLiteral(node: ts.Node, file: string) {
+  if (!isDisplayedLiteral(node)) return;
+  for (const word of node.text.match(/\p{L}[\p{L}\p{N}]*/gu) ?? []) {
+    if (!allowedWords.has(word)) literals.push(file + ": " + word);
+  }
+}
+
 function collectScreenStrings(folder: string) {
   for (const entry of readdirSync(folder, { withFileTypes: true })) {
     const file = join(folder, entry.name);
     if (entry.isDirectory()) collectScreenStrings(file);
-    if (!file.endsWith(".tsx")) continue;
-    const root = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, false);
+    if (!/\.tsx?$/.test(file)) continue;
+    const root = ts.createSourceFile(file, readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true);
     function visit(node: ts.Node) {
+      checkLiteral(node, file);
       if (ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateLiteralToken(node)) collect(node.text);
       ts.forEachChild(node, visit);
     }
@@ -147,6 +172,8 @@ function collectScreenStrings(folder: string) {
   }
 }
 for (const folder of ["components", "screens", "app", "features"]) collectScreenStrings(join("src", folder));
+assert(literals.length === 0, "Move literal UI words to src/i18n: " + literals.join(", "));
 const forbidden = /[çşğıİüöÇĞŞÜÖ]|\b(kelime|anlam|seslendir|isim|fincan|okulda|yorgunuz|izler|gitmedi|gitti|evet|cevap|bugün|soru|tekrar|seviye|bilet|toplantı|arkadaş|lütfen|kitap|kapat|bir|için|veya|doğru|yanlış|ipucu|öğrenci|karşısında)\b/iu;
-const leaks = [...strings].filter(s => forbidden.test(s));
+// The language picker names Turkish in Turkish on purpose.
+const leaks = [...strings].filter(s => s !== copy.profile.turkish && forbidden.test(s));
 assert(strings.size > 4000 && leaks.length === 0, "English catalogue, lessons, writing, notifications and UI are Turkish-free " + JSON.stringify(leaks.slice(0, 10)));

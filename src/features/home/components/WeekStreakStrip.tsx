@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from "react-native";
+import { formatTemplate } from "../../../utils/formatters";
 import { C } from "../../../theme/colors";
 import { Copy } from "../../../i18n/en";
 import { WeekStripDay } from "../weekStripModel";
@@ -8,9 +9,7 @@ export function WeekStreakStrip({ copy, streak, days }: {
   copy: Copy; streak: number; days: WeekStripDay[];
 }) {
   const activeCount = days.filter((day) => day.isActive).length;
-  const label = copy.home.weekStripAccessibility
-    .replace("{streak}", String(streak))
-    .replace("{count}", String(activeCount));
+  const label = formatTemplate(copy.home.weekStripAccessibility, { streak, count: activeCount });
 
   return (
     <View accessible accessibilityLabel={label} style={S.card}>

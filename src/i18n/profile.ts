@@ -2,7 +2,8 @@ export const profileEn = {
   devClock: "Dev — Time shift", today: "Today", day: "day", days: "days",
   resetClock: "Reset", testUpdate: "Test update dialog",
   meaningLanguage: "Word meanings",
-  turkish: "Turkish",
+  // A language is listed under its own name, so its speakers can find it.
+  turkish: "Türkçe",
   english: "English",
   notificationChannel: "Daily practice reminders",
   headerTitle: "Profile",
@@ -80,7 +81,11 @@ export const profileEn = {
   legacyProgressKeep: "Keep separate",
   guestMergeTitle: "Guest progress",
   guestMergeQuestion: "Would you like to add guest progress to your account?",
-  guestMergeComparison: "Guest: {guestWords} answered words · {guestXp} XP\nAccount: {accountWords} answered words · {accountXp} XP\n\nMerging adds {additionalWords} words and your XP becomes {mergedXp}. Other learning records are also kept. The guest profile then starts fresh.",
+  guestMergeComparison:
+    "Guest: {guestWords} answered {guestWords:word|words} · {guestXp} XP\n" +
+    "Account: {accountWords} answered {accountWords:word|words} · {accountXp} XP\n\n" +
+    "Merging adds {additionalWords} {additionalWords:word|words} and your XP becomes {mergedXp}. " +
+    "Other learning records are also kept. The guest profile then starts fresh.",
   guestMergeConfirm: "Merge",
   guestMergeUseAccount: "Use my account",
   profileErrorTitle: "Could not open profile",

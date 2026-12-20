@@ -5,9 +5,9 @@ appId: com.lingterra.app
 # A new profile follows the device language and the CI emulator runs in
 # English, so pick Turkish on the first screen before matching Turkish copy.
 - extendedWaitUntil:
-    visible: "(App Language|Uygulama dili), (Turkish|Türkçe)"
+    visible: "(App Language|Uygulama dili), Türkçe"
     timeout: 35000
-- tapOn: "(App Language|Uygulama dili), (Turkish|Türkçe)"
+- tapOn: "(App Language|Uygulama dili), Türkçe"
 # Even after fixing two real unbounded network waits in the app itself
 # (catalogueService.ts, AppBootstrap.tsx's auth wait), this assertion kept
 # failing at exactly its own configured timeout every single time (45s,

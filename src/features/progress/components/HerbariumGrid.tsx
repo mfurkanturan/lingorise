@@ -40,10 +40,13 @@ export function HerbariumGrid({ copy, unitNumber, slots, onSeeAll }: Props) {
       <View style={S.grid}>
         {slots.map((slot, index) =>
           slot.learned ? (
-            <View key={slot.id} accessible accessibilityLabel={`${slot.word}, ${slot.meaning}`} style={[S.slot, S.slotFilled]}>
+            <View
+              key={slot.id} accessible accessibilityLabel={`${slot.word}, ${slot.meaning}`}
+              style={[S.slot, S.slotFilled]}
+            >
               <Ionicons name="leaf" size={22} color={C.success} />
               <Text numberOfLines={1} adjustsFontSizeToFit style={S.word}>{slot.word}</Text>
-              <Text style={S.meaning}>{slot.meaning}</Text>
+              {!slot.inEnglish && <Text style={S.meaning}>{slot.meaning}</Text>}
             </View>
           ) : (
             <View key={slot.id} accessible={false} style={[S.slot, S.slotEmpty]}>

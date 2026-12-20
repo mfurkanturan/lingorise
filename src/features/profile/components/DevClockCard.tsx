@@ -52,7 +52,7 @@ export function DevClockCard({ onRefresh, locale = "tr", reduceMotion }: Props) 
         <Text style={S.headerTitle}>{c.devClock}</Text>
       </View>
       <Text style={S.sub}>
-        {c.today} {todayISO()} {offsetDays > 0 ? `(+${offsetDays} ${c.days})` : ""}
+        {c.today} {todayISO()} {offsetDays > 0 ? `(+${offsetDays} ${offsetDays === 1 ? c.day : c.days})` : ""}
       </Text>
       <View style={S.row}>
         {[1, 7, 30].map(days => (

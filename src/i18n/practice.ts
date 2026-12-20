@@ -1,10 +1,12 @@
 export const practiceEn = {
-  directionInfo: "Automatic practice alternates recognition, recall and sentence completion. Reverse practice always asks for the English word.",
+  directionInfo:
+    "Automatic rotates between choosing the meaning, choosing the word and completing a sentence. " +
+    "The other option always asks for the English word.",
   examInfo: "Answer 50 of 60 questions correctly to pass the level. You can retake the exam as often as you like.",
   headerTitle: "Vocabulary Practice",
   levelLabel: "Level",
   instruction: "Choose the Turkish meaning",
-  listenTooltip: "Listen pronunciation",
+  listenTooltip: "Listen to pronunciation",
   playingAudio: "Playing...",
   checkAnswer: "Check Answer",
   retry: "Try Again",
@@ -93,14 +95,14 @@ export const practiceEn = {
   hubSessionSizeOption: "{count} words",
   checkpointTitle: "{topic} topic check",
   checkpointReason: "Complete this short check before moving to the next topic.",
-  checkpointMeta: "{count} questions · 80% to pass",
-  curriculumMeta: "{lesson} · {count} new words",
+  checkpointMeta: "{count} {count:question|questions} · 80% to pass",
+  curriculumMeta: "{lesson} · {count} new {count:word|words}",
   badgeLevelCompleted: "{level} Completed",
   badgeNewOverline: "NEW BADGE!",
   badgeNewBody: "Great work! Added to your collection.",
   badgeDismissLabel: "Dismiss badge",
   badgeDismissCta: "Nice!",
-  hubDirectionHint: "First language shown",
+  hubDirectionHint: "How questions are asked",
   hubNextLesson: "NEXT LESSON",
   examCardTitle: "{level} completion exam",
   examCardSubtitle: "60 questions from the whole level; 50 correct completes it.",
@@ -135,7 +137,9 @@ export const practiceEn = {
 } as const;
 
 export const practiceTr = {
-  directionInfo: "İngilizce → Türkçe anlam tanımayı güçlendirir. Türkçe → İngilizce ise kelimeyi aktif olarak hatırlayıp kullanmana yardımcı olur.",
+  directionInfo:
+    "Otomatik modda sırayla anlamı seçersin, kelimeyi bulursun ve cümleyi tamamlarsın. " +
+    "Türkçe → İngilizce seçeneğinde her zaman İngilizce kelimeyi bulursun.",
   examInfo: "Seviyenin tamamından 60 soru sorulur. 50 doğruyla seviyeyi tamamlarsın; sınavı istediğin kadar tekrarlayabilirsin.",
   headerTitle: "Kelime Pratiği",
   levelLabel: "Seviye",
@@ -236,7 +240,7 @@ export const practiceTr = {
   badgeNewBody: "Harika iş! Koleksiyonuna eklendi.",
   badgeDismissLabel: "Rozeti kapat",
   badgeDismissCta: "Harika!",
-  hubDirectionHint: "Önce gösterilen dil",
+  hubDirectionHint: "Soruların sorulma şekli",
   hubNextLesson: "SIRADAKİ DERS",
   examCardTitle: "{level} tamamlama sınavı",
   examCardSubtitle: "Seviyenin tamamından 60 soru; 50 doğruyla tamamlanır.",

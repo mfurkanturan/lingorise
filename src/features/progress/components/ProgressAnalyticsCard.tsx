@@ -12,7 +12,7 @@ export function ProgressAnalyticsCard({ copy, accuracy, answered, streak }: {
   const accuracyValue = answered ? formatTemplate(copy.system.percentValue, { value: accuracy }) : "—";
   const tiles = [
     { id: "accuracy", value: accuracyValue, label: copy.progress.accuracyLabel },
-    { id: "answers", value: String(answered), label: copy.progress.answersLabel },
+    { id: "answers", value: String(answered), label: formatTemplate(copy.progress.answersLabel, { count: answered }) },
     { id: "streak", value: String(streak), label: copy.progress.dayStreakLabel },
   ];
 
@@ -28,7 +28,9 @@ export function ProgressAnalyticsCard({ copy, accuracy, answered, streak }: {
           <Text numberOfLines={1} adjustsFontSizeToFit style={S.analyticsValue}>{tile.value}</Text>
           <Text numberOfLines={1} adjustsFontSizeToFit style={S.analyticsLabel}>{tile.label}</Text>
           {tile.id === "accuracy" && answered > 0 && (
-            <Text style={S.analyticsContext}>{copy.progress.accuracyContext.replace("{count}", String(answered))}</Text>
+            <Text style={S.analyticsContext}>
+              {formatTemplate(copy.progress.accuracyContext, { count: answered })}
+            </Text>
           )}
         </View>
       ))}

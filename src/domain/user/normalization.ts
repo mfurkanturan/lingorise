@@ -35,8 +35,13 @@ function normalizeReversedOptions(
   questionIds: string[],
 ): ActiveSessionState["reversedOptions"] {
   if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
-  const isValidOptions = (options: unknown) => Array.isArray(options) && options.length >= 2 && options.length <= 4 &&
-    options.every((option) => typeof option === "string");
+  const isValidOptions = (options: unknown) => {
+    if (!Array.isArray(options) || !options.every(option => typeof option === "string")) return false;
+    if (options.length === 5) {
+      return ["MEANING_MATCH", "PICK_THE_WORD", "FILL_BLANK", "SUPPORTED"].includes(options[4]);
+    }
+    return options.length >= 2 && options.length <= 4;
+  };
   return Object.fromEntries(Object.entries(value)
     .filter(([id, options]) => questionIds.includes(id) && isValidOptions(options)));
 }

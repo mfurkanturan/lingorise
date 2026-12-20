@@ -74,7 +74,7 @@ export interface ActiveSessionState {
   pickedAnswer?: string | null;
   submitted?: boolean;
   writingOffer?: { questionId: string; status: "offered" | "open" | "done" };
-  /** Original choices for reversed questions, kept locally for session restoration. */
+  /** Four ordered choices and a form tag by id. Legacy entries contain reverse choices only. */
   reversedOptions?: Record<string, string[]>;
 }
 

@@ -16,7 +16,7 @@ import { createQuestionCatalogue } from "./catalogue";
 import { createContentQueries } from "./contentQueries";
 import { createDataManagement } from "./dataManagement";
 import { createLearningCatalogue } from "./learningCatalogue";
-import { EMPTY_LESSON_CATALOGUE } from "./lessonCatalogue";
+import { prepareLessons, EMPTY_LESSON_CATALOGUE } from "./lessonCatalogue";
 import { ApplicationDependencies } from "./ports";
 import { createProgressController, ProgressController } from "./progressController";
 import { closeDeletedAccount, createDeleteAccountProfile, createSignOutProfile } from "./profileFlows";
@@ -102,10 +102,12 @@ export function createApplication(
   return {
     catalogue,
     writing: { getTask: (questionId: string) => deps.catalogue.getWritingTask?.(questionId) },
-    lessons: deps.catalogue.getLessons?.() ?? EMPTY_LESSON_CATALOGUE,
+    lessons: prepareLessons(deps.catalogue.getLessons?.() ?? EMPTY_LESSON_CATALOGUE),
     learning,
     sessions,
-    sessionCommands: createSessionCommands(sessions, learning, deps.telemetry.track, deps.random),
+    sessionCommands: createSessionCommands(
+      sessions, learning, deps.telemetry.track, () => progress.getSnapshot().userData.learningProgress,
+    ),
     content: createContentQueries(catalogue, deps.clock, deps.random),
     progress,
     calculateAnswerXp: (...[previous, question, picked, xpReward, sessionMode]: AnswerXpArgs) =>

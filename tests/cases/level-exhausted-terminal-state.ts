@@ -64,7 +64,7 @@ console.log("\n58. Level-Exhausted Terminal State (CORE-004):");
   );
 
   const commands = createSessionCommands(createSessionBuilder(createQuestionCatalogue(allQuestions, CONTENT_VERSION), { next: () => 0.5 }, Date),
-    createLearningCatalogue(createQuestionCatalogue([], CONTENT_VERSION)), () => {}, { next: () => 0.5 });
+    createLearningCatalogue(createQuestionCatalogue([], CONTENT_VERSION)), () => {}, () => ({}));
   assert(commands.practice(fullyLearnedUser) === null, "Exhausted practice command explicitly reports no session");
   assert(commands.exam("A1") === null, "An empty exam catalogue explicitly reports no session");
 

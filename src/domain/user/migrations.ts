@@ -15,6 +15,7 @@ function repairStoredItem(item: LearningItemProgress): LearningItemProgress {
     attempts: item.attempts ?? 0,
     correctCount: item.correctCount ?? 0,
     wrongCount: item.wrongCount ?? 0,
+    consecutiveWrongCount: item.consecutiveWrongCount,
     repetitions: item.repetitions ?? 0,
     distinctCorrectDays: item.distinctCorrectDays ?? 0,
     lastCorrectDate: item.lastCorrectDate,

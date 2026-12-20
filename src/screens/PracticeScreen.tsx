@@ -2,6 +2,7 @@ import { ScrollView, StatusBar, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Copy, Locale } from "../i18n/en";
 import { MeaningMatchQuestion } from "../domain/models/content";
+import { canRevealEnglish, wordPair } from "../domain/practice/questionForms";
 import { SessionMode } from "../state/useAppSession";
 import { useSpeech } from "../features/practice/hooks/useSpeech";
 import { usePracticeSession, AnswerQualityMeta } from "../features/practice/hooks/usePracticeSession";
@@ -40,8 +41,7 @@ interface Props {
 /** The answer to check against and the English word to speak for this question. */
 function questionWords(question: MeaningMatchQuestion) {
   const correctAnswer = question.meaning || question.answer || "";
-  const wordPrompt = question.word || question.prompt || "";
-  const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : wordPrompt;
+  const englishWord = wordPair(question).word;
   return { correctAnswer, englishWord };
 }
 
@@ -53,7 +53,8 @@ export function PracticeScreen(props: Props) {
   const isCorrect = submitted && picked === correctAnswer;
   const isLastQuestion = index + 1 >= totalQuestions;
 
-  const speech = useSpeech(englishWord, question.pronunciation, soundEnabled, reduceMotion);
+  const canSpeak = soundEnabled && (canRevealEnglish(question, submitted));
+  const speech = useSpeech(canSpeak ? englishWord : "", question.pronunciation, canSpeak, reduceMotion);
   const session = usePracticeSession(question, correctAnswer, props.onCheck);
   const feedback = usePracticeFeedback(submitted, isCorrect, reduceMotion);
   const { activeOffer, content: writingContent } = useWritingOffer({

@@ -99,13 +99,29 @@ function useSessionStarts(userData: UserData, beginSession: BeginSession) {
   return { startPractice, startExam, startTopicCheckpoint };
 }
 
+function retryCurrent(application: ReturnType<typeof useApplication>, state: {
+  currentQuestion: MeaningMatchQuestion;
+  currentIndex: number;
+  setSessionQuestions: (update: (previous: MeaningMatchQuestion[]) => MeaningMatchQuestion[]) => void;
+  resetQuestionState: () => void;
+}) {
+  return () => {
+    const original = application.catalogue.getQuestionById(state.currentQuestion.id);
+    if (original) {
+      const { learningProgress } = application.progress.getSnapshot().userData;
+      const [retry] = application.sessions.prepareQuestions([original], learningProgress);
+      state.setSessionQuestions(previous => previous.map((q, i) => i === state.currentIndex ? retry : q));
+    }
+    state.resetQuestionState();
+  };
+}
+
 export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
   const application = useApplication();
-  const { CONTENT_VERSION } = application.catalogue;
-  const { now } = application.clock;
+  const { catalogue, clock: { now } } = application;
   const createSessionId = useSessionIdFactory();
 
-  const restoration = restoreSession(userData, application.catalogue);
+  const [restoration] = useState(() => restoreSession(userData, application.catalogue, application.random.next));
   const { restored, questions: restoredQuestions } = restoration;
   const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
   const [sessionId, setSessionId] = useState(() => restored?.sessionId || createSessionId());
@@ -130,7 +146,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
   const { screen, setScreen } = navigation;
 
   usePersistedSession(setActiveSession, {
-    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: CONTENT_VERSION,
+    active: screen === "practice" && !isSessionCompleted, sessionId, catalogVersion: catalogue.CONTENT_VERSION,
     questions: sessionQuestions, currentIndex, answers: sessionAnswers, sessionMode, startedAt,
     pickedAnswer: picked, submitted, writingOffer,
   });
@@ -182,7 +198,9 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     // the running session
     sessionMode, sessionQuestions, currentIndex, sessionAnswers, isSessionCompleted, currentQuestion,
     picked, submitted, writingOffer, setWritingOffer, setPicked, setSubmitted,
-    resetQuestionState, recordSessionStep, nextQuestion,
+    retryQuestion: retryCurrent(application, { currentQuestion, currentIndex, setSessionQuestions,
+      resetQuestionState }),
+    recordSessionStep, nextQuestion,
     // starting sessions and moving between screens
     ...starts,
     goToHome: navigation.goToHome, goToPracticeHome: navigation.goToPracticeHome,

@@ -11,7 +11,7 @@ console.log("\n43. Randomized Distractors (roadmap Birim 10.1):");
   const originalDecoys = [...target.wrongOptions];
 
   const firstSample = randomizeDistractors(target, a1Pool);
-  assert(firstSample.wrongOptions.length === originalDecoys.length, "Resampled decoys keep the same count as the authored set");
+  assert(firstSample.wrongOptions.length === 3, "Session questions add a third decoy");
   assert(!firstSample.wrongOptions.includes(target.meaning), "The correct meaning never appears among resampled decoys");
   assert(new Set(firstSample.wrongOptions).size === firstSample.wrongOptions.length, "Resampled decoys are never duplicated within one question");
 
@@ -25,14 +25,11 @@ console.log("\n43. Randomized Distractors (roadmap Birim 10.1):");
     `Across 20 resamples, the decoy set actually varies (saw ${seenDecoySets.size} distinct combinations) — content is no longer deterministic`
   );
 
-  // PICK_THE_WORD questions already get fresh decoys from reverseMode.ts —
-  // randomizeDistractors must leave them alone rather than double-processing.
-  const reversedTarget = { ...target, mode: "PICK_THE_WORD" as const };
-  const untouched = randomizeDistractors(reversedTarget, a1Pool);
-  assert(
-    untouched.wrongOptions.join("|") === reversedTarget.wrongOptions.join("|"),
-    "PICK_THE_WORD questions are left untouched — their decoys already come from reverseMode.ts"
-  );
+  const reversedTarget = { ...target, word: target.meaning, meaning: target.word, mode: "PICK_THE_WORD" as const };
+  const reverse = randomizeDistractors(reversedTarget, a1Pool);
+  assert(reverse.wrongOptions.length === 3 && reverse.wrongOptions.every(option =>
+    option !== target.word && a1Pool.some(q => q.word === option)),
+    "English-answer decoys come from the full level");
 
   // A too-small candidate pool must never crash or return fewer decoys than authored.
   const tinyPool = [target];

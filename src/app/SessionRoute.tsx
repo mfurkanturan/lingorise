@@ -1,6 +1,7 @@
 import { ReactElement } from "react";
 import { useApplication } from "../context/ApplicationContext";
 import { MeaningMatchQuestion } from "../domain/models/content";
+import { wordPair } from "../domain/practice/questionForms";
 import { shouldOfferWriting } from "../domain/learning/writing";
 import { Copy } from "../i18n/en";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
@@ -65,7 +66,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
           const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, sessionMode);
           session.recordSessionStep(isCorrect, actualXpEarned);
           recordAnswer({ question, picked: pickedAnswer, xpReward, sessionMode, quality });
-          const englishWord = question.mode === "PICK_THE_WORD" ? question.meaning : question.word;
+          const englishWord = wordPair(question).word;
           const writingTask = application.writing.getTask(question.id);
           const writingQuestion = { id: question.id, level: question.level, word: englishWord };
           const writingAnswer = { mode: sessionMode, isCorrect, alreadyOffered: Boolean(session.writingOffer) };
@@ -74,7 +75,7 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
           }
           session.setSubmitted(true);
         }}
-        onRetry={session.resetQuestionState}
+        onRetry={session.retryQuestion}
         onNext={session.nextQuestion}
         onRemindLater={item => bookmarkQuestion(item.id)}
         onBack={session.goToHome}

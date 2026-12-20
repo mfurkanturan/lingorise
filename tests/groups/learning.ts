@@ -7,6 +7,7 @@ import "../cases/mastery-summary-percentages";
 import "../cases/answer-learning-record-wiring";
 import "../cases/daily-practice-reviews";
 import "../cases/light-daily-practice";
+import "../cases/question-forms";
 import "../cases/level-units";
 import "../cases/level-promotion";
 import "../cases/soft-gate-on-level-choice";

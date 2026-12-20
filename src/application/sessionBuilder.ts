@@ -2,6 +2,8 @@ import { getCurriculumTopics, getNextCurriculumLesson } from "../domain/learning
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { UserData } from "../domain/models/user";
 import { randomizeDistractors } from "../domain/practice/distractors";
+import { formFor, presentQuestion } from "../domain/practice/questionForms";
+import { toPickTheWordSession } from "../domain/practice/reverseMode";
 import { dailyPlan, interleave } from "../domain/practice/dailyPlan";
 import { QuestionCatalogue } from "./catalogue";
 import { Clock, RandomSource } from "./ports";
@@ -78,19 +80,20 @@ export function createSessionBuilder(
     return orderedCandidates;
   }
 
-  /**
-   * Draws each question's decoys fresh from its own level's pool (roadmap
-   * Birim 10.1) rather than the fixed set baked in at content-authoring time.
-   */
-  function withFreshDistractors(questions: MeaningMatchQuestion[]): MeaningMatchQuestion[] {
-    return questions.map((q) => randomizeDistractors(q, getQuestionsByLevel(q.level), random.next));
+  function prepareQuestions(
+    questions: MeaningMatchQuestion[], progress: UserData["learningProgress"], reverse = false,
+  ) {
+    if (reverse) return toPickTheWordSession(questions, getQuestionsByLevel, random.next);
+    return questions.map(q => randomizeDistractors(
+      presentQuestion(q, formFor(progress?.[q.id])), getQuestionsByLevel(q.level), random.next,
+    ));
   }
 
-  function planDailySession(user: UserData) {
+  function planDailySession(user: UserData, reverse = false) {
     const { reviews, freshWords, freshCount } = dailyPlan(user, catalogue.getAllQuestions(), clock.now());
     const fresh = curriculumWords(user, freshWords, freshCount);
     return {
-      questions: withFreshDistractors(interleave(reviews, fresh)),
+      questions: prepareQuestions(interleave(reviews, fresh), user.learningProgress, reverse),
       reviewCount: reviews.length,
       freshCount: fresh.length,
     };
@@ -98,5 +101,5 @@ export function createSessionBuilder(
 
   const buildDailySession = (user: UserData) => planDailySession(user).questions;
 
-  return { pickNewWords, buildDailySession, planDailySession, withFreshDistractors };
+  return { pickNewWords, buildDailySession, planDailySession, prepareQuestions };
 }

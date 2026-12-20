@@ -5,6 +5,7 @@ import { createLearningOutcomeRecorder } from "../learning/mastery";
 import { MeaningMatchQuestion } from "../models/content";
 import { LearningItemProgress, PracticeHistoryEntry, UserData } from "../models/user";
 import { addToHistoryEntry, addXp, LEGACY_SOURCE } from "../sync/sourceCounters";
+import { wordPair } from "./questionForms";
 import { isItemDue } from "../review/spacedRepetition";
 
 
@@ -122,11 +123,7 @@ export function applyPracticeAnswer(previous: UserData, answer: PracticeAnswer, 
     learningProgress: { ...previous.learningProgress, [question.id]: nextItem },
     dailyQuests,
     practiceHistory: nextPracticeHistory(previous, today, { source, isCorrect, xpEarned }),
-    lastCompletedWord: {
-      word: question.word || question.prompt || "",
-      meaning: question.meaning || question.answer || "",
-      level: question.level,
-    },
+    lastCompletedWord: { ...wordPair(question), level: question.level },
   };
 
   return {

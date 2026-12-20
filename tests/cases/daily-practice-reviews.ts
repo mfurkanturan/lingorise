@@ -110,7 +110,7 @@ const commands = createSessionCommands(builder, createLearningCatalogue(catalogu
   if (name === "practice_session_started" && "reviewCount" in params) {
     counts = [params.reviewCount, params.freshCount].join("/");
   }
-}, random);
+}, () => single.learningProgress);
 const session = commands.practice(single)!;
 assert(session.length === 5 && session[0].id === a1Pool[0].id && new Set(session.map(q => q.id)).size === 5,
   "A due unrewarded mistake appears once as a review and unused slots become new words");

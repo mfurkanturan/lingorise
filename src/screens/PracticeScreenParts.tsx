@@ -70,7 +70,7 @@ export function usePracticeKeyboardShortcuts({
       if (isInteractiveTarget(event.target)) return;
       if (submitted && !canAdvance) return;
       const selectedOption = optionForKey(question, event.key);
-      if (selectedOption) onPick(selectedOption);
+      if (selectedOption && !submitted) onPick(selectedOption);
       else if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
         if (!submitted && picked) handleCheck(picked, submitted);
@@ -101,7 +101,8 @@ export function PracticeQuestionContent({
   return (
     <>
       <WordPrompt copy={copy} question={question} dynamicFontSize={28} isCompactScreen={false}
-        showHint={session.showHint} onToggleHint={session.toggleHint} isSpeaking={speech.isSpeaking}
+        submitted={submitted} showHint={session.showHint} onToggleHint={session.toggleHint}
+        isSpeaking={speech.isSpeaking}
         audioPulse={speech.audioPulse} isMotionReduced={feedback.isMotionReduced}
         onToggleSpeech={speech.toggleSpeech} audioError={speech.audioError} />
       <AnswerList copy={copy} options={session.shuffledOptions} correctAnswer={correctAnswer} picked={picked}

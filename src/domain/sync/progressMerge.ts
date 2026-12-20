@@ -1,3 +1,4 @@
+import { localDayKey, shiftDay } from "../calendar";
 import { mergeLearningProgress } from "../learning/mastery";
 import { UserData } from "../models/user";
 import {
@@ -63,7 +64,7 @@ export type FieldStrategy =
  *   true on either device" should stay true everywhere.
  * - DAILY_SCOPED_UNION_STRING_ARRAY: a set of facts that resets every
  *   calendar day (see `dailyReviewXpIds`'s own field comment in types/user.ts)
- *   — unioned only when both sides share the same `lastActiveDate`; across a
+ *   — unioned for the same open day (including the travel overlap); across a
  *   day boundary, the more current side wins outright instead, or yesterday's
  *   ids would wrongly suppress today's rewards.
  * - RICHER_LEARNING_PROGRESS / MERGE_DAILY_QUESTS / MERGE_QUEST_HISTORY /
@@ -140,7 +141,7 @@ export function mergeUserData(local: UserData, remote: UserData, today: Date): U
     ...mergeXp(local, remote),
     ...mergeSettings(local, remote),
     ...mergeProgression(local, remote, today),
-    ...mergeLearningRecords(local, remote),
+    ...mergeLearningRecords(local, remote, localDayKey(today)),
     ...mergeActivity(local, remote),
   };
 }
@@ -168,9 +169,12 @@ type LearningRecordField =
   | "dailyReviewXpIds" | "celebratedLevels" | "passedLevelExams" | "learningProgress" | "topicAssessments"
   | "dailyQuests" | "questHistory";
 
-function mergeLearningRecords(local: UserData, remote: UserData): FieldsOf<LearningRecordField> {
-  const localDay = <T>(value: T) => ({ date: local.lastActiveDate, value });
-  const remoteDay = <T>(value: T) => ({ date: remote.lastActiveDate, value });
+function mergeLearningRecords(local: UserData, remote: UserData, today: string): FieldsOf<LearningRecordField> {
+  // Compare daily state together during travel without moving either profile's history.
+  const tomorrow = shiftDay(today, 1);
+  const scope = (date: string) => date === tomorrow ? today : date;
+  const localDay = <T>(value: T) => ({ date: scope(local.lastActiveDate), value });
+  const remoteDay = <T>(value: T) => ({ date: scope(remote.lastActiveDate), value });
   return {
     solvedQuestionIds: unionValues(local.solvedQuestionIds, remote.solvedQuestionIds),
     rewardedQuestionIds: unionValues(local.rewardedQuestionIds, remote.rewardedQuestionIds),

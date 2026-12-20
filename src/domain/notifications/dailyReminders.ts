@@ -1,3 +1,4 @@
+import { localDayKey as reminderDayKey } from "../calendar";
 import { Locale } from "../models/locale";
 
 import type { UserData } from "../models/user";
@@ -48,10 +49,7 @@ export function dailyReminderMessages(locale: Locale) {
 /** How many weeks ahead a skipped weekday is covered by one-shot reminders. */
 export const SKIPPED_WEEKDAY_WEEKS = 12;
 
-/** The app's day for an instant: its UTC calendar date, the same definition as clock.todayISO(). */
-export function reminderDayKey(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
+export { reminderDayKey };
 
 function localReminderTime(now: Date, dayOffset: number, hour: number): Date {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate() + dayOffset, hour);

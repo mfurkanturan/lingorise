@@ -1,3 +1,5 @@
+import { shiftDay } from "../../domain/calendar";
+
 export interface HeatmapDay {
   /** YYYY-MM-DD */
   date: string;
@@ -13,8 +15,6 @@ export interface HeatmapWeek {
   monthStart: number | null;
 }
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 function intensityFor(answers: number): HeatmapDay["intensity"] {
   if (answers <= 0) return 0;
   if (answers < 10) return 1;
@@ -24,7 +24,7 @@ function intensityFor(answers: number): HeatmapDay["intensity"] {
 
 /**
  * The last `weeks` Monday-to-Sunday weeks ending with the week of `todayISO`,
- * oldest first. Days are plain UTC calendar dates so the grid never shifts
+ * oldest first. Days are plain calendar dates so the grid never shifts
  * with the device time zone.
  */
 export function buildActivityHeatmap(
@@ -39,11 +39,11 @@ export function buildActivityHeatmap(
 
   const today = new Date(`${todayISO}T00:00:00Z`);
   const mondayOffset = (today.getUTCDay() + 6) % 7;
-  const firstMonday = today.getTime() - (mondayOffset + (weeks - 1) * 7) * DAY_MS;
+  const start = -mondayOffset - (weeks - 1) * 7;
 
   return Array.from({ length: weeks }, (_, weekIndex) => {
     const days = Array.from({ length: 7 }, (_, dayIndex) => {
-      const date = new Date(firstMonday + (weekIndex * 7 + dayIndex) * DAY_MS).toISOString().slice(0, 10);
+      const date = shiftDay(todayISO, start + weekIndex * 7 + dayIndex);
       return {
         date,
         intensity: intensityFor(answersByDate.get(date) ?? 0),

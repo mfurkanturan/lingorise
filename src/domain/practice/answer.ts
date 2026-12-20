@@ -1,3 +1,4 @@
+import { localDayKey, practiceDay } from "../calendar";
 import { evaluateBadges, updateDailyQuests } from "../gamification/badges";
 import { AnswerQualityMeta, inferQuality } from "../review/qualitySignal";
 import { createLearningOutcomeRecorder } from "../learning/mastery";
@@ -21,7 +22,7 @@ export interface PracticeAnswer {
   quality?: AnswerQualityMeta;
 }
 
-/** When the answer was given; `today` defaults to the UTC date of `now`. */
+/** When the answer was given; `today` defaults to the local date of `now`. */
 export interface PracticeAnswerClock {
   now: number;
   today?: string;
@@ -101,7 +102,8 @@ function recordSubmittedAnswer(
 /** Applies one submitted answer without depending on React or navigation. */
 export function applyPracticeAnswer(previous: UserData, answer: PracticeAnswer, clock: PracticeAnswerClock): UserData {
   const { question } = answer;
-  const { now, today = new Date(now).toISOString().slice(0, 10) } = clock;
+  const { now } = clock;
+  const today = practiceDay(clock.today ?? localDayKey(new Date(now)), previous.lastActiveDate);
   const { isCorrect, due, isNew, credit, dailyQuests, xpEarned } = answerRewards(previous, answer, now);
   const firstCorrect = isCorrect && isNew;
   const source = previous.counterSource ?? LEGACY_SOURCE;

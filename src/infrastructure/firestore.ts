@@ -1,3 +1,4 @@
+import { localDayKey } from "../domain/calendar";
 import {
   collection,
   deleteDoc,
@@ -48,15 +49,15 @@ function resolveServerSyncedTimestamps(
 
 function resolveServerDate(raw: unknown): string | undefined {
   if (!raw) return undefined;
-  if (typeof raw === "string") return raw;
+  if (typeof raw === "string") return raw.includes("T") ? localDayKey(new Date(raw)) : raw;
   if (raw && typeof (raw as { toDate?: () => Date }).toDate === "function") {
-    return (raw as { toDate: () => Date }).toDate().toISOString().split("T")[0];
+    return localDayKey((raw as { toDate: () => Date }).toDate());
   }
   if (raw && typeof (raw as { toMillis?: () => number }).toMillis === "function") {
-    return new Date((raw as { toMillis: () => number }).toMillis()).toISOString().split("T")[0];
+    return localDayKey(new Date((raw as { toMillis: () => number }).toMillis()));
   }
   if (typeof raw === "number") {
-    return new Date(raw).toISOString().split("T")[0];
+    return localDayKey(new Date(raw));
   }
   return undefined;
 }

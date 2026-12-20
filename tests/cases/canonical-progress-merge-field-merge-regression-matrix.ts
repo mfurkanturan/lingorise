@@ -1,3 +1,4 @@
+import { localDayKey, shiftDay } from "../../src/domain/calendar";
 import { rolloverToToday } from "../../src/domain/gamification/dailyRollover";
 import { DAILY_QUEST_PRACTICE_ID, DAILY_QUEST_REVIEW_ID } from "../../src/domain/gamification/badges";
 import { recordLearningOutcome } from "../../src/domain/learning/mastery";
@@ -40,8 +41,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   );
 
   const remoteServerClock = 1_700_000_000_000;
-  const mergeScenarioToday = new Date().toISOString().split("T")[0];
-  const mergeScenarioYesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+  const mergeScenarioToday = localDayKey(new Date());
+  const mergeScenarioYesterday = shiftDay(mergeScenarioToday, -1);
   const word1 = recordLearningOutcome(undefined, true, mergeScenarioToday, remoteServerClock);
   const word2 = recordLearningOutcome(undefined, true, mergeScenarioToday, remoteServerClock + 1000);
 
@@ -293,8 +294,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
 
   // Stale cloud snapshot: a remote copy far behind local must not regress local's protected progress.
   {
-    const staleSnapshotToday = new Date().toISOString().split("T")[0];
-    const staleSnapshotLongAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+    const staleSnapshotToday = localDayKey(new Date());
+    const staleSnapshotLongAgo = shiftDay(staleSnapshotToday, -30);
     const freshLocal = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 500, streak: 30, lastActiveDate: staleSnapshotToday, passedLevelExams: ["A1", "A2", "B1"] });
     const staleRemote = normalizeUserData({ ...DEFAULT_USER_DATA, xp: 10, streak: 1, lastActiveDate: staleSnapshotLongAgo, passedLevelExams: [] });
     const merged = mergeUserData(freshLocal, staleRemote, new Date());
@@ -405,8 +406,8 @@ console.log("\n56. Canonical Progress Merge — Field-Merge Regression Matrix:")
   //     correctly regenerated, which layer 1 does not touch.
   {
     const today = new Date();
-    const todayISO = today.toISOString().split("T")[0];
-    const fiveDaysAgo = new Date(today.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+    const todayISO = localDayKey(today);
+    const fiveDaysAgo = shiftDay(todayISO, -5);
 
     const staleRawLocal = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 10, lastActiveDate: fiveDaysAgo });
     const freshRemote = normalizeUserData({ ...DEFAULT_USER_DATA, streak: 2, lastActiveDate: todayISO });

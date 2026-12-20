@@ -32,12 +32,11 @@ assert(dailyReminderPlan("en", morning, 7, reminderDayKey(new Date(2026, 10, 17,
   "A passed reminder time is not skipped again, so no weekday is lost");
 
 withTimeZone("Europe/Istanbul", () => {
-  // 01:00 in UTC+3 is still the previous day for clock.todayISO(); that is the day being practised.
   const night = new Date(2026, 10, 17, 0, 30);
-  const plan = dailyReminderPlan("en", night, 1, "2026-11-16");
-  assert(plan.weekly.length === 6 && plan.oneShots[0].key === "2026-11-23",
-    "Reminder suppression uses the same UTC day as clock.todayISO()");
-  assert(dailyReminderPlan("en", night, 1, "2026-11-17").weekly.length === 7,
-    "A local calendar date does not suppress a reminder that falls on another app day");
+  const plan = dailyReminderPlan("en", night, 1, "2026-11-17");
+  assert(plan.weekly.length === 6 && plan.oneShots[0].key === "2026-11-24",
+    "Reminder suppression uses the same local day as clock.todayISO()");
+  assert(dailyReminderPlan("en", night, 1, "2026-11-16").weekly.length === 7,
+    "Yesterday's practice does not suppress the local morning reminder");
 });
 assert(latestPracticeDate({ practiceHistory: [], lastSkillPracticeDate: "2026-11-17" }) === "2026-11-17", "Skill-only practice also suppresses the reminder");

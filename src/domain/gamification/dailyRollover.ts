@@ -1,3 +1,4 @@
+import { practiceDay } from "../calendar";
 import { UserData } from "../models/user";
 import { dailyPlan, DailyQuestion } from "../practice/dailyPlan";
 import { archiveDailyQuests, createDailyQuests } from "./badges";
@@ -74,7 +75,7 @@ export function rolloverToToday(
     data: {
       ...rolled.data,
       streak: streakResult.newStreak,
-      lastActiveDate: streakResult.todayFormatted,
+      lastActiveDate: practiceDay(streakResult.todayFormatted, data.lastActiveDate),
     },
     pendingReviewsAtOpen: rolled.pendingReviewsAtOpen,
     isNewDay: streakResult.isNewDay,

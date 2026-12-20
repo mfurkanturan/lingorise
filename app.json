@@ -9,7 +9,7 @@
     "icon": "./assets/lingorise-app-icon.png",
     "android": {
       "package": "com.lingterra.app",
-      "versionCode": 8
+      "versionCode": 9
     },
     "ios": {
       "bundleIdentifier": "com.lingterra.app",

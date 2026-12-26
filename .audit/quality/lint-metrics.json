@@ -1,9 +1,10 @@
 {
   "baselineVersion": 1,
-  "filesScanned": 374,
-  "cleanFiles": 342,
-  "cleanFileRate": 91.44,
-  "errors": 177,
-  "warnings": 8,
-  "regressions": []
+  "filesScanned": 411,
+  "cleanFiles": 411,
+  "cleanFileRate": 100,
+  "errors": 0,
+  "warnings": 0,
+  "regressions": [],
+  "outgrown": []
 }

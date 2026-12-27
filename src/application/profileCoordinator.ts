@@ -8,6 +8,7 @@ import { RemoteProgressRepository } from "./ports";
 export interface ProfileStorage {
   loadProfile(profile: string): Promise<UserData | null>;
   saveProfile(profile: string, data: UserData): Promise<void>;
+  resetProfile?(profile: string, data: UserData): Promise<void>;
   backupLegacyProfile(): Promise<boolean>;
   readUnassignedLegacyProfile?(): Promise<UserData | null>;
   resolveLegacyProfile?(importAsGuest: boolean): Promise<void>;
@@ -81,7 +82,9 @@ export function createProfileCoordinator(
       // The account now holds the guest's progress; the guest starts over, so
       // signing out shows a fresh guest and nothing is offered twice. Before
       // the pending record is cleared, so an interrupted commit repeats it.
-      if (prepared.choice === "merge") await storage.saveProfile("guest", initial);
+      // Resetting, not saving, drops the guest's backup: it must not bring the
+      // merged progress back to whoever uses the guest profile next.
+      if (prepared.choice === "merge") await (storage.resetProfile ?? storage.saveProfile)("guest", initial);
       await storage.clearPending?.(prepared.uid);
       ensureIdentity(prepared.uid, currentUid);
       return prepared.data;

@@ -5,6 +5,7 @@ import { runApplicationTests } from "./application/applicationTests";
 import { assert, results } from "./support/assertions";
 import { runLocalWritingTests } from "./application/localWritingTests";
 import { runProfileCoordinatorTests } from "./application/profileCoordinatorTests";
+import { runProfileBackupTests } from "./application/profileBackupTests";
 import { runProfileStorageTests } from "./application/profileStorageTests";
 
 async function main() {
@@ -12,6 +13,7 @@ async function main() {
   await runLocalWritingTests();
   await runProfileCoordinatorTests();
   await runProfileStorageTests();
+  await runProfileBackupTests();
   await runAccountTransitionTests();
   await runAccountRecoveryTests();
   await runAccountScenarioTests();

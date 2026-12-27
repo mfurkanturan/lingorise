@@ -11,7 +11,8 @@ const LEGACY_STORAGE_KEY = "@lingorise_user_data_v1";
 const LEGACY_RENAME_STORAGE_KEY = "@lingorise_user_data_v2";
 const profileStorage = createProfileStorage(AsyncStorage, Date.now);
 export const {
-  loadProfile, saveProfile, removeProfile, backupLegacyProfile, readUnassignedLegacyProfile, resolveLegacyProfile,
+  loadProfile, saveProfile, removeProfile, resetProfile,
+  backupLegacyProfile, readUnassignedLegacyProfile, resolveLegacyProfile,
   loadPending, savePending, clearPending,
 } = profileStorage;
 const writingRepository = createLocalWritingRepository(AsyncStorage);

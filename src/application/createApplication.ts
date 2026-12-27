@@ -36,6 +36,7 @@ function createManagedProfiles(deps: ApplicationDependencies) {
   return createProfileCoordinator({
     loadProfile: local.loadProfile,
     saveProfile: local.saveProfile,
+    resetProfile: local.resetProfile,
     backupLegacyProfile: local.backupLegacyProfile,
     readUnassignedLegacyProfile: local.readUnassignedLegacyProfile,
     resolveLegacyProfile: local.resolveLegacyProfile,

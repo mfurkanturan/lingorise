@@ -32,7 +32,7 @@ export function createDependencies(channels: Record<"en" | "tr", string>): Appli
     local: { load: local.loadUserData, save: local.saveUserData, clear: local.clearAllLocalData,
       saveWritingAttempt: local.saveWritingAttempt,
       loadProfile: local.loadProfile, saveProfile: local.saveProfile, backupLegacyProfile: local.backupLegacyProfile,
-      removeProfile: local.removeProfile,
+      removeProfile: local.removeProfile, resetProfile: local.resetProfile,
       readUnassignedLegacyProfile: local.readUnassignedLegacyProfile, resolveLegacyProfile: local.resolveLegacyProfile,
       loadPending: local.loadPending, savePending: local.savePending, clearPending: local.clearPending,
       clearWritingAttempts: local.clearWritingAttempts, flushWritingAttempts: local.flushWritingAttempts },

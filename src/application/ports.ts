@@ -35,6 +35,8 @@ export interface LocalProgressRepository {
   loadProfile?(profile: string): Promise<UserData | null>;
   saveProfile?(profile: string, data: UserData): Promise<void>;
   removeProfile?(profile: string): Promise<void>;
+  /** Writes a profile that starts over (a reset), dropping its backup instead of copying the wiped data into it. */
+  resetProfile?(profile: string, data: UserData): Promise<void>;
   backupLegacyProfile?(): Promise<boolean>;
   readUnassignedLegacyProfile?(): Promise<UserData | null>;
   resolveLegacyProfile?(importAsGuest: boolean): Promise<void>;

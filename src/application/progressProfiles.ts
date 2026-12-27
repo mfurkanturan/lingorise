@@ -132,11 +132,13 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
         replacement = cloudCopyOrEmpty(await deps.remote.fetch(uid), replacement);
         assertSignedIn(deps, uid);
       }
-      await deps.local.clearWritingAttempts?.(owner);
-      await deps.local.saveProfile(owner, replacement);
+      await (deps.local.resetProfile ?? deps.local.saveProfile)(owner, replacement);
+      // Only once the profile has started over, so a failed reset keeps them. If they
+      // cannot be cleared the reset still stands; it is reported unfinished, to retry.
+      const writingCleared = await deps.local.clearWritingAttempts?.(owner).then(() => true, () => false) ?? true;
       if (hasLostOwner(deps, owner)) throw new Error("Account changed");
       activate(owner, replacement);
-      return { success: true, data: replacement };
+      return { success: writingCleared, data: replacement };
     } catch {
       if (isCurrentOwner(deps, owner)) activate(owner, original);
       return { success: false, data: original };

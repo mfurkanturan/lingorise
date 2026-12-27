@@ -92,6 +92,20 @@ export function buildActiveSession(state: RunningSession): ActiveSessionState {
   };
 }
 
+/** Stable text for a stored session: keys sorted, unset keys dropped, list order kept; no session is "null". */
+function canonicalSession(value: unknown): string {
+  const sorted = (item: object) => Object.fromEntries(Object.entries(item)
+    .filter(([, field]) => field !== undefined).sort(([a], [b]) => (a < b ? -1 : 1)));
+  return JSON.stringify(value ?? null, (_key, item: unknown) =>
+    item && typeof item === "object" && !Array.isArray(item) ? sorted(item) : item);
+}
+
+/** True when two stored sessions hold the same data, whatever their key order. */
+type StoredSession = ActiveSessionState | null | undefined;
+export function sameSession(a: StoredSession, b: StoredSession): boolean {
+  return canonicalSession(a) === canonicalSession(b);
+}
+
 /**
  * Whether `next` answers the question the stored session is on, and that
  * question is not answered yet. A replayed or late answer (a double tap, a

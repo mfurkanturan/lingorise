@@ -128,6 +128,16 @@ export const PROGRESS_FIELD_STRATEGY: Record<keyof UserData, FieldStrategy> = {
   lastCompletedWord: "DEVICE_LOCAL",
 };
 
+const DEVICE_LOCAL_FIELDS = new Set(Object.keys(PROGRESS_FIELD_STRATEGY)
+  .filter(key => PROGRESS_FIELD_STRATEGY[key as keyof UserData] === "DEVICE_LOCAL"));
+
+/** True when an update changes a field the account's cloud copy holds; unknown fields count. */
+export function changesSyncedFields(previous: UserData, next: UserData): boolean {
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]);
+  return [...keys].some(key => !DEVICE_LOCAL_FIELDS.has(key) &&
+    previous[key as keyof UserData] !== next[key as keyof UserData]);
+}
+
 /**
  * The single production merge function for signed-in cold-start/login
  * synchronization. Both `mergeAndSyncUserData` (production) and the merge

@@ -215,6 +215,8 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     isInTransition: () => inTransition,
     canWrite,
     enqueueWrite(write: () => Promise<void>) { revision++; writes.enqueue(write); },
+    /** True while the last write failed and nothing has saved since; a queued write sees every write before it. */
+    hasFailedWrite: () => writes.failure() !== null,
     beginTransition,
     activate,
     /** Gives data without a counter source one of its own for the active profile. */

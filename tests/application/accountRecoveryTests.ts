@@ -67,7 +67,8 @@ async function failedUploadIsRetried() {
   state.signedIn = user; state.failUploads = 1; state.instantSleep = true;
   await app.progress.beginProfileTransition();
   app.progress.activateProfile("account:u1", { ...base, xp: 40 });
-  app.progress.getSnapshot().setLocale("tr");
+  // A change the cloud copy holds: a write that changes nothing synced is not uploaded.
+  app.progress.getSnapshot().setLocale("en");
   await until(() => state.calls.filter(call => call === "remote.profile").length >= 2);
   assert(state.calls.filter(call => call === "remote.profile").length === 2 && state.calls.includes("remote.progress"), "A failed upload is retried without waiting for another change");
 }

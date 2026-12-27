@@ -16,7 +16,8 @@ export function createCloudSync(
 ) {
   let latest: { uid: string; data: UserData } | null = null;
   let running: Promise<void> | null = null;
-  const isDeleted = async (uid: string) => (await deps.remote.fetch(uid)).status === "deleted";
+  // A check that cannot reach the account is not proof it was deleted: the upload just failed.
+  const isDeleted = (uid: string) => deps.remote.fetch(uid).then(result => result.status === "deleted", () => false);
 
   // A failed upload is retried a few times, further apart each time; after
   // that the next change or sign-in uploads the profile again.
@@ -59,15 +60,29 @@ export function createCloudSync(
     }
   }
 
+  // A change scheduled after `drain` saw nothing left but before this cleanup
+  // ran would otherwise wait for the next change: start again for it.
+  function start() {
+    running = drain().finally(() => {
+      running = null;
+      if (latest) start();
+    });
+  }
+
   return {
     schedule(uid: string, data: UserData) {
       latest = { uid, data };
       wake?.();
-      running ||= drain().finally(() => { running = null; });
+      if (!running) start();
     },
-    /** Waits for the current upload, but at most `timeoutMs` (it never finishes while offline). */
+    /**
+     * Waits for the uploads under way, including one restarted for a change
+     * that arrived as the last finished, but at most `timeoutMs` in all (they
+     * never finish while offline).
+     */
     async settle(timeoutMs: number) {
-      if (running) await Promise.race([running, deps.clock.sleep(timeoutMs)]);
+      const idle = async () => { while (running) await running; };
+      if (running) await Promise.race([idle(), deps.clock.sleep(timeoutMs)]);
     },
   };
 }

@@ -8,6 +8,7 @@ import { runProfileCoordinatorTests } from "./application/profileCoordinatorTest
 import { runProfileBackupTests } from "./application/profileBackupTests";
 import { runProfileStorageTests } from "./application/profileStorageTests";
 import { runAtomicAnswerTests } from "./application/atomicAnswerTests";
+import { runCatalogueLoaderTests } from "./application/catalogueLoaderTests";
 import { runCatalogueOrderTests } from "./application/catalogueOrderTests";
 import { runCloudChangeTests } from "./application/cloudChangeTests";
 import { runCloudSyncRestartTests } from "./application/cloudSyncRestartTests";
@@ -26,6 +27,7 @@ async function main() {
   await runAtomicAnswerTests();
   await runCloudChangeTests();
   await runCatalogueOrderTests();
+  await runCatalogueLoaderTests();
   await runAccountTransitionTests();
   await runAccountRecoveryTests();
   await runAccountScenarioTests();

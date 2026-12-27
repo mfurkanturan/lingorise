@@ -78,3 +78,15 @@ export function compareCatalogueIntegrity(expected: CatalogueIntegritySnapshot, 
   if (expected.exampleSentenceCount !== actual.exampleSentenceCount) errors.push("example sentence coverage differs (" + expected.exampleSentenceCount + " != " + actual.exampleSentenceCount + ")");
   return errors;
 }
+
+/**
+ * A cached level is used only while it is exactly the bundled level: same ids, no duplicates, every field
+ * equal. An entry written under an older bundle then cannot override this one's content.
+ */
+export function cachedLevelMatchesBundle(cached: MeaningMatchQuestion[], bundled: MeaningMatchQuestion[]): boolean {
+  const asStored = (question: MeaningMatchQuestion) => stableValue(JSON.parse(JSON.stringify(question)));
+  const expected = new Map(bundled.map(question => [question.id, asStored(question)]));
+  const ids = new Set(cached.map(question => question.id));
+  return cached.length > 0 && cached.length === expected.size && ids.size === cached.length
+    && cached.every(question => expected.get(question.id) === asStored(question));
+}

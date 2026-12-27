@@ -4,10 +4,9 @@ import { copyByLocale } from "../../src/i18n/en";
 import * as ts from "typescript";
 import { boundaryViolation, dependencySpecifiers, importCycles } from "../../scripts/checkArchitecture";
 import { PartialAccountDeletionError, RecentSignInRequiredError } from "../../src/application/account";
-import { createCatalogueLoader } from "../../src/application/catalogueLoader";
 import { createApplication } from "../../src/application/createApplication";
 import { createConsecutiveFailureReporter } from "../../src/application/consecutiveFailureReporter";
-import { Account, ApplicationDependencies, CatalogueResult } from "../../src/application/ports";
+import { Account, ApplicationDependencies } from "../../src/application/ports";
 import { restoreSession } from "../../src/application/sessionRestoration";
 import { allQuestions, CONTENT_VERSION } from "../support/bundledCatalogue";
 import { createDailyQuests } from "../../src/domain/gamification/badges";
@@ -521,23 +520,6 @@ export async function runApplicationTests() {
     assert(backup !== null && JSON.parse(backup).version === "2.2.0", "Unavailable share UI returns the unchanged backup envelope for display");
   }
   {
-    const remote: CatalogueResult = { questions: [allQuestions[0]], version: "remote-v", source: "remote" };
-    const cached: CatalogueResult = { ...remote, version: "cache-v", source: "cache" };
-    const bundled: CatalogueResult = { ...remote, version: "bundle-v", source: "bundled" };
-    let remoteFails = false, cacheFails = false, writeFails = false;
-    const load = createCatalogueLoader({
-      async remote() { if (remoteFails) throw new Error("remote unavailable/integrity failure"); return remote; },
-      async readCache() { if (cacheFails) throw new Error("malformed cache"); return cached; },
-      async writeCache() { if (writeFails) throw new Error("disk full"); },
-      bundled: () => bundled,
-    });
-    assert((await load("A1")).source === "remote", "Published remote catalogue has first priority");
-    writeFails = true;
-    assert((await load("A1")).version === "cache-v", "Cache write failure preserves the previous fallback behavior");
-    remoteFails = true;
-    assert((await load("A1")).source === "cache", "Remote timeout or integrity failure falls back to valid cached content");
-    cacheFails = true;
-    assert((await load("A1")).source === "bundled", "Invalid/unavailable cache falls back to bundled content");
     const a = fixture().app, b = fixture().app;
     const original = a.catalogue.getQuestionById(allQuestions[0].id)!;
     const thinRemote = { ...original, meaning: "remote meaning", exampleSentence: "", phonetic: "" };

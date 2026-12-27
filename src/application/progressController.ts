@@ -1,5 +1,5 @@
 import { detectClockAnomaly } from "../domain/sync/clockAnomaly";
-import { UserData } from "../domain/models/user";
+import { ActiveSessionState, UserData } from "../domain/models/user";
 import { DEFAULT_USER_DATA } from "../domain/user/normalization";
 import { createAnswerTransition, RecordedAnswer } from "./answerTransition";
 import { createCloudSync } from "./cloudSync";
@@ -12,6 +12,7 @@ import { createProgressNotices } from "./progressNotices";
 import { createProfileGate } from "./progressProfiles";
 import { createProgressPersistence } from "./progressPersistence";
 import { UpdateAndPersist } from "./progressActionTypes";
+import { answersOpenQuestion } from "./sessionRestoration";
 
 type ProfileGate = ReturnType<typeof createProfileGate>;
 type HydrationHooks = Pick<
@@ -61,7 +62,16 @@ interface AnswerRecorderContext {
   updateAndPersist: UpdateAndPersist;
 }
 
-/** Applies an answer, reports its telemetry, persists it and mirrors the word's record to the cloud. */
+/** An answer from a running session, saved together with the session as it stands once answered. */
+export interface SessionAnswer extends RecordedAnswer {
+  session?: ActiveSessionState;
+}
+
+/**
+ * Applies an answer, reports its telemetry, persists it and mirrors the word's
+ * record to the cloud. Given the answered session, both are saved in one write,
+ * and only if the session is still on that unanswered question. True once applied.
+ */
 function createAnswerRecorder(
   deps: ApplicationDependencies,
   catalogue: QuestionCatalogue,
@@ -69,17 +79,21 @@ function createAnswerRecorder(
 ) {
   const track = deps.telemetry.track;
   const answerTransition = createAnswerTransition(catalogue, deps.clock, deps.random);
-  return (answer: RecordedAnswer) => {
-    if (!context.canWrite()) return;
+  return ({ session, ...answer }: SessionAnswer): boolean => {
+    if (!context.canWrite()) return false;
     const { question } = answer;
-    const transition = answerTransition(context.getUserData(), answer);
+    const previous = context.getUserData();
+    if (session && !answersOpenQuestion(previous.activeSession, session, question.id)) return false;
+    const transition = answerTransition(previous, answer);
     transition.events.forEach(event => track(event.name, event.params));
     const user = deps.account.current();
-    context.updateAndPersist(() => transition.data);
+    const data = session ? { ...transition.data, activeSession: session } : transition.data;
+    context.updateAndPersist(() => data);
     // Never queued behind local saves: like any Firestore write it waits while offline.
     if (user) {
       void deps.remote.saveLearningItem(user.uid, question, transition.data, transition.isCorrect).catch(() => {});
     }
+    return true;
   };
 }
 

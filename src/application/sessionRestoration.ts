@@ -91,3 +91,16 @@ export function buildActiveSession(state: RunningSession): ActiveSessionState {
       .map(q => [q.id, [...q.options!, formTag(q)]])),
   };
 }
+
+/**
+ * Whether `next` answers the question the stored session is on, and that
+ * question is not answered yet. A replayed or late answer (a double tap, a
+ * delayed check after leaving or moving on, a restored answered question) is not.
+ */
+export function answersOpenQuestion(
+  stored: ActiveSessionState | null | undefined, next: ActiveSessionState, questionId: string,
+): boolean {
+  if (!stored?.sessionId || stored.sessionId !== next.sessionId) return false;
+  return stored.currentIndex === next.currentIndex && stored.questionIds[stored.currentIndex] === questionId &&
+    stored.submitted !== true;
+}

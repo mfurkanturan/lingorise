@@ -7,6 +7,7 @@ import { runLocalWritingTests } from "./application/localWritingTests";
 import { runProfileCoordinatorTests } from "./application/profileCoordinatorTests";
 import { runProfileBackupTests } from "./application/profileBackupTests";
 import { runProfileStorageTests } from "./application/profileStorageTests";
+import { runAtomicAnswerTests } from "./application/atomicAnswerTests";
 import { runRefreshRaceTests } from "./application/refreshRaceTests";
 import { runWriteQueueTests } from "./application/writeQueueTests";
 
@@ -18,6 +19,7 @@ async function main() {
   await runProfileBackupTests();
   await runWriteQueueTests();
   await runRefreshRaceTests();
+  await runAtomicAnswerTests();
   await runAccountTransitionTests();
   await runAccountRecoveryTests();
   await runAccountScenarioTests();

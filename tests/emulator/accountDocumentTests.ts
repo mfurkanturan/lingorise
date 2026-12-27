@@ -35,13 +35,14 @@ export async function runAccountDocumentTests(env: RulesTestEnvironment) {
   let before: Record<string, number> = {};
   for (let sync = 1; sync <= 4; sync++) {
     await writeAccountDocument(db, "dora", profile(1));
-    const after = stamps(await records());
+    const stored = await records();
+    const after = stamps(stored);
+    check(Object.keys(stored).length === 1105, `sync ${sync} holds every word`);
     check(kept(before, after), `sync ${sync} keeps the stamps of unchanged words`);
     counts.push(Object.keys(after).length);
     before = after;
   }
   check(counts.join(",") === "450,900,1105,1105", `1,105 words are stamped over syncs (${counts.join(",")})`);
-  check(Object.keys(await records()).length === 1105, "an unchanged sync keeps every word");
 
   await setDoc(ref, { learningProgress: { w0000: { futureField: 7 } } }, { merge: true });
   const answered = profile(1);
@@ -54,7 +55,8 @@ export async function runAccountDocumentTests(env: RulesTestEnvironment) {
   const all = profile(5);
   await writeAccountDocument(db, "dora", all);
   const latest = await records();
-  check(Object.values(latest).every(record => record.attempts === 5), "a sync of 1,105 changed words commits");
+  check(Object.keys(latest).length === 1105 && Object.values(latest).every(record => record.attempts === 5),
+    "a sync of 1,105 changed words commits every word");
   check(Object.keys(stamps(latest)).length === 450, "changed words over the limit lose their old stamps");
   console.log("Account document (emulator): PASS");
 }

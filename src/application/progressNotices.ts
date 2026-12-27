@@ -19,6 +19,16 @@ export function createProgressNotices(track: ConsecutiveFailureReporterOptions["
     reportNotice: setSaveFailureNotice,
   });
 
+  // Managed profile writes: the next write retries a failed one, so the learner
+  // hears once per failure streak, from its first failure (every one is tracked).
+  const noteQueuedSaveOutcome = createConsecutiveFailureReporter({
+    eventName: "local_save_failed",
+    notice: "saveQueueFailed",
+    track,
+    reportNotice: setSaveFailureNotice,
+    threshold: 1,
+  });
+
   // Cloud-sync failures were previously console-only (REL-QA-004 /
   // GLOBAL-QA-004): the learner had no way to know their progress hadn't
   // reached the cloud.
@@ -34,6 +44,7 @@ export function createProgressNotices(track: ConsecutiveFailureReporterOptions["
     get cloudSyncFailureNotice() { return cloudSyncFailureNotice; },
     setSaveFailureNotice,
     noteSaveOutcome,
+    noteQueuedSaveOutcome,
     noteCloudSyncOutcome,
     clearSaveFailureNotice: () => setSaveFailureNotice(null),
     clearCloudSyncFailureNotice: () => setCloudSyncFailureNotice(null),

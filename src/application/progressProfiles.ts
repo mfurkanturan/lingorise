@@ -55,27 +55,44 @@ function cloudCopyOrEmpty(remote: RemoteUserDataResult, empty = DEFAULT_USER_DAT
 }
 
 /**
- * Serialises profile writes. After a failed write the rest are skipped until
- * a transition saves the in-memory snapshot and clears the error.
+ * Serialises profile writes. Every write carries the whole profile, so after
+ * a failed one the next write that succeeds saves its changes too: each write
+ * is tried, and the error stays only until one of them succeeds.
  */
 function createWriteQueue(notices: ProfileGateHost["notices"]) {
   let pendingWrites: Promise<void> = Promise.resolve();
-  let queuedWriteError: unknown = null;
+  // Wrapped, because a write may be rejected with no reason (undefined, null)
+  // and that is a failure all the same.
+  let failure: { error: unknown } | null = null;
+  /** A write went through: whatever failed before it is saved now. */
+  function succeeded() {
+    notices.noteQueuedSaveOutcome(true);
+    if (failure === null) return;
+    failure = null;
+    notices.clearSaveFailureNotice();
+  }
+  function failed(error: unknown) {
+    failure = { error };
+    notices.noteQueuedSaveOutcome(false);
+  }
   return {
     enqueue(write: () => Promise<void>) {
-      pendingWrites = pendingWrites.then(async () => {
-        if (queuedWriteError) return;
-        await write();
-      }).catch(error => {
-        queuedWriteError = error;
-        notices.noteSaveOutcome(false);
-        notices.setSaveFailureNotice("saveQueueFailed");
-      });
+      pendingWrites = pendingWrites.then(write).then(succeeded, failed);
+    },
+    /**
+     * A transition's retry: queued like any write, so two transitions never
+     * save at once, but its failure is returned to block the transition. An
+     * overlapping transition's retry may already have saved the profile.
+     */
+    retry(write: () => Promise<void>) {
+      const attempt = pendingWrites.then(() => (failure === null ? undefined : write()));
+      pendingWrites = attempt.then(succeeded, failed);
+      return attempt;
     },
     /** The queue as it stands now; resolves once the writes queued so far are done. */
     drained: () => pendingWrites,
-    error: () => queuedWriteError,
-    clearError() { queuedWriteError = null; },
+    /** The last write's failure while no write has succeeded since it, otherwise null. */
+    failure: () => failure,
   };
 }
 
@@ -100,15 +117,14 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     await writes.drained();
     await deps.local.flushWritingAttempts?.();
     await host.settleCloud();
-    if (writes.error()) {
+    const failure = writes.failure();
+    if (failure) {
       // Save the newest in-memory snapshot, including changes queued after the
       // failed write. Never report a completed transition while it is unsaved.
       // The cloud copy catches up from this local copy on the account's next sign-in.
-      const owner = activeProfile;
-      if (!owner || !deps.local.saveProfile) throw writes.error();
-      await deps.local.saveProfile(owner, host.getUserData());
-      writes.clearError();
-      host.notices.clearSaveFailureNotice();
+      const [owner, save] = [activeProfile, deps.local.saveProfile];
+      if (!owner || !save) throw failure.error;
+      await writes.retry(() => save(owner, host.getUserData()));
     }
   }
 
@@ -148,14 +164,15 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
   /** Waits for queued writes; true when all of them succeeded. */
   async function settle(): Promise<boolean> {
     await writes.drained();
-    return writes.error() === null;
+    return writes.failure() === null;
   }
 
   async function refresh(refreshUnmanaged: () => Promise<void>) {
     if (!managed) return refreshUnmanaged();
     if (!canWrite() || !activeProfile || !deps.local.loadProfile) return;
     await writes.drained();
-    if (writes.error()) throw writes.error();
+    const failure = writes.failure();
+    if (failure) throw failure.error;
     const owner = activeProfile;
     const data = await deps.local.loadProfile(owner);
     if (!canWrite() || activeProfile !== owner) return;

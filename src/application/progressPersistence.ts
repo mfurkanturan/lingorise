@@ -31,7 +31,6 @@ export function createProgressPersistence(deps: ApplicationDependencies, parts: 
       const uid = owner.startsWith("account:") ? owner.slice("account:".length) : null;
       profiles.enqueueWrite(async () => {
         await deps.local.saveProfile!(owner, next);
-        notices.noteSaveOutcome(true);
         if (uid) cloud.schedule(uid, next);
       });
       state.set(next);

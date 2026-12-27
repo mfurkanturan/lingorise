@@ -104,10 +104,10 @@ export interface LearningItemProgress {
   nextReviewAt: number;
   lastAnsweredAt?: number;
   /**
-   * Firestore server time (epoch ms) of this record's last successful cloud
-   * sync. Device clocks can be skewed or simply wrong; this cannot be, which
-   * is why cross-device merge prefers it over lastAnsweredAt when both sides
-   * have one. Undefined until a record has synced at least once.
+   * Firestore server time (epoch ms) the cloud copy of this record was stamped
+   * with its current content. Device clocks can be skewed or simply wrong; this
+   * cannot be, which is why cross-device merge prefers it over lastAnsweredAt
+   * when both sides have one. Undefined until a sync has stamped the record.
    */
   serverSyncedAt?: number;
 }

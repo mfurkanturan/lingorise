@@ -6,6 +6,7 @@ import "../cases/storage-schema-migration-safe-recovery";
 import "../cases/practice-session-resume-schema";
 import "../cases/learning-progress-migration";
 import "../cases/learning-record-merge";
+import "../cases/learning-write-plan";
 import "../cases/telemetry-event-recording";
 import "../cases/cross-device-merge-clock-skew";
 import "../cases/cross-device-merge-multi-day-offline-gap";

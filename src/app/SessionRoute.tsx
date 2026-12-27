@@ -2,11 +2,10 @@ import { displayLocale } from "../domain/models/locale";
 import { ReactElement } from "react";
 import { useApplication } from "../context/ApplicationContext";
 import { MeaningMatchQuestion } from "../domain/models/content";
-import { wordPair } from "../domain/practice/questionForms";
-import { shouldOfferWriting } from "../domain/learning/writing";
 import { Copy } from "../i18n/en";
 import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { PracticeScreen } from "../screens/PracticeScreen";
+import { applyCheckedAnswer } from "../state/checkedAnswer";
 import { useAppSession } from "../state/useAppSession";
 import { useUserProgress } from "../state/useUserProgress";
 import { BadgeUnlockCelebration } from "../features/practice/components/BadgeUnlockCelebration";
@@ -46,6 +45,9 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
 
   const question: MeaningMatchQuestion = session.currentQuestion;
   const correctAnswer = question.meaning || question.answer || "";
+  const answering = {
+    calculateAnswerXp: application.calculateAnswerXp, getWritingTask: application.writing.getTask, recordAnswer,
+  };
   return (
     <>
       <PracticeScreen
@@ -62,22 +64,8 @@ export function SessionRoute({ session, userProgress, copy, onAccountPress }: Pr
         isSessionCompleted={session.isSessionCompleted}
         sessionAnswers={session.sessionAnswers}
         onPick={session.setPicked}
-        onCheck={(xpReward, quality) => {
-          const pickedAnswer = session.picked || "";
-          const isCorrect = pickedAnswer === correctAnswer;
-          const { sessionMode } = session;
-          const actualXpEarned = application.calculateAnswerXp(userData, question, pickedAnswer, xpReward, sessionMode);
-          session.recordSessionStep(isCorrect, actualXpEarned);
-          recordAnswer({ question, picked: pickedAnswer, xpReward, sessionMode, quality });
-          const englishWord = wordPair(question).word;
-          const writingTask = application.writing.getTask(question.id);
-          const writingQuestion = { id: question.id, level: question.level, word: englishWord };
-          const writingAnswer = { mode: sessionMode, isCorrect, alreadyOffered: Boolean(session.writingOffer) };
-          if (shouldOfferWriting(writingTask, writingQuestion, writingAnswer)) {
-            session.setWritingOffer({ questionId: question.id, status: "offered" });
-          }
-          session.setSubmitted(true);
-        }}
+        onCheck={(xpReward, quality) => applyCheckedAnswer(answering, session,
+          { question, correctAnswer, xpReward, quality, userData })}
         onRetry={session.retryQuestion}
         onNext={session.nextQuestion}
         onRemindLater={item => bookmarkQuestion(item.id)}

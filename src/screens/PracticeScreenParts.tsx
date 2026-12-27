@@ -55,10 +55,12 @@ function optionForKey(question: MeaningMatchQuestion, key: string): string | und
 }
 
 export function usePracticeKeyboardShortcuts({
-  question, submitted, picked, onPick, onNext, canAdvance, handleCheck,
+  question, submitted, isChecking, picked, onPick, onNext, canAdvance, handleCheck,
 }: {
   question: MeaningMatchQuestion;
   submitted: boolean;
+  /** While a check is landing the choice is locked, as the answer buttons are. */
+  isChecking: boolean;
   picked: string | null;
   onPick: (answer: string) => void;
   onNext: () => void;
@@ -68,7 +70,7 @@ export function usePracticeKeyboardShortcuts({
   useEffect(() => {
     if (Platform.OS !== "web" || typeof window === "undefined") return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isInteractiveTarget(event.target)) return;
+      if (isInteractiveTarget(event.target) || isChecking) return;
       if (submitted && !canAdvance) return;
       const selectedOption = optionForKey(question, event.key);
       if (selectedOption && !submitted) onPick(selectedOption);
@@ -80,7 +82,7 @@ export function usePracticeKeyboardShortcuts({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [submitted, picked, question, onPick, handleCheck, onNext, canAdvance]);
+  }, [submitted, isChecking, picked, question, onPick, handleCheck, onNext, canAdvance]);
 }
 
 interface PracticeQuestionContentProps {

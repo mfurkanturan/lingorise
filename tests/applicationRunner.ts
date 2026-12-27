@@ -7,6 +7,7 @@ import { runLocalWritingTests } from "./application/localWritingTests";
 import { runProfileCoordinatorTests } from "./application/profileCoordinatorTests";
 import { runProfileBackupTests } from "./application/profileBackupTests";
 import { runProfileStorageTests } from "./application/profileStorageTests";
+import { runRefreshRaceTests } from "./application/refreshRaceTests";
 import { runWriteQueueTests } from "./application/writeQueueTests";
 
 async function main() {
@@ -16,6 +17,7 @@ async function main() {
   await runProfileStorageTests();
   await runProfileBackupTests();
   await runWriteQueueTests();
+  await runRefreshRaceTests();
   await runAccountTransitionTests();
   await runAccountRecoveryTests();
   await runAccountScenarioTests();
@@ -25,4 +27,11 @@ async function main() {
   console.log(`Application tests: ${passedCount} passed, ${failedCount} failed`);
   process.exitCode = failedCount ? 1 : 0;
 }
-main().catch(error => { console.error(error); process.exitCode = 1; });
+let finished = false;
+// A test awaiting a promise that never settles lets Node exit early with code 0: report it as a failure.
+process.on("beforeExit", () => {
+  if (finished) return;
+  console.error("Application tests stopped before finishing: a test waits on a promise that never settles");
+  process.exitCode = 1;
+});
+main().catch(error => { console.error(error); process.exitCode = 1; }).finally(() => { finished = true; });

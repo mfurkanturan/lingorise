@@ -96,6 +96,41 @@ function createWriteQueue(notices: ProfileGateHost["notices"]) {
   };
 }
 
+interface ReloadTarget {
+  canWrite(): boolean;
+  owner(): string | null;
+  /** Changes whenever memory does: at each accepted write and each activation. */
+  revision(): number;
+  writes: ReturnType<typeof createWriteQueue>;
+  activate(profile: string, data: UserData): void;
+}
+
+/**
+ * Reloads the active profile from disk. A reload applies only while it is the
+ * latest one and memory has not changed since it began; otherwise memory, or
+ * a later reload, is newer than what it read, and it is dropped.
+ */
+function createProfileReload(deps: ApplicationDependencies, target: ReloadTarget) {
+  let latest = 0;
+  return async () => {
+    const owner = target.owner();
+    if (!target.canWrite() || !owner || !deps.local.loadProfile) return;
+    const [mine, seen] = [++latest, target.revision()];
+    const current = () =>
+      mine === latest && target.revision() === seen && target.canWrite() && target.owner() === owner;
+    await target.writes.drained();
+    const failure = target.writes.failure();
+    if (failure) throw failure.error;
+    if (!current()) return;
+    let data: UserData | null;
+    try { data = await deps.local.loadProfile(owner); } catch (error) {
+      if (current()) throw error;
+      return;
+    }
+    if (current()) target.activate(owner, data ?? deps.initialProfile ?? DEFAULT_USER_DATA);
+  };
+}
+
 /**
  * Managed guest/account profiles. Once enabled, only the active profile may
  * accept writes. Auth can change before its listener runs, so identity is
@@ -106,6 +141,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
   let managed = false;
   let activeProfile: string | null = null;
   let inTransition = false;
+  let revision = 0;
   const writes = createWriteQueue(host.notices);
 
   const canWrite = () => !inTransition && (!managed || isCurrentOwner(deps, activeProfile));
@@ -129,6 +165,7 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
   }
 
   function activate(profile: string, data: UserData) {
+    revision++;
     activeProfile = profile;
     inTransition = false;
     const counted = data.counterSource ? data : { ...data, counterSource: newCounterSource(deps, profile) };
@@ -167,24 +204,17 @@ export function createProfileGate(deps: ApplicationDependencies, host: ProfileGa
     return writes.failure() === null;
   }
 
-  async function refresh(refreshUnmanaged: () => Promise<void>) {
-    if (!managed) return refreshUnmanaged();
-    if (!canWrite() || !activeProfile || !deps.local.loadProfile) return;
-    await writes.drained();
-    const failure = writes.failure();
-    if (failure) throw failure.error;
-    const owner = activeProfile;
-    const data = await deps.local.loadProfile(owner);
-    if (!canWrite() || activeProfile !== owner) return;
-    activate(owner, data ?? deps.initialProfile ?? DEFAULT_USER_DATA);
-  }
+  const reload = createProfileReload(deps, {
+    canWrite, owner: () => activeProfile, revision: () => revision, writes, activate,
+  });
+  const refresh = async (refreshUnmanaged: () => Promise<void>) => (managed ? reload() : refreshUnmanaged());
 
   return {
     isManaged: () => managed,
     getActiveProfile: () => activeProfile,
     isInTransition: () => inTransition,
     canWrite,
-    enqueueWrite: writes.enqueue,
+    enqueueWrite(write: () => Promise<void>) { revision++; writes.enqueue(write); },
     beginTransition,
     activate,
     /** Gives data without a counter source one of its own for the active profile. */

@@ -73,7 +73,8 @@ export function PracticeScreen(props: Props) {
     onNext();
   };
   usePracticeKeyboardShortcuts({
-    question, submitted, picked, onPick, onNext: advance, canAdvance: !activeOffer, handleCheck: session.handleCheck,
+    question, submitted, isChecking: session.isChecking, picked, onPick, onNext: advance, canAdvance: !activeOffer,
+    handleCheck: session.handleCheck,
   });
 
   if (isSessionCompleted) {

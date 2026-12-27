@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { buildActiveSession, restoreSession } from "../application/sessionRestoration";
+import { answeredSnapshot } from "./checkedAnswer";
 import { useApplication } from "../context/ApplicationContext";
 import { LevelCode, MeaningMatchQuestion } from "../domain/models/content";
 import { ActiveSessionState, UserData } from "../domain/models/user";
@@ -130,7 +131,6 @@ function useLanguageChange(user: UserData, session: PersistedSession, update: {
 export function useAppSession(userData: UserData, setActiveSession?: (session: ActiveSessionState | null) => void) {
   const application = useApplication();
   const createSessionId = useSessionIdFactory();
-
   const [{ restored, questions: restoredQuestions, hasRestorableSession }] = useState(
     () => restoreSession(userData, application.sessionCatalogue, application.random.next));
   const [sessionMode, setSessionMode] = useState<SessionMode>(restored?.sessionMode || "PRACTICE");
@@ -143,16 +143,12 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
   const [picked, setPicked] = useState<string | null>(restored?.pickedAnswer ?? null);
   const [submitted, setSubmitted] = useState(restored?.submitted ?? false);
   const [writingOffer, setWritingOffer] = useState<ActiveSessionState["writingOffer"]>(restored?.writingOffer);
-  const resetQuestionState = useCallback(() => {
-    setPicked(null);
-    setSubmitted(false);
-  }, []);
+  const resetQuestionState = useCallback(() => { setPicked(null); setSubmitted(false); }, []);
   const leaveSession = useCallback(() => {
     setIsSessionCompleted(false);
     resetQuestionState();
   }, [resetQuestionState]);
   const navigation = useScreenNavigation(initialScreen(hasRestorableSession, userData), leaveSession);
-
 
   const { screen, setScreen } = navigation;
   const running = {
@@ -213,6 +209,7 @@ export function useAppSession(userData: UserData, setActiveSession?: (session: A
     retryQuestion: retryCurrent(application, { currentQuestion, currentIndex, setSessionQuestions,
       resetQuestionState }),
     recordSessionStep, nextQuestion,
+    answeredSession: answeredSnapshot.bind(null, running),
     // starting sessions and moving between screens
     ...starts,
     goToHome: navigation.goToHome, goToPracticeHome: navigation.goToPracticeHome,

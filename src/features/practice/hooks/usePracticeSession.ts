@@ -22,6 +22,7 @@ export function usePracticeSession(
   const questionShownAtRef = useRef(Date.now());
   const attemptNumberRef = useRef(1);
   const usedHintRef = useRef(false);
+  const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // The builder owns option order so keyboard, visible choices and restore agree.
   useEffect(() => {
@@ -31,6 +32,11 @@ export function usePracticeSession(
     questionShownAtRef.current = Date.now();
     attemptNumberRef.current = 1;
     usedHintRef.current = false;
+    // A check still pending when the question changes or the practice closes must not land afterwards.
+    return () => {
+      if (checkTimerRef.current) clearTimeout(checkTimerRef.current);
+      checkTimerRef.current = null;
+    };
   }, [question.id]);
 
   const toggleHint = useCallback(() => {
@@ -55,7 +61,8 @@ export function usePracticeSession(
         attemptNumberRef.current += 1;
       }
       questionShownAtRef.current = Date.now();
-      setTimeout(() => {
+      checkTimerRef.current = setTimeout(() => {
+        checkTimerRef.current = null;
         setIsChecking(false);
         onCheckAnswer(xpReward, quality);
       }, 240);

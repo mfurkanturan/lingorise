@@ -27,5 +27,21 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "users", "fieldPath": "learningProgress", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "productionAttempts", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "practiceHistory", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "questHistory", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "favoritesChangedAt", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "settingsChangedAt", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "xpBySource", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "topicAssessments", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "everydayProgress", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "dailyQuests", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "solvedQuestionIds", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "rewardedQuestionIds", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "favoriteWordIds", "indexes": [] },
+    { "collectionGroup": "users", "fieldPath": "dailyReviewXpIds", "indexes": [] },
+    { "collectionGroup": "progress", "fieldPath": "practiceHistory", "indexes": [] }
+  ]
 }

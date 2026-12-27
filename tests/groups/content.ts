@@ -11,3 +11,4 @@ import "../cases/b1-contextual-production-sense-disambiguation-gates";
 import "../cases/b2-reasoned-register-aware-production-gates";
 import "../cases/c1-critical-analysis-synthesis-nuance-gates";
 import "../cases/editorial-review-queue-release-gating-integrity";
+import "../cases/cached-level-match";

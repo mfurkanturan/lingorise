@@ -1,7 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore";
 import { createCatalogueLoader } from "../application/catalogueLoader";
-import { compareCatalogueIntegrity, createCatalogueIntegritySnapshot } from "../content/catalogueIntegrity";
+import {
+  cachedLevelMatchesBundle, compareCatalogueIntegrity, createCatalogueIntegritySnapshot,
+} from "../content/catalogueIntegrity";
 import { isPublishableEditorialItem } from "../content/editorialReviewWorkflow";
 import { CONTENT_VERSION, allQuestions } from "../content/questions";
 import { LevelCode, MeaningMatchQuestion } from "../domain/models/content";
@@ -99,7 +101,9 @@ export const loadCatalogue = createCatalogueLoader({
     const cached = await AsyncStorage.getItem(`${CACHE_KEY_PREFIX}:${level}`);
     if (!cached) return null;
     const parsed = JSON.parse(cached) as CatalogueResult;
-    return Array.isArray(parsed.questions) && parsed.questions.every(isQuestion) ? parsed : null;
+    const bundled = allQuestions.filter(question => question.level === level && isPublishableEditorialItem(question));
+    return Array.isArray(parsed.questions) && parsed.questions.every(isQuestion)
+      && cachedLevelMatchesBundle(parsed.questions, bundled) ? parsed : null;
   },
   bundled(level) {
     return { questions: allQuestions.filter(question => question.level === level), version: CONTENT_VERSION, source: "bundled" };

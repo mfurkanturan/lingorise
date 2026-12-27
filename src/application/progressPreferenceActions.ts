@@ -5,6 +5,7 @@ import { LevelCode } from "../domain/models/content";
 import { ActiveSessionState, UserData } from "../domain/models/user";
 import { displayLocale, Locale } from "../domain/models/locale";
 import { ApplicationDependencies } from "./ports";
+import { sameSession } from "./sessionRestoration";
 import { UpdateAndPersist } from "./progressActionTypes";
 
 const GOAL_MINUTES_TO_SESSION_SIZE: Record<2 | 5 | 10 | 15, 5 | 10 | 20 | 30> = {
@@ -135,8 +136,11 @@ export function createProgressPreferenceActions(
     }
   };
 
-  const setActiveSession = (activeSession: ActiveSessionState | null) =>
+  // The session is mirrored on every change of the practice screen; an unchanged one is not saved again.
+  const setActiveSession = (activeSession: ActiveSessionState | null) => {
+    if (sameSession(getUserData().activeSession, activeSession)) return;
     updateAndPersist(previous => ({ ...previous, activeSession }));
+  };
   const setSoundEnabled = (soundEnabled: boolean) => updateAndPersist(previous => ({ ...previous, soundEnabled }));
   const setReduceMotion = (reduceMotion: boolean) => updateAndPersist(previous => ({ ...previous, reduceMotion }));
   const setAvatarId = (avatarId: string) => updateAndPersist(previous => ({ ...previous, avatarId }));

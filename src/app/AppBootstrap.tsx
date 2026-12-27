@@ -89,14 +89,21 @@ function useDeepLinkTarget() {
   return { deepLinkTarget, clearDeepLinkTarget: () => setDeepLinkTarget(null) };
 }
 
+/**
+ * Only the first load is waited for. Every level's bundled questions are in the catalogue from the
+ * start, so a later level change loads in the background and keeps the navigator, and the screen
+ * the learner is on, mounted.
+ */
 function useCatalogueReady(userProgress: ReturnType<typeof useUserProgress>) {
   const application = useApplication();
   const [catalogueReady, setCatalogueReady] = useState(false);
   useEffect(() => {
     if (!userProgress.isHydrated) return;
-    setCatalogueReady(false);
+    let mounted = true;
     application.loadCatalogue(userProgress.userData.level)
-      .finally(() => setCatalogueReady(true));
+      .catch(() => {})
+      .finally(() => { if (mounted) setCatalogueReady(true); });
+    return () => { mounted = false; };
   }, [application, userProgress.isHydrated, userProgress.userData.level]);
   return catalogueReady;
 }

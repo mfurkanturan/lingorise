@@ -1,4 +1,3 @@
-import { localDayKey } from "../domain/calendar";
 import {
   collection,
   deleteDoc,
@@ -6,71 +5,20 @@ import {
   getDocFromServer,
   getDocs,
   increment,
-  runTransaction,
   serverTimestamp,
   setDoc,
   writeBatch,
 } from "firebase/firestore";
 import { MeaningMatchQuestion } from "../domain/models/content";
 import { LearningItemProgress, UserData } from "../domain/models/user";
-import { mergeForUpload } from "../domain/sync/progressMerge";
 import { RemoteUserDataResult } from "../domain/sync/remoteSync";
-import { normalizeUserData } from "../domain/user/normalization";
+import { fromServerDocument, writeAccountDocument } from "./accountDocument";
 import { db } from "./firebase";
 
-import { nowDate } from "../utils/clock";
 import { logger } from "../utils/logger";
 import { withRetry } from "./errorReporter";
 
 export type { RemoteUserDataResult } from "../domain/sync/remoteSync";
-
-/**
- * Firestore returns serverTimestamp() fields as Timestamp objects, not plain
- * numbers. Every other layer (merge logic, storage, tests) works in epoch ms,
- * so the conversion happens once, right at the network boundary.
- */
-function resolveServerSyncedTimestamps(
-  learningProgress: Record<string, LearningItemProgress> | undefined
-): Record<string, LearningItemProgress> | undefined {
-  if (!learningProgress || typeof learningProgress !== "object") return learningProgress;
-  const resolved: Record<string, LearningItemProgress> = {};
-  for (const [id, item] of Object.entries(learningProgress)) {
-    const raw: unknown = (item as LearningItemProgress & { serverSyncedAt?: unknown }).serverSyncedAt;
-    const serverSyncedAt =
-      raw && typeof (raw as { toMillis?: () => number }).toMillis === "function"
-        ? (raw as { toMillis: () => number }).toMillis()
-        : typeof raw === "number"
-          ? raw
-          : undefined;
-    resolved[id] = { ...item, serverSyncedAt };
-  }
-  return resolved;
-}
-
-function resolveServerDate(raw: unknown): string | undefined {
-  if (!raw) return undefined;
-  if (typeof raw === "string") return raw.includes("T") ? localDayKey(new Date(raw)) : raw;
-  if (raw && typeof (raw as { toDate?: () => Date }).toDate === "function") {
-    return localDayKey((raw as { toDate: () => Date }).toDate());
-  }
-  if (raw && typeof (raw as { toMillis?: () => number }).toMillis === "function") {
-    return localDayKey(new Date((raw as { toMillis: () => number }).toMillis()));
-  }
-  if (typeof raw === "number") {
-    return localDayKey(new Date(raw));
-  }
-  return undefined;
-}
-
-/** A users/{uid} document with its server timestamps turned into plain values. */
-function fromServerDocument(raw: unknown): UserData {
-  const data = raw as UserData & { lastKnownServerDate?: unknown };
-  return {
-    ...data,
-    learningProgress: resolveServerSyncedTimestamps(data.learningProgress) || {},
-    lastKnownServerDate: resolveServerDate(data.lastKnownServerDate),
-  };
-}
 
 /**
  * Fetches the remote user document, distinguishing "does not exist" from
@@ -166,42 +114,7 @@ export async function deleteUserData(userId: string): Promise<void> {
  */
 export async function syncUserData(userId: string, data: UserData): Promise<UserData> {
   try {
-    return await withRetry(() => runTransaction(db, async transaction => {
-      const ref = doc(db, "users", userId);
-      const snap = await transaction.get(ref);
-      const stored = snap.exists()
-        ? mergeForUpload(data, normalizeUserData(fromServerDocument(snap.data()), Date.now), nowDate())
-        : data;
-      // An in-progress practice belongs to this device and profile. Do not
-      // write it into the account document during ordinary synchronization.
-      const {
-        activeSession: _activeSession,
-        lastCompletedWord: _lastCompletedWord,
-        counterSource: _counterSource,
-        ...accountData
-      } = stored;
-      // Every word gets stamped with the server's clock, not this device's,
-      // so the next merge can resolve a tie without trusting either device's
-      // idea of what time it is.
-      const learningProgress = Object.fromEntries(
-        Object.entries(stored.learningProgress || {}).map(([id, item]) => [
-          id,
-          { ...item, serverSyncedAt: serverTimestamp() },
-        ])
-      );
-      transaction.set(
-        ref,
-        {
-          ...accountData,
-          learningProgress,
-          userId,
-          lastKnownServerDate: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true }
-      );
-      return stored;
-    }), 3, 500);
+    return await withRetry(() => writeAccountDocument(db, userId, data), 3, 500);
   } catch (err) {
     logger.warn("Lingterra: syncUserData failed after retries", err);
     throw err;

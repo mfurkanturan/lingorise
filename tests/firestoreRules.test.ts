@@ -1,6 +1,7 @@
 import { assertFails, assertSucceeds, initializeTestEnvironment, RulesTestEnvironment } from "@firebase/rules-unit-testing";
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 import fs from "node:fs";
+import { runAccountDocumentTests } from "./emulator/accountDocumentTests";
 
 async function main() {
   let env: RulesTestEnvironment | undefined;
@@ -164,6 +165,7 @@ async function main() {
     await assertFails(deleteDoc(doc(carol, "deletedAccounts/carol")));
 
     console.log("Firestore rules: PASS");
+    await runAccountDocumentTests(env);
   } finally {
     await env?.cleanup();
   }

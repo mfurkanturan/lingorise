@@ -83,6 +83,7 @@ export function createApplication(
   contentVersion: string,
 ) {
   const catalogue = createQuestionCatalogue(bundled, contentVersion);
+  let catalogueLoads = 0;
   const forLanguage = createMeaningCatalogue(catalogue);
   const queries = new WeakMap<typeof catalogue, ReturnType<typeof createContentQueries>>();
   const account = createAccountService(deps.account, deps.remote, deps.telemetry, deps.clock);
@@ -144,8 +145,10 @@ export function createApplication(
     track: deps.telemetry.track,
     speechService: deps.speech,
     async loadCatalogue(level: Parameters<typeof deps.catalogue.load>[0]) {
+      // Level changes do not wait for their load, so an earlier one can answer last; only the latest applies.
+      const mine = ++catalogueLoads;
       const result = await deps.catalogue.load(level);
-      catalogue.setRuntimeQuestions(result.questions);
+      if (mine === catalogueLoads) catalogue.setRuntimeQuestions(result.questions);
       return result;
     },
     data: createDataActions(deps, progress, synchronization),

@@ -25,7 +25,7 @@ const account: Account = { uid: "learner", email: "learner@example.test", displa
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 const settle = () => new Promise<void>(resolve => setImmediate(resolve));
 
-function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
+export function fixture(initial: UserData = clone(DEFAULT_USER_DATA)) {
   const state = {
     data: clone(initial), signedIn: false, failSave: false, failRemote: false, failDelete: false, lastSignInAt: epoch as number | null,
     notificationScheduleGranted: true, notificationScheduleFails: false,
@@ -326,12 +326,15 @@ export async function runApplicationTests() {
     assert(app.progress.getSnapshot().userData.xp === 99 && !state.calls.includes("local.load") && !state.calls.includes("remote.profile"), "Managed refresh reads only the active profile and does not push shared legacy data");
     const exported = JSON.parse(await app.data.exportUserDataJSON());
     assert(exported.data.xp === 99, "Backup exports the active profile rather than the legacy shared record");
+    const resets: string[] = [];
+    deps.local.resetProfile = async owner => { resets.push(owner); };
     state.remoteResult = { status: "failed", error: new Error("offline") };
     const failedReset = await app.data.clearAllLocalData();
     assert(!failedReset.success && app.progress.getSnapshot().userData.xp === 99, "Offline account reset preserves the active profile");
     state.remoteResult = { status: "found", data: { ...clone(DEFAULT_USER_DATA), xp: 72 } };
     const reset = await app.data.clearAllLocalData();
     assert(reset.success && app.progress.getSnapshot().userData.xp === 72 && !state.calls.includes("remote.progress"), "Account local reset restores cloud progress without writing a wipe");
+    assert(resets.join() === "account:learner", "A local reset writes through resetProfile, which drops the profile's backup");
   }
   {
     const reported: string[] = [];
